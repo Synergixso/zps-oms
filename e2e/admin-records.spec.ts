@@ -11,7 +11,7 @@ const BAD = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog /OpenAction 3 0 R >
 
 async function login(page: Page, username: string) {
   await page.goto("/login");
-  await page.getByPlaceholder("Username").fill(username);
+  await page.getByPlaceholder("Service number or username").fill(username);
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

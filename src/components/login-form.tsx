@@ -34,12 +34,12 @@ export function LoginForm({ action }: { action: Action }) {
       )}
       <div className="relative">
         <label htmlFor="f-username" className="sr-only">
-          Username
+          Service number or username
         </label>
         <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden>
           <Icon name="user" />
         </span>
-        <input id="f-username" name="username" autoComplete="username" required maxLength={80} placeholder="Username" className={field} />
+        <input id="f-username" name="username" autoComplete="username" required maxLength={80} placeholder="Service number or username" className={field} />
       </div>
       <div className="relative">
         <label htmlFor="f-password" className="sr-only">

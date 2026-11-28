@@ -51,7 +51,7 @@ test("public navigation, links and the retired Modules page", async ({ page, req
 
   // The functional modules remain inside the back office for authorised users.
   await page.goto("/login");
-  await page.getByPlaceholder("Username").fill("demo.cb.staffops");
+  await page.getByPlaceholder("Service number or username").fill("demo.cb.staffops");
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

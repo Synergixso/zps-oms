@@ -67,7 +67,7 @@ describe("Company and Detachment command offices", () => {
 
   it("HQ 5 Detachment (Kitwe) reports to the HQ Company Commander, with the Deputy as parallel recipient, then via Staff II and Staff I to the Divisional Commander and up to the IG (#2)", () => withDb(async (db) => {
     const dc = detachmentOffice("org_mu_hq5");
-    expect(await commandChain(db, dc)).toEqual([companyOffice("org_mu_hq"), "pos_mu_s2", "pos_mu_s1", "pos_mu_cmd", "pos_comm", "pos_dig_ops", "pos_ig"]);
+    expect(await commandChain(db, dc)).toEqual([companyOffice("org_mu_hq"), "pos_mu_s2", "pos_mu_s1", "pos_mu_ddc", "pos_mu_cmd", "pos_comm", "pos_dig_ops", "pos_ig"]);
     const rec = await designatedRecipients(db, dc);
     expect(rec.primary.map((r) => r.superior_position_id)).toEqual([companyOffice("org_mu_hq")]);
     expect(rec.parallel.map((r) => r.superior_position_id)).toEqual([companyOffice("org_mu_hq", true)]);

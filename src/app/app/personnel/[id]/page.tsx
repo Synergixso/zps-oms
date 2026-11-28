@@ -3,7 +3,7 @@ import { requireActor } from "@/server/auth/session";
 import { loadOr404, pageAllowed } from "@/server/auth/guard";
 import { getDb } from "@/server/db/connection";
 import { can, hasPermission } from "@/server/domain/policy";
-import { DISPOSITIONS, EMPLOYMENT_LABEL, EMPLOYMENT_STATUSES, MANUAL_DISPOSITIONS, eligibilityOf, personnelDetail, ranks } from "@/server/domain/personnel";
+import { DISPOSITIONS, EMPLOYMENT_LABEL, EMPLOYMENT_STATUSES, MANUAL_DISPOSITIONS, eligibilityOf, officerAppointments, personnelDetail, ranks } from "@/server/domain/personnel";
 import { ASSIGNMENT_STATUS_LABEL } from "@/server/domain/assignments";
 import { scopedUnits, unitOptions } from "@/server/domain/lookup";
 import { dispositionAction, homeUnitAction, updatePersonnelAction, verifyPersonnelAction } from "@/server/actions/personnel";
@@ -23,6 +23,7 @@ export default async function PersonnelDetail({ params }: { params: Promise<{ id
   const canVerify = can(actor, "personnel.verify", p.home_unit_id) && p.created_by !== actor.userId;
   const canDisp = can(actor, "disposition.change", p.home_unit_id);
   const elig = await eligibilityOf(db, id);
+  const offices = await officerAppointments(db, p.id);
   const [rankList, units] = canEdit ? await Promise.all([ranks(db), scopedUnits(db, actor, "personnel.edit")]) : [[], []];
   return (
     <>
@@ -37,7 +38,9 @@ export default async function PersonnelDetail({ params }: { params: Promise<{ id
         <div className="space-y-4 lg:col-span-2">
           <Card title="Registry record">
             <DL items={[
-              ["Personnel reference", p.personnel_ref], ["Service number", p.service_number], ["Rank", p.rank_name], ["Home unit", p.home_unit_name],
+              ["Personnel reference", p.personnel_ref], ["Service number", p.service_number], ["Serial number", p.serial_number ?? "—"], ["Rank", p.rank_name], ["Home unit", p.home_unit_name],
+              ["Official e-mail", p.email ?? "—"], ["Phone", p.phone ?? "—"],
+              ["Position / office", offices.length ? offices.map((o) => `${o.title} (${o.authority.toLowerCase()})`).join("; ") : "No command office held"],
               ["Employment status", EMPLOYMENT_LABEL[p.employment_status]], ["Disposition", DISPOSITIONS[p.disposition_status]],
               ["Eligibility for selection", elig.eligible ? "Eligible" : elig.reasons.join("; ")], ["Eligibility note", p.eligibility_note ?? "—"],
               ["Created", fmtDateTime(p.created_at)], ["Last modified", fmtDateTime(p.updated_at)], ["Verified", p.verified_at ? fmtDateTime(p.verified_at) : "Not verified"], ["Record version", String(p.version)],

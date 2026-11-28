@@ -71,8 +71,14 @@ export async function authenticate(db: DB, usernameRaw: string, password: string
     return { ok: false, reason: "throttled" };
   }
 
-  const user = await one<{ id: string; status: string; password_hash: string | null; failed_logins: number; locked_until: string | null; must_change_password: number }>(
-    db, "SELECT id, status, password_hash, failed_logins, locked_until, must_change_password FROM users WHERE username = ?", username);
+  // Sign-in identifier (DEC-092): an officer signs in with the SERVICE NUMBER on the personnel record linked to the
+  // account (users.personnel_id), and only while that record is SERVING; technical and not-yet-linked accounts keep
+  // their username. Role, scope and office are resolved from the account after sign-in, never from the identifier.
+  type Row = { id: string; status: string; password_hash: string | null; failed_logins: number; locked_until: string | null; must_change_password: number };
+  const COLS = "u.id, u.status, u.password_hash, u.failed_logins, u.locked_until, u.must_change_password";
+  const user = await one<Row>(db, `SELECT ${COLS} FROM users u JOIN personnel_records p ON p.id = u.personnel_id
+                                    WHERE UPPER(p.service_number) = UPPER(?) AND p.employment_status = 'SERVING'`, username)
+    ?? await one<Row>(db, `SELECT ${COLS} FROM users u WHERE u.username = ?`, username);
   const good = await verifyPassword(password, user?.password_hash);
 
   if (user?.locked_until && Date.parse(user.locked_until) > t.getTime()) {

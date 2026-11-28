@@ -55,7 +55,7 @@ export async function createFirstSuperadmin(db: DB, input: z.input<typeof setupS
   // A named lock belongs to one connection: hold one dedicated connection for the lock and the work.
   const conn = "getConnection" in db ? await db.getConnection() : db;
   try {
-  const lock = await one<{ l: number }>(conn, "SELECT GET_LOCK('zps_oms_setup', 5) AS l");
+  const lock = await one<{ l: number }>(conn, "SELECT GET_LOCK(CONCAT('zps_oms_setup:', DATABASE()), 5) AS l");
   if (Number(lock?.l) !== 1) throw conflict("Another setup attempt is in progress. Try again.");
   try {
     if (Number((await one<{ n: number }>(conn, "SELECT COUNT(*) AS n FROM users"))?.n ?? 0) > 0) throw conflict("Setup has already been completed. Sign in instead.");
@@ -72,7 +72,7 @@ export async function createFirstSuperadmin(db: DB, input: z.input<typeof setupS
     });
     return { username: d.username, temporaryPassword: pw };
   } finally {
-    await run(conn, "SELECT RELEASE_LOCK('zps_oms_setup')");
+    await run(conn, "SELECT RELEASE_LOCK(CONCAT('zps_oms_setup:', DATABASE()))");
   }
   } finally {
     if ("release" in conn && conn !== db) conn.release();

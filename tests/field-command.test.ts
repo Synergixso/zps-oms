@@ -70,9 +70,11 @@ describe("Area Commander — area-level coordination, distinct from the Platoon 
     const ids = await platoonMembers(db);
     await recordMuster(db, plt, { positionId: "pos_mu_plt", date: today(), entries: allPresent(ids, { [ids[0]]: "ABSENT" }) });
     const w = await areaWorkspace(db, area, "pos_mu_area_a");
-    expect(w.platoons.map((p) => p.positionId)).toEqual(["pos_mu_plt"]);
-    expect(w.platoons[0].today?.counts).toMatchObject({ PRESENT: ids.length - 1, ABSENT: 1 });
-    expect(w.platoons[0].strength).toBe(ids.length);
+    // The Platoon Commander and the Section Commander are peers under the Area Commander (DEC-090).
+    expect(w.platoons.map((p) => p.positionId).sort()).toEqual(["pos_mu_plt", "pos_mu_sig_scmd"]);
+    const plat = w.platoons.find((p) => p.positionId === "pos_mu_plt")!;
+    expect(plat.today?.counts).toMatchObject({ PRESENT: ids.length - 1, ABSENT: 1 });
+    expect(plat.strength).toBe(ids.length);
     expect(JSON.stringify(w.platoons)).not.toContain(ids[0]);
     // Both reporting channels are shown: Mobile Unit command (primary) and the District (parallel and coordination).
     expect(w.channels.map((c) => [c.positionId, c.kind])).toEqual([["pos_mu_s2", "PRIMARY"], ["pos_kit_ops", "PARALLEL"], ["pos_kit_oc", "PARALLEL"]]);
@@ -107,7 +109,7 @@ describe("Company and Detachment Commander workspaces", () => {
     const w = await companyWorkspace(db, cc, "pos_mu_hq_cc");
     expect(w.childLabel).toBe("Detachments");
     expect(w.units).toHaveLength(1);
-    expect(w.units[0]).toMatchObject({ name: "HQ 5 Detachment", duty_station: "Kitwe, Copperbelt Province", strength: 6 });
+    expect(w.units[0]).toMatchObject({ name: "HQ 5 Detachment", duty_station: "Kitwe, Copperbelt Province", strength: 7 }); // six officers + the Detachment Commander's own officer record (seed step 020, DEC-092)
     expect(w.units[0].commanders[0].holders.map((h) => h.name)).toEqual(["Demo HQ 5 Detachment Commander"]);
     expect(w.units[0].latest?.id).toBe(r.id);
     expect(w.pending.map((p) => p.report_id)).toContain(r.id);
@@ -118,7 +120,7 @@ describe("Company and Detachment Commander workspaces", () => {
     const w = await companyWorkspace(db, hq5, "pos_mu_hq5_dc");
     expect(w.childLabel).toBe("Platoons");
     expect(w.superiors.map((s) => [s.positionId, s.kind])).toEqual([["pos_mu_hq_cc", "PRIMARY"], ["pos_mu_hq_dcc", "PARALLEL"]]);
-    expect(w.strength).toBe(6);
+    expect(w.strength).toBe(7);
     await expect(companyWorkspace(db, d3, "pos_mu_hq5_dc")).rejects.toThrow();
     await expect(companyWorkspace(db, d3, "pos_mu_hq_cc")).rejects.toThrow();
   }));

@@ -58,6 +58,10 @@ export interface PersonnelRow {
   id: string;
   personnel_ref: string;
   service_number: string;
+  /** Officer record fields (migration 019, DEC-092); null until recorded. */
+  serial_number?: string | null;
+  email?: string | null;
+  phone?: string | null;
   surname: string;
   first_names: string;
   rank_code: string;
@@ -73,7 +77,7 @@ export interface PersonnelRow {
   version: number;
 }
 
-const BASE_SELECT = `SELECT p.id, p.personnel_ref, p.service_number, p.surname, p.first_names, p.rank_code, r.name AS rank_name, r.seniority,
+const BASE_SELECT = `SELECT p.id, p.personnel_ref, p.service_number, p.serial_number, p.email, p.phone, p.surname, p.first_names, p.rank_code, r.name AS rank_name, r.seniority,
        p.home_unit_id, o.name AS home_unit_name, p.employment_status, p.disposition_status, p.verification_status, p.eligibility_note,
        p.created_at, p.updated_at, p.version, p.tenant_id, p.created_by, p.verified_by, p.verified_at
   FROM personnel_records p JOIN ranks r ON r.code = p.rank_code JOIN org_units o ON o.id = p.home_unit_id`;
@@ -358,4 +362,18 @@ export async function registryReview(db: DB, actor: Actor) {
   const stale = await all<PersonnelRow>(db, `${BASE_SELECT} WHERE p.verification_status = 'UNVERIFIED' AND p.created_at < ? AND ${s.sql} ORDER BY p.created_at LIMIT 200`,
     new Date(Date.now() - 30 * 86400000).toISOString(), ...s.params);
   return { duplicates, stale };
+}
+
+/**
+ * The command offices currently held by the account linked to a personnel record (position, office/section, unit,
+ * authority) — shown on the officer record. Call only after the record itself has been authorised for the actor.
+ */
+export async function officerAppointments(db: DB, personnelId: string) {
+  const t = new Date().toISOString();
+  return all<{ title: string; position_type: string; unit: string; authority: string; username: string }>(db,
+    `SELECT p.title, p.position_type, o.name AS unit, 'Substantive' AS authority, u.username FROM users u JOIN position_appointments a ON a.user_id = u.id JOIN command_positions p ON p.id = a.position_id JOIN org_units o ON o.id = p.org_unit_id
+      WHERE u.personnel_id = ? AND a.ended_at IS NULL AND a.valid_from <= ? AND (a.valid_to IS NULL OR a.valid_to > ?)
+     UNION ALL
+     SELECT p.title, p.position_type, o.name, 'Acting', u.username FROM users u JOIN acting_appointments x ON x.acting_user_id = u.id JOIN command_positions p ON p.id = x.position_id JOIN org_units o ON o.id = p.org_unit_id
+      WHERE u.personnel_id = ? AND x.revoked_at IS NULL AND x.valid_from <= ? AND x.valid_to > ?`, personnelId, t, t, personnelId, t, t);
 }

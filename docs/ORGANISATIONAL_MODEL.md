@@ -1,6 +1,6 @@
 # Organisational Model — ZPS-OMS
 
-Updated 28 November 2026 (v0.13.0; DEC-078 … DEC-081). Earlier versions of this file described the whole directory as "synthetic and provisional" and limited the unit types to HQ, Divisions and formations; both statements are superseded.
+Updated 28 November 2026 (v0.16.0; DEC-078 … DEC-081, DEC-089 … DEC-092). Earlier versions of this file described the whole directory as "synthetic and provisional" and limited the unit types to HQ, Divisions and formations; both statements are superseded.
 
 **Two kinds of record, never confused:**
 
@@ -42,6 +42,23 @@ The organisation directory and each unit page show the record basis ("Establishe
 | D Company | D4 Detachment | Choma, Southern Province | `org_mu_d4` |
 
 Companies: `org_mu_hq`, `org_mu_a`, `org_mu_b`, `org_mu_c`, `org_mu_d`. Further Detachments, Platoons and Sections are added through the organisation registry (WF-03) when the Service supplies them; nothing is invented to make the directory look complete.
+
+### 3.1 Kamfinsa Mobile Unit command line and Sections (v0.16.0; DEC-089, DEC-090)
+
+Division Commander → Deputy Commanding Officer → Staff I → Staff II. Under Staff II, two branches at the same level, neither subordinate to the other:
+
+| Branch | Offices | Nature |
+|---|---|---|
+| Companies (HQ, A, B, C, D) | Company Commander → Deputy Company Commander; Company Administrator; Detachment Commanders | Command / operational (Company Administrator: administrative) |
+| Sections | Head of Section → Deputy Head of Section; Section Administrator — for the Technical Services (`org_mu_sec_ts`), Signals (`org_mu_sec_sig`), Police Band (`org_mu_sec_band`) and Training Wing (`org_mu_sec_trg`) Sections | Administrative / functional |
+
+The **Section Commander** is a Platoon-level operational appointment, a peer of the Platoon Commander under the Area Commander, placed on a Section unit (never in a Company) with parallel reporting to the Head of its Section. A Head of Section is not a Section Commander.
+
+### 3.2 DIG Administration — Technical Services and Training Wing (v0.16.0; DEC-091)
+
+DIG Administration → Commissioner of Police – Administration → Deputy Commissioner – Administration → Director – Technical Services (`org_hq_ts`) → Deputy Director → three Training School Commanding Officers (`org_hq_ts1..3`, parallel) → one common Second-in-Command (Training Wing, `org_hq_tw`) → Staff Operations I, II, III (each with a Deputy) → Training Officer → Deputy Training Officer. The schools' official names are to be supplied by the Service; the labels "Training School 1/2/3 (official name to be supplied)" are placeholders. Recruits are a separate register under the schools and never hold accounts.
+
+Superadmin and technical administration are outside the police chain. The organogram (`/app/organogram`) is built live from these records.
 
 ## 4. Relationships (`org_relationships`)
 `child_id`, `parent_id`, `relationship` (`REPORTS_TO` | `ADMINISTERED_BY`), effective dates, `approval_ref`. One open relationship per unit; the directory can be viewed as at any date. The closure table (`org_unit_closure`) gives subtree scope.

@@ -10,6 +10,7 @@ import {
 } from "../domain/training";
 import { createAgreement, recordServiceReport, registerActivity, updateActivity } from "../domain/ops-admin";
 import { actOnCoordination, submitCoordination } from "../domain/coordination";
+import { registerRecruit, setRecruitStatus, type RecruitStatus } from "../domain/recruits";
 import { str, toState, type ActionState } from "./result";
 
 const done = (path: string, msg: string) => redirect(`${path}${path.includes("?") ? "&" : "?"}done=${encodeURIComponent(msg)}`);
@@ -119,4 +120,19 @@ export async function coordinationStepAction(_: ActionState, fd: FormData): Prom
   const err = await attempt(() => actOnCoordination(getDb(), actor, id, str(fd, "step") as "ACKNOWLEDGE", str(fd, "note")));
   if (err) return err;
   revalidatePath("/app/coordination"); done(`/app/coordination/${id}`, "Recorded."); return null;
+}
+
+// ── Recruits register (Training Wing; DEC-091) ──
+export async function registerRecruitAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireActor();
+  let ref = "";
+  const err = await attempt(async () => { ref = (await registerRecruit(getDb(), actor, { surname: str(fd, "surname"), firstNames: str(fd, "firstNames"), intake: str(fd, "intake"), trainingUnitId: str(fd, "trainingUnitId") })).reference; });
+  if (err) return err;
+  revalidatePath("/app/recruits"); done("/app/recruits", `Recruit ${ref} registered.`); return null;
+}
+export async function recruitStatusAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireActor();
+  const err = await attempt(() => setRecruitStatus(getDb(), actor, str(fd, "id"), str(fd, "status") as RecruitStatus));
+  if (err) return err;
+  revalidatePath("/app/recruits"); done("/app/recruits", "Recruit status recorded."); return null;
 }
