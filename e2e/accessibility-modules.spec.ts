@@ -17,7 +17,9 @@ async function scan(page: Page) {
 }
 
 test("WCAG 2.2 AA: calendar, correspondence, sessions and setup pages", async ({ page }) => {
-  test.setTimeout(300_000);
+  // First spec of the run: it pays for the first compilation of every page it visits. Measured 28 Nov 2026: 1.4–2.5 min
+  // alone, 5.8 min as the first test of the full suite under load (exceeding the earlier 5-minute budget).
+  test.setTimeout(480_000);
   const rows: string[] = [];
   const all: Array<{ path: string; id: string }> = [];
   const record = async (path: string) => {
