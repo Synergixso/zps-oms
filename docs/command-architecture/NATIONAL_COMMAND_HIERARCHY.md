@@ -30,7 +30,7 @@ Recorded 27 November 2026 for v0.11.0 (owner directive, Parts 4, 5.1, 10, 11; DE
 
 ## 3. Proposed Operations directive path (synthetic configuration)
 
-IG → DIG Operations → Commissioner – Operations HQ → (Deputy Commissioner when acting) → Divisional Commander / Formation Commanding Officer → (Deputy Division Commander when acting) → Staff I → Staff II → Area Commander → Section/Platoon Commander (Chief Inspector) → Inspector → Sergeant → Police Officer / Constable.
+IG → DIG Operations → Commissioner – Operations HQ → (Deputy Commissioner when acting) → Divisional Commander / Formation Commanding Officer → Deputy Commanding Officer (Kamfinsa Mobile Unit, since v0.16.0, DEC-089) → Staff I → Staff II → Area Commander → Platoon Commander (Chief Inspector) and, as its peer, the Section Commander (DEC-090) → Inspector → Sergeant → Police Officer / Constable. Under Staff II the Company Commanders and the Heads of Sections form two parallel branches (DEC-089).
 
 Provincial Divisions use their own relationships. For example, Copperbelt runs Divisional Commander → OC District → OIC Station, with Staff I and II under the Divisional Commander. **No single reporting structure is hard-coded**: every link is a row in `reporting_relationships`, with dates and an authorising reference.
 

@@ -87,6 +87,8 @@ export async function seedOrganogram(db: DB) {
   // 1. Kamfinsa Mobile Unit line: Division Commander → Deputy Commanding Officer → Staff I → Staff II --------------
   await run(db, "UPDATE command_positions SET title = 'Division Commander, Kamfinsa Mobile Unit' WHERE id = 'pos_mu_cmd'");
   await run(db, "UPDATE command_positions SET title = 'Deputy Commanding Officer, Kamfinsa Mobile Unit' WHERE id = 'pos_mu_ddc'");
+  // "Section/Platoon Commander" blurred the distinction the directive draws (§7): the office is the Platoon Commander.
+  await run(db, "UPDATE command_positions SET title = 'Platoon Commander, 1 Platoon' WHERE id = 'pos_mu_plt' AND title = 'Section/Platoon Commander, 1 Platoon'");
   await endRelationship("pos_mu_s1", "pos_mu_cmd", "PRIMARY_COMMAND");
   await relate("pos_mu_s1", "pos_mu_ddc", "PRIMARY_COMMAND", "B: Mobile Unit formation command");
   const MU = "Mobile Unit command";
