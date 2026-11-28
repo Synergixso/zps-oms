@@ -27,6 +27,11 @@ export interface OrgUnit {
   validation_note: string | null;
   parent_id: string | null;
   parent_name: string | null;
+  /** FUNCTIONAL / OPERATIONAL for Kamfinsa Mobile Unit Sections (migration 020, DEC-093). */
+  section_class?: "FUNCTIONAL" | "OPERATIONAL" | null;
+  /** Geographical District association, separate from the organisational parent (migration 020). */
+  geographic_unit_id?: string | null;
+  geographic_name?: string | null;
 }
 
 export const UNIT_TYPE_LABEL: Record<string, string> = {
@@ -64,9 +69,9 @@ export async function getOrgUnit(db: DB, actor: Actor, id: string): Promise<OrgU
   await requirePermission(db, actor, "org.view");
   const u = await one<OrgUnit>(
     db,
-    `SELECT o.*, r.parent_id, p.name AS parent_name FROM org_units o
+    `SELECT o.*, r.parent_id, p.name AS parent_name, g.name AS geographic_name FROM org_units o
        LEFT JOIN org_relationships r ON r.child_id = o.id AND r.effective_to IS NULL
-       LEFT JOIN org_units p ON p.id = r.parent_id WHERE o.id = ?`,
+       LEFT JOIN org_units p ON p.id = r.parent_id LEFT JOIN org_units g ON g.id = o.geographic_unit_id WHERE o.id = ?`,
     id,
   );
   if (!u) throw notFound();

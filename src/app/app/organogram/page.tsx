@@ -2,6 +2,7 @@ import { requireActor } from "@/server/auth/session";
 import { getDb } from "@/server/db/connection";
 import { DomainError } from "@/server/domain/core";
 import { BRANCHES, buildOrganogram, type Branch, type OfficeNature, type OrgNode } from "@/server/domain/organogram";
+import { TECH_LEVEL, type TechPost } from "@/server/domain/technical";
 import { AccessDenied, Card, Notice, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Organogram" };
@@ -19,6 +20,7 @@ function Office({ n }: { n: OrgNode }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">{n.title}</span>
           <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${s.tag}`}>{s.label}</span>
+          {n.sectionClass && <span className="rounded border border-line px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">{n.sectionClass === "FUNCTIONAL" ? "Functional Section" : "Operational Section"}</span>}
         </div>
         <div className="mt-0.5 text-xs text-ink-2">{n.typeLabel} · {n.unit}</div>
         <div className="mt-0.5 text-xs">
@@ -30,6 +32,25 @@ function Office({ n }: { n: OrgNode }) {
         {n.parallel.length > 0 && <div className="mt-1 text-xs text-ink-2">{n.parallel.map((p) => `${p.type === "ADMIN_COORDINATION" ? "Coordination with" : "Parallel reporting to"} ${p.title}`).join("; ")}</div>}
       </div>
       {n.children.length > 0 && <ul className="ml-1.5 border-l border-line-2 pl-2 sm:ml-5 sm:pl-4">{n.children.map((c) => <Office key={c.id} n={c} />)}</ul>}
+    </li>
+  );
+}
+
+function Tech({ p }: { p: TechPost }) {
+  return (
+    <li className="mt-2">
+      <div className="min-w-[14rem] rounded-lg border border-line border-l-4 border-l-warn bg-warn-bg/30 px-3 py-2" data-post={p.id}>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-ink">{p.title}</span>
+          <span className="rounded bg-warn-bg px-1.5 py-0.5 text-[11px] font-semibold text-warn">Technical administration</span>
+          {p.confirmation === "PENDING_CONFIRMATION" && <span className="rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-2">Pending institutional confirmation</span>}
+        </div>
+        <div className="mt-0.5 text-xs text-ink-2">{TECH_LEVEL[p.level]} · {p.unit}</div>
+        <div className="mt-0.5 text-xs">{p.holders.length
+          ? p.holders.map((h) => <span key={h.userId} className="mr-2 inline-block">{h.rank ? `${h.rank} ` : ""}{h.name}{h.serviceNumber ? <span className="font-mono text-muted"> · {h.serviceNumber}</span> : null}</span>)
+          : <span className="text-muted">Vacant</span>}</div>
+      </div>
+      {p.children.length > 0 && <ul className="ml-1.5 border-l border-line-2 pl-2 sm:ml-5 sm:pl-4">{p.children.map((c) => <Tech key={c.id} p={c} />)}</ul>}
     </li>
   );
 }
@@ -65,8 +86,8 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
             <li className="text-ink-2">Offices not matching the filter are dimmed; the structure stays visible.</li>
           </ul>
         </Card>
-        <Card title="Outside the police chain">
-          <p className="text-sm text-ink-2">Superadmin and technical administration accounts ({o.technicalAccounts}) maintain the system. They hold no office, command no one and are not part of the organogram.</p>
+        <Card title="Technical Services administration">
+          <p className="text-sm text-ink-2">Superadmin and System Administrators are Police officers in the Technical Services structure under the Director – Technical Services. They are not part of the Operations Command chain, hold no command office and command no one; their access comes only from their technical role and scope.</p>
         </Card>
         <Card title="Recruits (Training Wing)">
           {o.recruits.length
@@ -75,13 +96,23 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
           <p className="mt-1 text-xs text-ink-2">Recruits are trainees, not serving officers: they hold no office and have no system accounts.</p>
         </Card>
       </div>
-      {o.scoped && <div className="mb-3"><Notice tone="info">Showing the line of the offices you hold: the chain above them and everything below.</Notice></div>}
-      <Card title={`Offices in view (${o.total})`}>
+      {o.scoped && <div className="mb-3"><Notice tone="info">{o.commandVisible ? "Showing the line of the offices you hold: the chain above them and everything below." : "Showing the line of your technical post in the Technical Services structure. The Operations Command structure is not part of a technical administrator's view."}</Notice></div>}
+      {o.commandVisible && branch !== "TECH" && <Card title={`Operations Command and administration offices in view (${o.total})`}>
         {o.roots.length
           // Two-dimensional content: on a narrow screen the tree scrolls inside its own focusable region (WCAG 2.2 SC 1.4.10), never the page.
           ? <div role="region" aria-label="Organogram tree" tabIndex={0} className="overflow-x-auto pb-1"><ul aria-label="Organogram">{o.roots.map((r) => <Office key={r.id} n={r} />)}</ul></div>
           : <p className="text-sm text-muted">No offices in this branch are within your view.</p>}
-      </Card>
+      </Card>}
+      {o.technical && (
+        <div className="mt-4">
+          <Card title="Technical Services and System Administration (separate from the Operations Command structure)">
+            <p className="mb-2 text-sm text-ink-2">Technical reporting authority: <span className="font-semibold">{o.technical.director?.title ?? "Director – Technical Services"}</span>{o.technical.director?.holder ? ` (${o.technical.director.holder})` : " (vacant)"}. Posts are a functional model pending institutional confirmation.</p>
+            {o.technical.roots.length
+              ? <div role="region" aria-label="Technical administration tree" tabIndex={0} className="overflow-x-auto pb-1"><ul aria-label="Technical administration">{o.technical.roots.map((p) => <Tech key={p.id} p={p} />)}</ul></div>
+              : <p className="text-sm text-muted">No technical posts within your view.</p>}
+          </Card>
+        </div>
+      )}
     </>
   );
 }

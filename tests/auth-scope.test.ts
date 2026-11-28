@@ -86,8 +86,9 @@ describe("role catalogue and hierarchical scope", () => {
     expect(can(kitwe, "personnel.view", "org_cb_kitwe_chim")).toBe(true); // post under a station
     expect(can(kitwe, "personnel.view", "org_cb_mufulira")).toBe(false); // sibling district
     expect(can(kitwe, "personnel.view", "org_cb")).toBe(false); // parent
-    const company = await actor(db, "u_mu_acoy");
-    expect(can(company, "personnel.view", "org_mu_a1p1s1")).toBe(true);
+    // HQ Company Commander (the Area Commander account no longer holds a Company Commander role, DEC-095).
+    const company = await actor(db, "u_mu_hqcc");
+    expect(can(company, "personnel.view", "org_mu_hq5")).toBe(true);
     expect(can(company, "personnel.view", "org_mu_b1")).toBe(false); // another company
     const post = await actor(db, "u_chim");
     expect(scopeFor(post, "personnel.view").units).toEqual(["org_cb_kitwe_chim"]); // UNIT coverage

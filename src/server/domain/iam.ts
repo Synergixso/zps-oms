@@ -201,6 +201,17 @@ export async function assignRole(db: DB, actor: Actor, input: z.input<typeof ass
   if (!role.assignableTo.includes(org.unit_type as never)) throw invalid(`${role.name} cannot be assigned at this organisation type.`);
   const user = await one<{ status: string }>(db, "SELECT status FROM users WHERE id = ?", d.userId);
   if (!user || user.status !== "ACTIVE") throw invalid("Access can only be granted to an active account.");
+  // Separation of duties (DEC-094): technical administration (Technical Services structure) and operational / business or
+  // liaison roles are never combined in one account, in either direction, and a command office holder never receives a
+  // technical role. Technical privileges therefore cannot become command authority, nor command authority technical access.
+  const kind = (c: string) => { const r = ROLE_BY_CODE[c as RoleCode]; return !r ? null : r.category === "TECHNICAL" ? "TECHNICAL" : "OPERATIONAL"; };
+  const held = (await all<{ role_code: string }>(db, "SELECT role_code FROM role_assignments WHERE user_id = ? AND revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)", d.userId, nowIso())).map((r) => kind(r.role_code)).filter(Boolean);
+  const holdsOffice = Boolean(await one(db, "SELECT id FROM position_appointments WHERE user_id = ? AND ended_at IS NULL", d.userId));
+  const newKind = kind(d.roleCode);
+  if (held.some((k) => k !== newKind) || (newKind === "TECHNICAL" && holdsOffice)) {
+    await audit(db, { actorId: actor.userId, action: "iam.grant.assign", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: d.userId, details: { reason: "separation_of_duties", role: d.roleCode } });
+    throw forbidden("Technical administration roles and operational roles or command offices cannot be combined in one account (separation of duties).");
+  }
   const t = nowIso();
   if (role.requiresExpiry) {
     if (!d.validTo) throw invalid(`${role.name} access must be time-limited: set an expiry date.`);

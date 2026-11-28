@@ -60,8 +60,9 @@ describe("appointment-only access policy", () => {
 
   it("an appointment-only account in an office that is not an appointment-only type gets no command access", () => withDb(async (db) => {
     const t = new Date().toISOString();
-    await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_t_area', 'demo.test.area', 'Demo Test Area Commander', 'Area Commander (synthetic)', 'ACTIVE', ?)", t);
-    await run(db, "INSERT INTO command_positions (id, code, title, position_type, org_unit_id, created_at) VALUES ('pos_t_area', 'T_AREA', 'Test Area Commander (synthetic)', 'AREA_COMMANDER', 'org_mu_b', ?)", t);
+    // A Detachment Commander office is not an appointment-only type (the Area Commander became one, DEC-095).
+    await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_t_area', 'demo.test.area', 'Demo Test Detachment Commander', 'Detachment Commander (synthetic)', 'ACTIVE', ?)", t);
+    await run(db, "INSERT INTO command_positions (id, code, title, position_type, org_unit_id, created_at) VALUES ('pos_t_area', 'T_AREA', 'Test Detachment Commander (synthetic)', 'DETACHMENT_COMMANDER', 'org_mu_b4', ?)", t);
     await run(db, "INSERT INTO position_appointments (id, position_id, user_id, valid_from, authorising_ref, created_at) VALUES ('pap_t_area', 'pos_t_area', 'u_t_area', '2025-01-01T00:00:00.000Z', 'SYN-T', ?)", t);
     expect(await officesHeld(db, await actor(db, "u_t_area"))).toEqual([]);
     const acc = (await listAppointmentOnlyAccounts(db, await actor(db, "u_plat"))).find((a) => a.user_id === "u_t_area")!;
@@ -71,9 +72,11 @@ describe("appointment-only access policy", () => {
   it("administrators see appointment-only accounts within their scope and can support them there", () => withDb(async (db) => {
     const plat = await actor(db, "u_plat");
     const list = await listAppointmentOnlyAccounts(db, plat);
-    expect(list.filter((a) => a.effective).map((a) => a.user_id).sort()).toEqual(["u_mu_cst", "u_mu_sgt"]);
-    // The Mobile Unit technical administrator's scope covers 1 Section; the Kitwe District one does not.
-    expect((await listAppointmentOnlyAccounts(db, await actor(db, "u_mu_tech"))).map((a) => a.user_id).sort()).toEqual(["u_mu_cst", "u_mu_sgt"]);
+    // The Area Commander holds its office by appointment (DEC-095).
+    // Executive (DEC-088), Training Wing (DEC-091) and Area Commander (DEC-095) appointments are always effective.
+    expect(list.filter((a) => a.effective).map((a) => a.user_id).sort()).toEqual(["u_digadm", "u_digsd", "u_mu_acoy", "u_mu_cst", "u_mu_sgt", "u_tw_to"]);
+    // The Mobile Unit technical administrator's scope covers the Mobile Unit; the Kitwe District one does not.
+    expect((await listAppointmentOnlyAccounts(db, await actor(db, "u_mu_tech"))).map((a) => a.user_id).sort()).toEqual(["u_mu_acoy", "u_mu_cst", "u_mu_sgt"]);
     expect(await listAppointmentOnlyAccounts(db, await actor(db, "u_kit_tech"))).toEqual([]);
     expect(await userInScope(db, await actor(db, "u_mu_tech"), "user.support", "u_mu_cst", "all")).toBe(true);
     expect(await userInScope(db, await actor(db, "u_kit_tech"), "user.support", "u_mu_cst", "all")).toBe(false);

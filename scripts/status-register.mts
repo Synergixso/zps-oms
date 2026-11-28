@@ -189,7 +189,7 @@ export const CRITERIA: Criterion[] = [
   c("O-01", ORG, "Mobile Unit line: Division Commander → Deputy Commanding Officer → Staff I → Staff II (earlier line end-dated)", 3, "V", "V", "seed step 020; `organogram` test 1"),
   c("O-02", ORG, "Company Commanders and Heads of Sections as parallel branches under Staff II; Company Administrators; Deputy Heads and Section Administrators", 3, "V", "V", "`organogram` tests 2–4"),
   c("O-03", ORG, "Detachments, Company route and Area / Platoon Commander arrangements preserved", 3, "V", "V", "`organogram` test 5; `kmu-structure`, `field-command` tests"),
-  c("O-04", ORG, "Section Commander: Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company, distinct from Head of Section", 3, "V", "V", "`organogram` tests 6–8"),
+  c("O-04", ORG, "Section Commander of each operational Section: Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company, distinct from Head of Section", 3, "V", "V", "`organogram` tests 6–8; `structure-separation` tests 2–3"),
   c("O-05", ORG, "Operational superior of each Section Commander confirmed by the Service", 2, "B", "B", "Area Commander configured", { blocker: "Service confirmation (GitHub issue)" }),
   c("O-06", ORG, "DIG Administration → Commissioner → Deputy Commissioner → Director / Deputy Director Technical Services → three School COs → common 2IC → Staff Ops I–III → Training Officer → Deputy", 3, "V", "V", "`organogram` tests 9–14"),
   c("O-07", ORG, "Official names of the three Training Schools", 1, "B", "B", "placeholders, not invented", { blocker: "Service to supply the names (GitHub issue)" }),
@@ -197,6 +197,12 @@ export const CRITERIA: Criterion[] = [
   c("O-09", ORG, "Officer record: serial and service number, rank, name, office, e-mail, phone; one account per serving officer", 3, "V", "V", "migration 019; `organogram` test 17"),
   c("O-10", ORG, "Service number as the sign-in identifier; role, scope and office resolved after sign-in", 3, "V", "V", "`authenticate`; `organogram` test 18"),
   c("O-11", ORG, "Dynamic organogram with filters, administrative vs operational distinction, Superadmin outside the chain, recruits apart", 3, "V", "V", "`/app/organogram`; `organogram` tests 19–21; route audit"),
+  c("O-12", ORG, "Functional vs operational Sections classified (database CHECK); five operational Sections; geographical District separate from Company affiliation", 3, "V", "V", "migration 020; `structure-separation` tests 1, 2, 13"),
+  c("O-13", ORG, "Head of Section and Section Commander get different workspaces and permissions", 3, "V", "V", "`/app/command/section`; `structure-separation` test 5; browser"),
+  c("O-14", ORG, "Area Commander holds the office by appointment and does not inherit Company Commander permissions", 3, "V", "V", "`structure-separation` test 6"),
+  c("O-15", ORG, "Technical Services structure under the Director – Technical Services at HQ, Division, Formation, District and Station; technical administrators are linked officer records; scoped technical access", 3, "V", "V", "seed step 021; `technical.ts`; `structure-separation` tests 7–8, 11; browser"),
+  c("O-16", ORG, "Separation of duties: no command authority through a technical role; no technical access for commanders; refusals audited", 3, "V", "V", "`structure-separation` tests 9–10, 12, 14"),
+  c("O-17", ORG, "Technical post titles and the dual-role question confirmed by the Service", 1, "B", "B", "posts marked pending confirmation", { blocker: "Service confirmation (GitHub issue)" }),
 
   // ── Cross-cutting ──
   c("X-01", XC, "Server-side authorisation and scope in every domain function; route audit with 0 server errors", 3, "V", "V", "route audit"),

@@ -63,7 +63,7 @@ describe("personnel import (#8)", () => {
     expect(p.fileErrors.join(" ")).toMatch(/Unknown column\(s\): nickname.*Missing column\(s\): first_names, rank_code, home_unit_code/);
     const big = [P_HEAD, ...Array.from({ length: 501 }, (_, i) => `SYN-${String(980000 + i)},Demo Bulk,Demo ${i},PC,DC-CB-KIT,,`)].join("\n");
     expect((await previewPersonnelImport(db, per, big)).fileErrors.join(" ")).toMatch(/At most 500 rows/);
-    await expect(previewPersonnelImport(db, await actor(db, "u_mu_acoy"), `${P_HEAD}\n`)).resolves.toBeTruthy(); // company commanders hold personnel.register in scope
+    await expect(previewPersonnelImport(db, await actor(db, "u_mu_hqcc"), `${P_HEAD}\n`)).resolves.toBeTruthy(); // company commanders hold personnel.register in scope
     await expect(previewPersonnelImport(db, await actor(db, "u_cb_tech"), `${P_HEAD}\n`)).rejects.toThrow();
   }));
 });

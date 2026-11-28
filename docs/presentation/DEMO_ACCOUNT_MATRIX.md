@@ -18,9 +18,10 @@ All accounts are **synthetic** (`demo.*`, "Demo" names) and exist only in local 
 | 10 | Company Commander | `demo.mu.hqcoy.commander` | 13 | Company Commander, HQ Company | Company / detachment command |
 | 11 | Deputy Company Commander | `demo.mu.hqcoy.deputy` | 13 | Deputy Company Commander, HQ Company | Company command (acting only when appointed) |
 | 12 | Detachment Commander | `demo.mu.hq5.commander` (Kitwe), `demo.mu.d3.commander` (Mufulira) | 14 | Detachment Commander | Company / detachment command |
-| 13 | Area Commander | `demo.mu.acoy.commander` | 13 (account role; the office has no mapped role, #4) | Area Commander, A Company area (Kitwe) | Area command |
-| 14 | Platoon Commander | `demo.mu.plt.commander` | 14 | Platoon Commander, 1 Platoon | Platoon / section command |
-| 14a | Section Commander (Platoon-level, v0.16.0) | `demo.mu.section.commander` | 14 | Section Commander, Signals Section (peer of the Platoon Commander under the Area Commander; parallel reporting to the Head of Section) | Platoon / section command |
+| 13 | Area Commander | `demo.mu.acoy.commander` | — (held by appointment; no Company Commander permissions, DEC-095; role question #4) | Area Commander, A Company area (Kitwe) | Area command |
+| 14 | Platoon Commander | `demo.mu.plt.commander` | 14 | Platoon Commander, 1 Platoon | Platoon / operational section command |
+| 14a | Section Commander (operational Section, v0.16.0) | `demo.mu.section.commander` | 14 | Section Commander, Mindolo Section (peer of the Platoon Commander under the Area Commander) | Platoon / operational section command |
+| 14c | Head of Section (functional Section, v0.16.0) | `demo.mu.signals.head` | 14 | Head of Section, Signals Section (peer of the Company Commanders under Staff II) | Functional Section |
 | 14b | Training Officer (v0.16.0) | `demo.tw.training.officer` | — (DIG Administration line, held by appointment) | Training Officer – Training Wing | Recruits register; organogram (own line) |
 | 15 | Chief Inspector | `demo.mu.plt.commander` | — | The Platoon Commander office is the Chief Inspector appointment (rank ≠ appointment) | as above |
 | 16 | Inspector | `demo.mu.sec.commander` | 14 | Inspector, 1 Section | Command and reporting |
@@ -32,3 +33,5 @@ All accounts are **synthetic** (`demo.*`, "Demo" names) and exist only in local 
 | 19d | Fleet / stores | `demo.fleet.officer`, `demo.asset.custodian` | 18 / 16 | — | Fleet; stores |
 | 19e | Technical administration | `demo.platform.admin`, `demo.security.admin` | 01 / 06 | — (technical roles hold no office) | Platform / security consoles |
 | 19f | Police Intelligence Officer (liaison) | `demo.hq.pio` | 07 | — | Metadata-only liaison workspace |
+
+**Technical Services administration accounts (v0.16.0, DEC-094).** `demo.platform.admin`, `demo.org.registry` (Superadmin), `demo.security.admin` (HQ), `demo.cb.tech` (Copperbelt Division), `demo.mu.tech` (Kamfinsa Mobile Unit), `demo.kitwe.tech` (Kitwe District), `demo.kitwec.tech` (Kitwe Central Station) hold technical posts under the Director – Technical Services (pending confirmation). They are Police officers with officer records, see the technical structure only, and hold no command office.

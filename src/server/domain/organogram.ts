@@ -22,6 +22,7 @@ import { forbidden, nowIso } from "./core";
 import { officesHeld, POSITION_TYPES } from "./command";
 import { type Actor, hasPermission, scopeFor } from "./policy";
 import { recruitCounts } from "./recruits";
+import { canViewTechnicalStructure, technicalStructure } from "./technical";
 
 export type OfficeNature = "ADMIN" | "OPERATIONAL";
 const ADMIN_TYPES = new Set(["DIG_ADMINISTRATION", "DIG_SPECIAL_DUTIES", "FORMATION_STAFF_ADMIN", "STATION_ADMINISTRATOR"]);
@@ -29,6 +30,8 @@ export const natureOf = (type: string): OfficeNature => POSITION_TYPES[type]?.na
 
 export interface OrgNode {
   id: string; title: string; type: string; typeLabel: string; nature: OfficeNature; unitId: string; unit: string;
+  /** FUNCTIONAL / OPERATIONAL when the office sits on a Kamfinsa Mobile Unit Section (DEC-093). */
+  sectionClass: "FUNCTIONAL" | "OPERATIONAL" | null;
   holder: { name: string; rank: string | null; serviceNumber: string | null; acting: boolean } | null;
   children: OrgNode[];
   /** Set on an office drawn once for several superiors (e.g. the common Second-in-Command). */
@@ -41,11 +44,12 @@ export const BRANCHES = {
   KMU: { label: "Kamfinsa Mobile Unit", root: "pos_mu_cmd" },
   ADMIN: { label: "DIG Administration — Technical Services and Training Wing", root: "pos_dig_adm" },
   OPS: { label: "DIG Operations", root: "pos_dig_ops" },
+  TECH: { label: "Technical Services and System Administration", root: null },
 } as const;
 export type Branch = keyof typeof BRANCHES;
 export interface OrganogramFilter { branch?: Branch; nature?: OfficeNature | ""; q?: string; vacant?: boolean }
 
-interface Pos { id: string; title: string; position_type: string; org_unit_id: string; unit: string }
+interface Pos { id: string; title: string; position_type: string; org_unit_id: string; unit: string; section_class: "FUNCTIONAL" | "OPERATIONAL" | null }
 interface Rel { subordinate_position_id: string; superior_position_id: string; relationship_type: string }
 
 async function visibleOffices(db: DB, actor: Actor, positions: Pos[], rels: Rel[]): Promise<Set<string> | null> {
@@ -72,9 +76,15 @@ async function visibleOffices(db: DB, actor: Actor, positions: Pos[], rels: Rel[
 
 export async function buildOrganogram(db: DB, actor: Actor, f: OrganogramFilter = {}) {
   const t = nowIso();
-  const positions = await all<Pos>(db, `SELECT p.id, p.title, p.position_type, p.org_unit_id, o.name AS unit FROM command_positions p JOIN org_units o ON o.id = p.org_unit_id WHERE p.status = 'ACTIVE' ORDER BY p.title`);
+  const positions = await all<Pos>(db, `SELECT p.id, p.title, p.position_type, p.org_unit_id, o.name AS unit, o.section_class FROM command_positions p JOIN org_units o ON o.id = p.org_unit_id WHERE p.status = 'ACTIVE' ORDER BY p.title`);
   const rels = await all<Rel>(db, `SELECT subordinate_position_id, superior_position_id, relationship_type FROM reporting_relationships WHERE ended_at IS NULL AND valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)`, t, t);
   const visible = await visibleOffices(db, actor, positions, rels);
+  const techAllowed = await canViewTechnicalStructure(db, actor);
+  const technical = techAllowed && (f.branch ?? "ALL") !== "KMU" && f.branch !== "OPS" ? await technicalStructure(db, actor) : null;
+  if (visible && !visible.size && techAllowed) {
+    // A technical administrator: the Technical Services structure only — never the Operations Command chain.
+    return { roots: [] as OrgNode[], total: 0, technicalAccounts: 0, recruits: [], scoped: true, technical, commandVisible: false };
+  }
   if (visible && !visible.size) {
     await audit(db, { actorId: actor.userId, action: "organogram.view", outcome: "DENIED", category: "SECURITY", details: { reason: "no_structure_scope_or_office" } });
     throw forbidden("You are not authorised to view the organogram.");
@@ -96,7 +106,7 @@ export async function buildOrganogram(db: DB, actor: Actor, f: OrganogramFilter 
     const holder = holderOf.get(p.id) ?? null;
     const nature = natureOf(p.position_type);
     const matches = (!f.nature || f.nature === nature) && (!q || `${p.title} ${p.unit} ${holder?.name ?? ""}`.toLowerCase().includes(q)) && (!f.vacant || !holder);
-    nodes.set(p.id, { id: p.id, title: p.title, type: p.position_type, typeLabel: POSITION_TYPES[p.position_type]?.label ?? p.position_type, nature, unitId: p.org_unit_id, unit: p.unit, holder, children: [], commonTo: [], parallel: [], matches });
+    nodes.set(p.id, { id: p.id, title: p.title, type: p.position_type, typeLabel: POSITION_TYPES[p.position_type]?.label ?? p.position_type, nature, unitId: p.org_unit_id, unit: p.unit, sectionClass: p.section_class, holder, children: [], commonTo: [], parallel: [], matches });
   }
   const live = rels.filter((r) => ids.has(r.subordinate_position_id) && ids.has(r.superior_position_id));
   const parentOf = new Map<string, string>();
@@ -121,15 +131,16 @@ export async function buildOrganogram(db: DB, actor: Actor, f: OrganogramFilter 
   for (const n of nodes.values()) n.children.sort((a, b) => order(a) - order(b) || a.title.localeCompare(b.title));
 
   const rootId = BRANCHES[f.branch ?? "ALL"]?.root;
+  if (f.branch === "TECH") return { roots: [] as OrgNode[], total: 0, technicalAccounts: 0, recruits: [], scoped: Boolean(visible), technical, commandVisible: true };
   let roots = rootId ? (nodes.has(rootId) ? [nodes.get(rootId)!] : []) : [...nodes.values()].filter((n) => !parentOf.has(n.id));
   roots.sort((a, b) => (a.type === "IG" ? -1 : b.type === "IG" ? 1 : a.title.localeCompare(b.title)));
   // An office-holder's own view starts at the highest visible office of each line.
   if (visible && rootId && !roots.length) roots = [...nodes.values()].filter((n) => !parentOf.has(n.id));
 
-  const technical = Number((await one<{ c: number }>(db, `SELECT COUNT(DISTINCT user_id) AS c FROM role_assignments WHERE role_code IN ('SUPERADMIN','HQ_TECH_ADMIN') AND revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)`, t.slice(0, 10)))?.c ?? 0);
+  const technicalAccounts = Number((await one<{ c: number }>(db, `SELECT COUNT(DISTINCT user_id) AS c FROM role_assignments WHERE role_code IN ('SUPERADMIN','HQ_TECH_ADMIN') AND revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)`, t.slice(0, 10)))?.c ?? 0);
   // Recruit counts accompany the Training Wing: shown when its offices are in view (national view, or the DIG Administration line).
   const trainingInView = !visible || shown.some((p) => p.position_type.startsWith("TRAINING") || p.position_type === "DIG_ADMINISTRATION");
   const recruits = trainingInView ? await recruitCounts(db) : [];
   const count = (n: OrgNode): number => 1 + n.children.reduce((s, c) => s + count(c), 0);
-  return { roots, total: roots.reduce((s, r) => s + count(r), 0), technicalAccounts: technical, recruits, scoped: Boolean(visible) };
+  return { roots, total: roots.reduce((s, r) => s + count(r), 0), technicalAccounts, recruits, scoped: Boolean(visible), technical, commandVisible: true };
 }

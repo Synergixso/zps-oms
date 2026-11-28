@@ -152,6 +152,11 @@ export interface Held { positionId: string; title: string; orgUnitId: string; po
  * office-based authority (DEC-074), not a new role, and it is independent of the Sergeant/Constable policy.
  */
 export const EXECUTIVE_APPOINTMENT_TYPES = ["DIG_ADMINISTRATION", "DIG_SPECIAL_DUTIES"];
+/**
+ * Field offices held by appointment without an application role: the Area Commander has no mapped role (#4) and must not
+ * inherit Company Commander permissions (DEC-095), so its holder acts through the office alone.
+ */
+export const FIELD_APPOINTMENT_TYPES = ["AREA_COMMANDER"];
 /** The DIG Administration line (organogram directive; DEC-090): offices held by appointment, outside the 31-role Operations catalogue. */
 export const ADMINISTRATION_APPOINTMENT_TYPES = ["COMMISSIONER_ADMIN", "DEPUTY_COMMISSIONER_ADMIN", "DIRECTOR_TECHNICAL_SERVICES", "DEPUTY_DIRECTOR_TECHNICAL_SERVICES",
   "TRAINING_SCHOOL_CO", "TRAINING_SCHOOLS_2IC", "TRAINING_STAFF_OPS", "DEPUTY_TRAINING_STAFF_OPS", "TRAINING_OFFICER", "DEPUTY_TRAINING_OFFICER"];
@@ -159,7 +164,7 @@ export const ADMINISTRATION_APPOINTMENT_TYPES = ["COMMISSIONER_ADMIN", "DEPUTY_C
 async function appointmentOnlyTypes(db: DB, actor: Actor): Promise<string[] | null> {
   if (actor.assignments.length) return null;
   const p = await appointmentAccessPolicy(db);
-  return [...(p.enabled ? p.types : []), ...EXECUTIVE_APPOINTMENT_TYPES, ...ADMINISTRATION_APPOINTMENT_TYPES];
+  return [...(p.enabled ? p.types : []), ...EXECUTIVE_APPOINTMENT_TYPES, ...ADMINISTRATION_APPOINTMENT_TYPES, ...FIELD_APPOINTMENT_TYPES];
 }
 
 /** Every office the actor holds now, with the authority and actions it carries. */
@@ -279,7 +284,9 @@ export async function endRelationship(db: DB, actor: Actor, id: string, reason: 
 /** Users whose application roles are all technical or liaison roles cannot hold command offices. */
 async function eligibleForCommand(db: DB, userId: string) {
   const roles = (await all<{ role_code: string }>(db, "SELECT role_code FROM role_assignments WHERE user_id = ? AND revoked_at IS NULL", userId)).map((r) => r.role_code);
-  return roles.length === 0 || roles.some((c) => { const r = ROLE_BY_CODE[c as keyof typeof ROLE_BY_CODE]; return r && r.category !== "TECHNICAL" && r.dashboard !== "LIAISON"; });
+  // Separation of duties (DEC-094): an account holding ANY technical or liaison role can never hold or act in a command
+  // office — technical privileges never become operational command authority, whatever other role the account holds.
+  return !roles.some((c) => { const r = ROLE_BY_CODE[c as keyof typeof ROLE_BY_CODE]; return Boolean(r && (r.category === "TECHNICAL" || r.dashboard === "LIAISON")); });
 }
 
 export async function appoint(db: DB, actor: Actor, input: { positionId: string; userId: string; authorisingRef: string }) {
@@ -1053,7 +1060,10 @@ export async function listAppointmentOnlyAccounts(db: DB, actor: Actor): Promise
         AND NOT EXISTS (SELECT 1 FROM role_assignments r WHERE r.user_id = u.id AND r.revoked_at IS NULL AND (r.valid_to IS NULL OR r.valid_to > ?))
       ORDER BY u.display_name`, t, t);
   return rows.filter((r) => s.national || s.units.includes(r.org_unit_id))
-    .map((r) => ({ ...r, effective: policy.enabled && policy.types.includes(r.position_type) && r.status === "ACTIVE" }));
+    // Same rule as officesHeld: the configurable policy types, plus the executive, administration and field appointment
+    // types that are always held by appointment (DEC-088, DEC-091, DEC-095).
+    .map((r) => ({ ...r, effective: r.status === "ACTIVE" && ((policy.enabled && policy.types.includes(r.position_type))
+      || [...EXECUTIVE_APPOINTMENT_TYPES, ...ADMINISTRATION_APPOINTMENT_TYPES, ...FIELD_APPOINTMENT_TYPES].includes(r.position_type)) }));
 }
 
 /** Command offices a user holds or acts in (for the account page), within the viewer's user.view scope. */

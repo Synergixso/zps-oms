@@ -61,9 +61,9 @@ describe("Kamfinsa Mobile Unit line (directive §3)", () => {
     }
   }));
 
-  it("4. the four named Sections are established units of the Mobile Unit — nothing else is invented", () => withDb(async (db) => {
+  it("4. the four named functional Sections are established units of the Mobile Unit — nothing else is invented", () => withDb(async (db) => {
     const rows = await all<{ id: string; name: string; synthetic: number }>(db, `SELECT o.id, o.name, o.synthetic FROM org_units o JOIN org_relationships r ON r.child_id = o.id AND r.effective_to IS NULL
-      WHERE r.parent_id = 'org_mu' AND o.unit_type = 'SECTION' ORDER BY o.id`);
+      WHERE r.parent_id = 'org_mu' AND o.unit_type = 'SECTION' AND o.section_class = 'FUNCTIONAL' ORDER BY o.id`);
     expect(rows.map((r) => r.name).sort()).toEqual(["Police Band Section", "Signals Section", "Technical Services Section", "Training Wing Section"]);
     expect(rows.every((r) => r.synthetic === 0)).toBe(true);
   }));
@@ -77,9 +77,10 @@ describe("Kamfinsa Mobile Unit line (directive §3)", () => {
 });
 
 describe("Head of Section vs Section Commander (directive §7)", () => {
-  it("6. the Section Commander is a Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company", () => withDb(async (db) => {
+  it("6. the Section Commander of an operational Section is a Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company", () => withDb(async (db) => {
     expect(await rel(db, SECTION_COMMANDER_OFFICE, "PRIMARY_COMMAND")).toEqual(await rel(db, "pos_mu_plt", "PRIMARY_COMMAND"));
-    expect(await rel(db, SECTION_COMMANDER_OFFICE, "PARALLEL_REPORTING")).toEqual([sectionOffice("org_mu_sec_sig", "hos")]);
+    // Operational Sections are not functional departments: no reporting line to a Head of Section (DEC-093).
+    expect(await rel(db, SECTION_COMMANDER_OFFICE, "PARALLEL_REPORTING")).toEqual([]);
     const unit = (await one<{ org_unit_id: string }>(db, "SELECT org_unit_id FROM command_positions WHERE id = ?", SECTION_COMMANDER_OFFICE))!.org_unit_id;
     const companies = await all(db, "SELECT c.ancestor_id FROM org_unit_closure c JOIN org_units o ON o.id = c.ancestor_id WHERE c.descendant_id = ? AND o.unit_type = 'COMPANY'", unit);
     expect(companies).toHaveLength(0);

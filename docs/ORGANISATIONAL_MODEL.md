@@ -52,13 +52,19 @@ Division Commander → Deputy Commanding Officer → Staff I → Staff II. Under
 | Companies (HQ, A, B, C, D) | Company Commander → Deputy Company Commander; Company Administrator; Detachment Commanders | Command / operational (Company Administrator: administrative) |
 | Sections | Head of Section → Deputy Head of Section; Section Administrator — for the Technical Services (`org_mu_sec_ts`), Signals (`org_mu_sec_sig`), Police Band (`org_mu_sec_band`) and Training Wing (`org_mu_sec_trg`) Sections | Administrative / functional |
 
-The **Section Commander** is a Platoon-level operational appointment, a peer of the Platoon Commander under the Area Commander, placed on a Section unit (never in a Company) with parallel reporting to the Head of its Section. A Head of Section is not a Section Commander.
+**Two kinds of Section (DEC-093), both called "Sections":** `section_class = FUNCTIONAL` for the four departments above, and `OPERATIONAL` for the operational Sections / areas **B/Mountain** (`org_mu_os_bmtn`), **Mindolo** (`org_mu_os_mindolo`), **16 Feet** (`org_mu_os_16ft`), **SAFF** (`org_mu_os_saff`) and **Mopani** (`org_mu_os_mopani`). Each operational Section has a **Section Commander**: a Platoon-level operational appointment, a peer of the Platoon Commander under the Area Commander, never in a Company. A Head of Section is not a Section Commander.
+
+A Detachment keeps its permanent Company affiliation; its geographical District is recorded separately in `geographic_unit_id` (for example HQ 5 Detachment → Kitwe District).
 
 ### 3.2 DIG Administration — Technical Services and Training Wing (v0.16.0; DEC-091)
 
 DIG Administration → Commissioner of Police – Administration → Deputy Commissioner – Administration → Director – Technical Services (`org_hq_ts`) → Deputy Director → three Training School Commanding Officers (`org_hq_ts1..3`, parallel) → one common Second-in-Command (Training Wing, `org_hq_tw`) → Staff Operations I, II, III (each with a Deputy) → Training Officer → Deputy Training Officer. The schools' official names are to be supplied by the Service; the labels "Training School 1/2/3 (official name to be supplied)" are placeholders. Recruits are a separate register under the schools and never hold accounts.
 
-Superadmin and technical administration are outside the police chain. The organogram (`/app/organogram`) is built live from these records.
+### 3.3 Technical Services and System Administration (DEC-094)
+
+Technical administrators are Police officers, but outside the Operations Command structure: technical posts (`technical_posts`) at Headquarters, Provincial Division, Formation, District and Station report up to the Director – Technical Services. A post records the technical appointment only; access comes from the technical application role and its scope. Technical and operational roles are never combined in one account. Post titles are pending institutional confirmation.
+
+The organogram (`/app/organogram`) is built live from these records and shows the technical structure as its own tree.
 
 ## 4. Relationships (`org_relationships`)
 `child_id`, `parent_id`, `relationship` (`REPORTS_TO` | `ADMINISTERED_BY`), effective dates, `approval_ref`. One open relationship per unit; the directory can be viewed as at any date. The closure table (`org_unit_closure`) gives subtree scope.

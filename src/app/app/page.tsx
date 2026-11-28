@@ -19,6 +19,7 @@ import { LiaisonPanels } from "./liaison-panels";
 import { CommandPanel } from "./command/panel";
 import { officesHeld } from "@/server/domain/command";
 import { PortfolioPanel } from "./portfolio-panel";
+import { TechnicalPanel, WorkspacePanel } from "./office-panels";
 
 export const metadata = { title: "Dashboard" };
 
@@ -33,6 +34,7 @@ export default async function Dashboard() {
         <PageHeaderLite name={actor.displayName} executive={held.find((h) => ["DIG_ADMINISTRATION", "DIG_SPECIAL_DUTIES"].includes(h.positionType))?.title} />
         <PortfolioPanel actor={actor} />
         <CommandPanel actor={actor} standalone />
+        <WorkspacePanel actor={actor} />
       </>
     );
     return <NoAccess />;
@@ -40,8 +42,10 @@ export default async function Dashboard() {
   return (
     <>
       <CommandOverview actor={actor} kind={kind} />
+      <TechnicalPanel actor={actor} />
       <PortfolioPanel actor={actor} />
       <CommandPanel actor={actor} />
+      <WorkspacePanel actor={actor} />
       <section aria-label="Workspace details" className="mt-8 border-t border-line pt-6">{detail(actor, kind)}</section>
     </>
   );

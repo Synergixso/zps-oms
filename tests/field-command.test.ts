@@ -71,7 +71,8 @@ describe("Area Commander — area-level coordination, distinct from the Platoon 
     await recordMuster(db, plt, { positionId: "pos_mu_plt", date: today(), entries: allPresent(ids, { [ids[0]]: "ABSENT" }) });
     const w = await areaWorkspace(db, area, "pos_mu_area_a");
     // The Platoon Commander and the Section Commander are peers under the Area Commander (DEC-090).
-    expect(w.platoons.map((p) => p.positionId).sort()).toEqual(["pos_mu_plt", "pos_mu_sig_scmd"]);
+    // Since the clarification of 28 Nov 2026 the five operational Sections each have a Section Commander (DEC-093).
+    expect(w.platoons.map((p) => p.positionId).sort()).toEqual(["pos_mu_os_16ft_scmd", "pos_mu_os_bmtn_scmd", "pos_mu_os_mindolo_scmd", "pos_mu_os_mopani_scmd", "pos_mu_os_saff_scmd", "pos_mu_plt"]);
     const plat = w.platoons.find((p) => p.positionId === "pos_mu_plt")!;
     expect(plat.today?.counts).toMatchObject({ PRESENT: ids.length - 1, ABSENT: 1 });
     expect(plat.strength).toBe(ids.length);

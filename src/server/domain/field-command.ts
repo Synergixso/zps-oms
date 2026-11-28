@@ -34,12 +34,14 @@ export const FOLLOW_UP = { NONE: "No follow-up", OPEN: "Follow-up open", DONE: "
 /** How far back a muster may be recorded or corrected (administrative control against late rewriting). */
 export const MUSTER_CORRECTION_DAYS = 7;
 
-export type FieldKind = "platoon" | "area" | "company";
+export type FieldKind = "platoon" | "area" | "company" | "functional";
 export const FIELD_OFFICE_TYPES: Record<FieldKind, string[]> = {
   // Platoon Commander and Section Commander: peer operational appointments with the same supervisory standing (DEC-090).
   platoon: ["SECTION_PLATOON_COMMANDER", "SECTION_COMMANDER"],
   area: ["AREA_COMMANDER"],
   company: ["COMPANY_COMMANDER", "DEPUTY_COMPANY_COMMANDER", "DETACHMENT_COMMANDER"],
+  // Functional (administrative) Section offices: a different workspace from the operational Section Commander's (DEC-093).
+  functional: ["HEAD_OF_SECTION", "DEPUTY_HEAD_OF_SECTION", "SECTION_ADMINISTRATOR"],
 };
 
 /** Offices of the given kind the actor holds now (one row per office; substantive preferred over acting). */
@@ -314,6 +316,26 @@ export async function companyWorkspace(db: DB, actor: Actor, positionId: string)
   return {
     office: { ...pos, authority: held.authority }, childLabel: childType === "PLATOON" ? "Platoons" : "Detachments", units,
     strength: await servingCount(db, pos.org_unit_id), superiors: await superiorsOf(db, positionId), chain: await commandSubordinates(db, positionId),
+    pending: await pendingReports(db, positionId), directives: await openDirectives(db, positionId),
+  };
+}
+
+/**
+ * Functional Section workspace (Head of Section, Deputy Head, Section Administrator; DEC-093). Administrative view of
+ * one FUNCTIONAL Section: its three offices and holders, serving strength as a count, reports and directives addressed
+ * to the office. There is deliberately no attendance register here: field supervision belongs to the Section and
+ * Platoon Commanders of the OPERATIONAL structure.
+ */
+export async function functionalWorkspace(db: DB, actor: Actor, positionId: string) {
+  const held = await heldOffice(db, actor, positionId, "functional");
+  const pos = await position(db, positionId);
+  const section = (await one<{ id: string; name: string; section_class: string | null }>(db, "SELECT id, name, section_class FROM org_units WHERE id = ?", pos.org_unit_id))!;
+  const offices = await all<{ id: string; title: string; position_type: string }>(db,
+    "SELECT id, title, position_type FROM command_positions WHERE org_unit_id = ? AND status = 'ACTIVE' AND position_type IN ('HEAD_OF_SECTION','DEPUTY_HEAD_OF_SECTION','SECTION_ADMINISTRATOR') ORDER BY FIELD(position_type,'HEAD_OF_SECTION','DEPUTY_HEAD_OF_SECTION','SECTION_ADMINISTRATOR')", section.id);
+  return {
+    office: { ...pos, authority: held.authority }, section,
+    offices: await Promise.all(offices.map(async (o) => ({ ...o, holders: await holders(db, o.id) }))),
+    strength: await servingCount(db, section.id), superiors: await superiorsOf(db, positionId), chain: await commandSubordinates(db, positionId),
     pending: await pendingReports(db, positionId), directives: await openDirectives(db, positionId),
   };
 }

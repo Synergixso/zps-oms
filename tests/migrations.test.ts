@@ -20,7 +20,7 @@ describe("database migrations", () => {
     const first = await bootstrap(url);
     expect(first.applied).toEqual(listMigrationFiles().map((m) => m.name));
     expect(first.seeded).toBe(true);
-    expect(first.seedSteps).toEqual(["001_base", "002_personnel_manpower", "003_three_tier_roles", "012_calendar_correspondence", "013_liaison_roles", "014_command_structure", "016_kmu_establishment", "017_kmu_corrections", "018_company_commander_route", "019_portfolios", "020_organogram"]);
+    expect(first.seedSteps).toEqual(["001_base", "002_personnel_manpower", "003_three_tier_roles", "012_calendar_correspondence", "013_liaison_roles", "014_command_structure", "016_kmu_establishment", "017_kmu_corrections", "018_company_commander_route", "019_portfolios", "020_organogram", "021_technical_administration"]);
     const second = await bootstrap(url);
     expect(second).toEqual({ applied: [], seeded: false, seedSteps: [] });
     const pool = createPool(url);

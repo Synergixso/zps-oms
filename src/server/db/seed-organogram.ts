@@ -37,6 +37,19 @@ export const KMU_SECTIONS: Array<[string, string, string]> = [
   ["org_mu_sec_band", "SE-MU-BAND", "Police Band Section"],
   ["org_mu_sec_trg", "SE-MU-TRG", "Training Wing Section"],
 ];
+/**
+ * [id, code, name] — OPERATIONAL Sections (operational geographical Sections / areas) of Kamfinsa Mobile Unit, as named by
+ * the stakeholders (clarification of 28 Nov 2026, DEC-093). Each has a Section Commander. No other area is invented;
+ * duty stations are not recorded because none were supplied.
+ */
+export const KMU_OPERATIONAL_SECTIONS: Array<[string, string, string]> = [
+  ["org_mu_os_bmtn", "OS-MU-BMTN", "B/Mountain Section"],
+  ["org_mu_os_mindolo", "OS-MU-MINDOLO", "Mindolo Section"],
+  ["org_mu_os_16ft", "OS-MU-16FT", "16 Feet Section"],
+  ["org_mu_os_saff", "OS-MU-SAFF", "SAFF Section"],
+  ["org_mu_os_mopani", "OS-MU-MOPANI", "Mopani Section"],
+];
+const OPS_NOTE = "Established operational Section (area) of Kamfinsa Mobile Unit, named by the Zambia Police Service project stakeholders (clarification of 28 Nov 2026). Led by a Section Commander; not part of any Company.";
 /** DIG Administration — Technical Services Directorate, Training Wing and its three schools. */
 export const TRAINING_UNITS: Array<[string, string, string, string, string]> = [
   ["org_hq_ts", "HQ-TS", "Technical Services Directorate", "org_hq", NOTE],
@@ -48,13 +61,15 @@ export const TRAINING_UNITS: Array<[string, string, string, string, string]> = [
 const sectionKey = (id: string) => id.replace(/^org_mu_sec_/, "");
 export const sectionOffice = (id: string, kind: "hos" | "dhos" | "sa") => `pos_mu_sec_${sectionKey(id)}_${kind}`;
 export const companyAdministrator = (companyId: string) => `pos_mu_${companyId.replace(/^org_mu_/, "")}_cad`;
-export const SECTION_COMMANDER_OFFICE = "pos_mu_sig_scmd";
+export const sectionCommanderOffice = (id: string) => `pos_mu_os_${id.replace(/^org_mu_os_/, "")}_scmd`;
+/** The Section Commander office given a synthetic holder (Mindolo Section). */
+export const SECTION_COMMANDER_OFFICE = sectionCommanderOffice("org_mu_os_mindolo");
 
 /** Rank recorded on the synthetic personnel record created for an office holder (synthetic data only). */
 const RANK_FOR: Record<string, string> = {
   COMMISSIONER_OPS: "CP", DEPUTY_COMMISSIONER_OPS: "SACP", DIVISIONAL_COMMANDER: "CP", DEPUTY_DIVISION_COMMANDER: "SACP", STAFF_I: "SSP", STAFF_II: "SP",
   FORMATION_STAFF_ADMIN: "ASP", COMPANY_COMMANDER: "SP", DEPUTY_COMPANY_COMMANDER: "ASP", DETACHMENT_COMMANDER: "CI", AREA_COMMANDER: "SP", SECTION_PLATOON_COMMANDER: "CI",
-  SECTION_COMMANDER: "CI", INSPECTOR: "INSP", SERGEANT: "SGT", CONSTABLE: "PC", OC_DISTRICT: "SSP", DEPUTY_OC_DISTRICT: "SP", OPS_OFFICER_DISTRICT: "SP", OIC_STATION: "CI",
+  SECTION_COMMANDER: "CI", HEAD_OF_SECTION: "SP", INSPECTOR: "INSP", SERGEANT: "SGT", CONSTABLE: "PC", OC_DISTRICT: "SSP", DEPUTY_OC_DISTRICT: "SP", OPS_OFFICER_DISTRICT: "SP", OIC_STATION: "CI",
   STATION_INSPECTOR: "INSP", STATION_ADMINISTRATOR: "SI", TRAINING_OFFICER: "SI", DIG_ADMINISTRATION: "CP", DIG_SPECIAL_DUTIES: "CP", DIG_OPERATIONS: "CP", IG: "CP",
 };
 
@@ -64,10 +79,10 @@ export async function seedOrganogram(db: DB) {
   if (!await one(db, "SELECT id FROM command_positions WHERE id = 'pos_mu_cmd'")) return;
   const tenantOf = async (unit: string) => (await one<{ tenant_id: string }>(db, "SELECT tenant_id FROM org_units WHERE id = ?", unit))!.tenant_id;
 
-  const unit = async (id: string, code: string, name: string, type: string, branch: string, parent: string, note: string, synthetic = 0) => {
+  const unit = async (id: string, code: string, name: string, type: string, branch: string, parent: string, note: string, sectionClass: "FUNCTIONAL" | "OPERATIONAL" | null = null) => {
     if (await one(db, "SELECT id FROM org_units WHERE id = ?", id)) return;
-    await run(db, `INSERT INTO org_units (id, tenant_id, code, name, unit_type, branch, status, effective_from, approval_ref, validation_note, synthetic, created_at)
-                   VALUES (?,?,?,?,?,?, 'ACTIVE', '2025-01-01', ?,?,?,?)`, id, await tenantOf(parent), code, name, type, branch, SRC, note, synthetic, now);
+    await run(db, `INSERT INTO org_units (id, tenant_id, code, name, unit_type, section_class, branch, status, effective_from, approval_ref, validation_note, synthetic, created_at)
+                   VALUES (?,?,?,?,?,?,?, 'ACTIVE', '2025-01-01', ?,?, 0, ?)`, id, await tenantOf(parent), code, name, type, sectionClass, branch, SRC, note, now);
     await run(db, "INSERT INTO org_relationships (id, child_id, parent_id, relationship, effective_from, approval_ref, created_at) VALUES (?,?,?, 'REPORTS_TO', '2025-01-01', ?, ?)", `rel_${id}`, id, parent, SRC, now);
   };
   const office = async (id: string, type: string, unitId: string, title: string) => {
@@ -101,7 +116,7 @@ export async function seedOrganogram(db: DB) {
 
   // 3. Heads of Sections branch (parallel to the Company Commanders under Staff II) ------------------------------
   for (const [id, code, name] of KMU_SECTIONS) {
-    await unit(id, code, name, "SECTION", "FORMATION", "org_mu", NOTE);
+    await unit(id, code, name, "SECTION", "FORMATION", "org_mu", NOTE, "FUNCTIONAL");
     await office(sectionOffice(id, "hos"), "HEAD_OF_SECTION", id, `Head of Section, ${name}`);
     await office(sectionOffice(id, "dhos"), "DEPUTY_HEAD_OF_SECTION", id, `Deputy Head of Section, ${name}`);
     await office(sectionOffice(id, "sa"), "SECTION_ADMINISTRATOR", id, `Section Administrator, ${name}`);
@@ -110,10 +125,26 @@ export async function seedOrganogram(db: DB) {
     await relate(sectionOffice(id, "sa"), sectionOffice(id, "hos"), "PRIMARY_COMMAND", MU);
   }
 
-  // 4. Section Commander (Platoon-level), peer of the Platoon Commander under the Area Commander -------------------
-  await office(SECTION_COMMANDER_OFFICE, "SECTION_COMMANDER", "org_mu_sec_sig", "Section Commander, Signals Section");
-  await relate(SECTION_COMMANDER_OFFICE, "pos_mu_area_a", "PRIMARY_COMMAND", "Mobile Unit field command");
-  await relate(SECTION_COMMANDER_OFFICE, sectionOffice("org_mu_sec_sig", "hos"), "PARALLEL_REPORTING", "Section administration");
+  // 4. Operational Sections, each led by a Section Commander (Platoon-level), peer of the Platoon Commander ------------
+  //    The Section Commander is outside every Company. Configured under the Area Commander, who works with the Platoon
+  //    Commanders; the operational superior of each Section Commander is pending Service confirmation (O-05).
+  for (const [id, code, name] of KMU_OPERATIONAL_SECTIONS) {
+    await unit(id, code, name, "SECTION", "FORMATION", "org_mu", OPS_NOTE, "OPERATIONAL");
+    await office(sectionCommanderOffice(id), "SECTION_COMMANDER", id, `Section Commander, ${name}`);
+    await relate(sectionCommanderOffice(id), "pos_mu_area_a", "PRIMARY_COMMAND", "Mobile Unit field command");
+  }
+
+  // 4a. The Area Commander is a distinct appointment and does not inherit Company Commander permissions (DEC-095): the
+  //     synthetic Area Commander account loses its Company Commander application role and holds the office by
+  //     appointment (FIELD_APPOINTMENT_TYPES). History is kept: the assignment is revoked, not deleted.
+  await run(db, "UPDATE role_assignments SET revoked_at = ?, revoke_reason = ? WHERE user_id = 'u_mu_acoy' AND role_code = 'COMPANY_COMMANDER' AND revoked_at IS NULL",
+    now, "DEC-095: the Area Commander does not inherit Company Commander permissions; the office is held by appointment.");
+  await run(db, "UPDATE users SET display_name = 'Demo A Company Area Commander', position_title = 'Area Commander, A Company area (synthetic)' WHERE id = 'u_mu_acoy' AND display_name = 'Demo A Company Commander'");
+
+  // 4b. Geographical District association, recorded separately from the permanent Company affiliation (synthetic Districts).
+  for (const [det, district] of [["org_mu_hq5", "org_cb_kitwe"], ["org_mu_d3", "org_cb_mufulira"]]) {
+    if (await one(db, "SELECT id FROM org_units WHERE id = ?", district)) await run(db, "UPDATE org_units SET geographic_unit_id = ? WHERE id = ? AND geographic_unit_id IS NULL", district, det);
+  }
 
   // 5. DIG Administration — Technical Services and Training Wing --------------------------------------------------
   for (const [id, code, name, parent, note] of TRAINING_UNITS) await unit(id, code, name, "HQ_OFFICE", "HQ", parent, note);
@@ -153,14 +184,18 @@ export async function seedOrganogram(db: DB) {
   await relate("pos_tw_to", "pos_tw_so3", "PARALLEL_REPORTING", "Training Wing");
   await relate("pos_tw_dto", "pos_tw_to", "PRIMARY_COMMAND", "Training Wing");
 
-  // 6. Synthetic Section Commander holder and Signals Section personnel ---------------------------------------
-  if (!await one(db, "SELECT id FROM users WHERE id = 'u_mu_seccmd'")) {
-    await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_mu_seccmd','demo.mu.section.commander','Demo Signals Section Commander',?, 'ACTIVE', ?)", `${ROLE_BY_CODE.SECTION_HEAD.name} (synthetic)`, t0);
-    await run(db, "INSERT INTO role_assignments (id, user_id, role_code, org_unit_id, valid_from, justification, created_at) VALUES ('asg_u_mu_seccmd_0','u_mu_seccmd','SECTION_HEAD','org_mu_sec_sig',?,?,?)", t0, "Synthetic baseline assignment for demonstration (SYN-BASELINE-ORG).", now);
-  }
-  if (!await one(db, "SELECT id FROM position_appointments WHERE position_id = ? AND ended_at IS NULL", SECTION_COMMANDER_OFFICE)) {
-    await run(db, "INSERT INTO position_appointments (id, position_id, user_id, valid_from, authorising_ref, created_at) VALUES (?,?, 'u_mu_seccmd', ?, 'SYN-APPT-ORG', ?)", `pap_${SECTION_COMMANDER_OFFICE}`, SECTION_COMMANDER_OFFICE, t0, now);
-  }
+  // 6. Synthetic holders: a Section Commander (Mindolo, operational) and a Head of Section (Signals, functional) --------
+  const holder = async (userId: string, username: string, name: string, unitId: string, officeId: string) => {
+    if (!await one(db, "SELECT id FROM users WHERE id = ?", userId)) {
+      await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES (?,?,?,?, 'ACTIVE', ?)", userId, username, name, `${ROLE_BY_CODE.SECTION_HEAD.name} (synthetic)`, t0);
+      await run(db, "INSERT INTO role_assignments (id, user_id, role_code, org_unit_id, valid_from, justification, created_at) VALUES (?,?,'SECTION_HEAD',?,?,?,?)", `asg_${userId}_0`, userId, unitId, t0, "Synthetic baseline assignment for demonstration (SYN-BASELINE-ORG).", now);
+    }
+    if (!await one(db, "SELECT id FROM position_appointments WHERE position_id = ? AND ended_at IS NULL", officeId)) {
+      await run(db, "INSERT INTO position_appointments (id, position_id, user_id, valid_from, authorising_ref, created_at) VALUES (?,?,?,?, 'SYN-APPT-ORG', ?)", `pap_${officeId}`.slice(0, 40), officeId, userId, t0, now);
+    }
+  };
+  await holder("u_mu_seccmd", "demo.mu.section.commander", "Demo Mindolo Section Commander", "org_mu_os_mindolo", SECTION_COMMANDER_OFFICE);
+  await holder("u_mu_hos_sig", "demo.mu.signals.head", "Demo Signals Head of Section", "org_mu_sec_sig", sectionOffice("org_mu_sec_sig", "hos"));
   // Synthetic Training Officer (an appointment of the DIG Administration line, held without an application role).
   if (!await one(db, "SELECT id FROM users WHERE id = 'u_tw_to'")) {
     await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_tw_to','demo.tw.training.officer','Demo Training Officer','Training Officer – Training Wing (synthetic)', 'ACTIVE', ?)", t0);
@@ -180,9 +215,9 @@ export async function seedOrganogram(db: DB) {
     await run(db, "INSERT INTO disposition_history (personnel_id, previous_status, new_status, reason, authorised_by, effective_date, created_at) VALUES (?,NULL,'AVAILABLE_HOME','Initial registration',?,?,?)", id, "u_mu_adm", now.slice(0, 10), now);
     return id;
   };
-  if (!await one(db, "SELECT id FROM personnel_records WHERE home_unit_id = 'org_mu_sec_sig'")) {
+  if (!await one(db, "SELECT id FROM personnel_records WHERE home_unit_id = 'org_mu_os_mindolo'")) {
     const names: Array<[string, string, string]> = [["Mwenya", "Demo Kunda", "INSP"], ["Lungu", "Demo Mapalo", "SGT"], ["Phiri", "Demo Chola", "SGT"], ["Zulu", "Demo Mutinta", "PC"], ["Banda", "Demo Inonge", "PC"], ["Tembo", "Demo Kasonde", "PC"]];
-    for (const [s, f, r] of names) await newPerson("org_mu_sec_sig", s, f, r);
+    for (const [s, f, r] of names) await newPerson("org_mu_os_mindolo", s, f, r);
   }
 
   // 7. Officer accounts linked to personnel records (service number = sign-in identifier, DEC-092) -----------------
