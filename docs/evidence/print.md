@@ -1,6 +1,6 @@
 # A4 print check
 
-Generated 2026-11-28T13:16:37.040Z · print media emulated at the A4 printable width (180 mm = 680 CSS px, 15 mm margins); PDF produced by the browser's print engine. Synthetic data only.
+Generated 2026-11-28T18:15:47.613Z · print media emulated at the A4 printable width (180 mm = 680 CSS px, 15 mm margins); PDF produced by the browser's print engine. Synthetic data only.
 
 | Page | PDF pages | Page size | Findings |
 |---|--:|---|---|

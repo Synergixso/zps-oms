@@ -1,20 +1,20 @@
 # Load and page-weight baseline (NFR-002, NFR-003)
 
-Generated 2026-11-28T15:32:25.441Z against `http://localhost:3300` · 31 signed-in accounts (one per role) · 300 requests per level · host: 4 logical CPUs, 8 GiB RAM, win32 · database: local synthetic. Synthetic data only.
+Generated 2026-11-28T21:19:59.097Z against `http://localhost:3300` · 31 signed-in accounts (one per role) · 300 requests per level · host: 4 logical CPUs, 8 GiB RAM, win32 · database: local synthetic. Synthetic data only.
 
 Request mix per 14 requests: dashboard ×4, tasks ×2, notifications, requests register, personnel register, Help, home, sign-in, health (live), health (readiness).
 
 | Concurrent users | Group | Requests | Server errors | p50 ms | p95 ms | p99 ms | Max ms | Throughput (req/s) |
 |--:|---|--:|--:|--:|--:|--:|--:|--:|
-| 1 | app | 212 | 0 | 73 | 233 | 332 | 419 | 9.4 |
-| 1 | public | 44 | 0 | 21 | 62 | 76 | 76 | 2.0 |
-| 1 | health | 44 | 0 | 8 | 31 | 55 | 55 | 2.0 |
-| 10 | app | 212 | 0 | 578 | 1285 | 1573 | 1628 | 13.4 |
-| 10 | public | 44 | 0 | 159 | 205 | 300 | 300 | 2.8 |
-| 10 | health | 44 | 0 | 78 | 137 | 144 | 144 | 2.8 |
-| 25 | app | 212 | 0 | 1580 | 4683 | 4983 | 5184 | 12.0 |
-| 25 | public | 44 | 0 | 222 | 432 | 445 | 445 | 2.5 |
-| 25 | health | 44 | 0 | 153 | 355 | 431 | 431 | 2.5 |
+| 1 | app | 212 | 0 | 57 | 221 | 396 | 804 | 11.4 |
+| 1 | public | 44 | 0 | 16 | 21 | 26 | 26 | 2.4 |
+| 1 | health | 44 | 0 | 6 | 9 | 14 | 14 | 2.4 |
+| 10 | app | 212 | 0 | 443 | 970 | 1354 | 1545 | 17.2 |
+| 10 | public | 44 | 0 | 120 | 192 | 304 | 304 | 3.6 |
+| 10 | health | 44 | 0 | 61 | 104 | 184 | 184 | 3.6 |
+| 25 | app | 212 | 0 | 994 | 2978 | 3776 | 3856 | 16.4 |
+| 25 | public | 44 | 0 | 140 | 248 | 289 | 289 | 3.4 |
+| 25 | health | 44 | 0 | 104 | 247 | 264 | 264 | 3.4 |
 
 ## Page weight (HTML document, as role 03)
 
@@ -23,13 +23,13 @@ Request mix per 14 requests: dashboard ×4, tasks ×2, notifications, requests r
 | `/api/health?probe=live` | 200 | 0.1 | 0.1 |
 | `/api/health` | 200 | 0.2 | 0.2 |
 | `/` | 200 | 62.1 | 9.0 |
-| `/login` | 200 | 46.6 | 7.7 |
-| `/app` | 200 | 256.9 | 27.3 |
-| `/app/tasks` | 200 | 97.4 | 13.3 |
-| `/app/notifications` | 200 | 171.2 | 18.9 |
-| `/app/requests` | 200 | 63.3 | 11.3 |
-| `/app/personnel` | 200 | 141.8 | 17.0 |
-| `/app/help` | 200 | 85.1 | 13.9 |
+| `/login` | 200 | 46.7 | 7.7 |
+| `/app` | 200 | 258.0 | 27.5 |
+| `/app/tasks` | 200 | 98.4 | 13.4 |
+| `/app/notifications` | 200 | 172.2 | 19.1 |
+| `/app/requests` | 200 | 64.3 | 11.0 |
+| `/app/personnel` | 200 | 145.5 | 18.1 |
+| `/app/help` | 200 | 86.1 | 13.3 |
 
 Scripts, styles and images are cached by the browser after the first visit (immutable, hashed file names) and are not included above.
 
