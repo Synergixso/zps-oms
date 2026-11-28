@@ -21,10 +21,11 @@ describe("Test A — national executive hierarchy", () => {
   it("the IG is the top authority: no superior office, DIG offices report to the IG, and nothing can be instructed upward to the IG", () => withDb(async (db) => {
     expect(await commandChain(db, "pos_ig")).toEqual([]);
     expect(await commandChain(db, "pos_dig_ops")).toEqual(["pos_ig"]);
-    expect(await commandChain(db, "pos_mu_cst")).toEqual(["pos_mu_sgt", "pos_mu_insp", "pos_mu_plt", "pos_mu_area_a", "pos_mu_s2", "pos_mu_s1", "pos_mu_cmd", "pos_comm", "pos_dig_ops", "pos_ig"]);
+    expect(await commandChain(db, "pos_mu_cst")).toEqual(["pos_mu_sgt", "pos_mu_insp", "pos_mu_plt", "pos_mu_area_a", "pos_mu_s2", "pos_mu_s1", "pos_mu_ddc", "pos_mu_cmd", "pos_comm", "pos_dig_ops", "pos_ig"]);
     for (const p of ["pos_dig_adm", "pos_dig_sd"]) expect(await commandChain(db, p)).toEqual(["pos_ig"]);
-    // DIG Administration and DIG Special Duties have no Operations relationships below them.
-    expect(await all(db, "SELECT id FROM reporting_relationships WHERE superior_position_id IN ('pos_dig_adm','pos_dig_sd')")).toHaveLength(0);
+    // DIG Administration and DIG Special Duties have no Operations relationships below them; only the Administration
+    // line (Commissioner – Administration, DEC-091) reports to DIG Administration.
+    expect(await all(db, "SELECT subordinate_position_id FROM reporting_relationships WHERE superior_position_id IN ('pos_dig_adm','pos_dig_sd') AND ended_at IS NULL")).toEqual([{ subordinate_position_id: "pos_comm_adm" }]);
     const dig = await actor(db, "u_dig");
     await expect(issueDirective(db, dig, D("pos_dig_ops", "pos_ig"))).rejects.toThrow(/downward only/);
     const comm = await actor(db, "u_hqc");
@@ -50,7 +51,7 @@ describe("Test A — national executive hierarchy", () => {
 
 describe("Test B — downward directive through the Mobile Unit chain", () => {
   it("each level acknowledges and assigns onward to the next; only the holder of the receiving office can forward; completion closes upward", () => withDb(async (db) => {
-    const chain: Array<[string, string]> = [["u_rom", "pos_ig"], ["u_dig", "pos_dig_ops"], ["u_hqc", "pos_comm"], ["u_mu_cmd", "pos_mu_cmd"], ["u_mu_s1", "pos_mu_s1"], ["u_mu_s2", "pos_mu_s2"],
+    const chain: Array<[string, string]> = [["u_rom", "pos_ig"], ["u_dig", "pos_dig_ops"], ["u_hqc", "pos_comm"], ["u_mu_cmd", "pos_mu_cmd"], ["u_mu_ddc", "pos_mu_ddc"], ["u_mu_s1", "pos_mu_s1"], ["u_mu_s2", "pos_mu_s2"],
       ["u_mu_acoy", "pos_mu_area_a"], ["u_mu_plt", "pos_mu_plt"], ["u_mu_sec", "pos_mu_insp"], ["u_mu_sgt", "pos_mu_sgt"], ["u_mu_cst", "pos_mu_cst"]];
     const ig = await actor(db, "u_rom");
     let d = await issueDirective(db, ig, { ...D("pos_ig", "pos_dig_ops"), category: "COMMAND_DIRECTIVE", dueDate: addDays(today(), 30) });
@@ -171,11 +172,11 @@ describe("Test E — Area Commander parallel reporting", () => {
 });
 
 describe("Test F — Mobile Unit upward reporting to the IG", () => {
-  it("Area Commander → Staff II → Staff I → Divisional Commander → Commissioner → DIG Operations → IG, the same report forwarded at each level", () => withDb(async (db) => {
+  it("Area Commander → Staff II → Staff I → Deputy Commanding Officer → Division Commander → Commissioner → DIG Operations → IG, the same report forwarded at each level", () => withDb(async (db) => {
     const area = await actor(db, "u_mu_acoy");
     const r = await createReport(db, area, { positionId: "pos_mu_area_a", category: "STATUS", summary: "Synthetic Mobile Unit area report for the national chain.", progressStatus: "ON_TRACK" });
     await submitReport(db, area, r.id);
-    for (const [u, p] of [["u_mu_s2", "pos_mu_s2"], ["u_mu_s1", "pos_mu_s1"], ["u_mu_cmd", "pos_mu_cmd"], ["u_hqc", "pos_comm"], ["u_dig", "pos_dig_ops"]] as const) {
+    for (const [u, p] of [["u_mu_s2", "pos_mu_s2"], ["u_mu_s1", "pos_mu_s1"], ["u_mu_ddc", "pos_mu_ddc"], ["u_mu_cmd", "pos_mu_cmd"], ["u_hqc", "pos_comm"], ["u_dig", "pos_dig_ops"]] as const) {
       const a = await actor(db, u);
       const id = await recipientId(db, r.id, p);
       await acknowledgeReport(db, a, id);
@@ -187,7 +188,7 @@ describe("Test F — Mobile Unit upward reporting to the IG", () => {
     await acknowledgeReport(db, ig, ri);
     await reviewReport(db, ig, ri, "NOTED");
     const forwarded = await all<{ position_id: string }>(db, "SELECT position_id FROM report_recipients WHERE report_id = ? AND recipient_kind = 'FORWARDED' ORDER BY created_at", r.id);
-    expect(forwarded.map((x) => x.position_id)).toEqual(["pos_mu_s1", "pos_mu_cmd", "pos_comm", "pos_dig_ops", "pos_ig"]);
+    expect(forwarded.map((x) => x.position_id)).toEqual(["pos_mu_s1", "pos_mu_ddc", "pos_mu_cmd", "pos_comm", "pos_dig_ops", "pos_ig"]);
   }));
 });
 
@@ -204,8 +205,11 @@ describe("Test G — acting command authority", () => {
     await expect(issueDirective(db, dcomm, D("pos_comm", "pos_mu_cmd"))).rejects.toThrow(/do not hold/);
     // The Deputy Division Commander acts for the Divisional Commander with issuing delegated; the directive records ACTING.
     await appointActing(db, muCmd, { positionId: "pos_mu_cmd", actingUserId: "u_mu_ddc", validFrom: t, validTo: addDays(t, 5), actions: ["ISSUE_DIRECTIVE"], authorisingRef: "SYN-ACT-002" });
-    const dir = await issueDirective(db, ddc, D("pos_mu_cmd", "pos_mu_s1"));
-    expect(dir.authority).toBe("ACTING");
+    // Since v0.16.0 the Deputy Commanding Officer is the office directly below the Division Commander (DEC-089).
+    const acted = await issueDirective(db, ddc, D("pos_mu_cmd", "pos_mu_ddc"));
+    expect(acted.authority).toBe("ACTING");
+    const dir = await issueDirective(db, ddc, D("pos_mu_ddc", "pos_mu_s1"));
+    expect(dir.authority).toBe("SUBSTANTIVE");
     // Staff II performs Staff I responsibilities only where delegated.
     await expect(issueDirective(db, s2, D("pos_mu_s1", "pos_mu_s2"))).rejects.toThrow(/do not hold/);
     await appointActing(db, s1, { positionId: "pos_mu_s1", actingUserId: "u_mu_s2", validFrom: t, validTo: addDays(t, 3), actions: ["ACKNOWLEDGE"], authorisingRef: "SYN-ACT-003" });

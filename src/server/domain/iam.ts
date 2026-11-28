@@ -140,17 +140,27 @@ export const provisionSchema = z.object({
   username: identifierField("username"),
   displayName: z.string().trim().min(3).max(80).refine((v) => /synthetic|demo/i.test(v), "Display names must be clearly synthetic (include 'Demo' or 'Synthetic')."),
   positionTitle: z.string().trim().min(3).max(80),
+  /** Optional: the service number of the SERVING officer this account belongs to (DEC-092). Recruits have no personnel record and cannot be linked. */
+  serviceNumber: z.string().trim().max(20).optional().or(z.literal("")),
 });
 
 export async function provisionUser(db: DB, actor: Actor, input: z.input<typeof provisionSchema>) {
   await requirePermission(db, actor, "user.provision", HQ_ID);
   const d = provisionSchema.parse(input);
   if (await one(db, "SELECT id FROM users WHERE username = ?", d.username)) throw conflict("Username already exists. Shared or duplicate accounts are not permitted.");
+  let personnelId: string | null = null;
+  if (d.serviceNumber) {
+    const p = await one<{ id: string; employment_status: string }>(db, "SELECT id, employment_status FROM personnel_records WHERE UPPER(service_number) = UPPER(?)", d.serviceNumber);
+    if (!p) throw invalid("No personnel record has that service number. An account can only be linked to a registered officer.");
+    if (p.employment_status !== "SERVING") throw invalid("Only a serving officer's record can be linked to an account.");
+    if (await one(db, "SELECT id FROM users WHERE personnel_id = ?", p.id)) throw conflict("That officer already has an account. One officer, one account.");
+    personnelId = p.id;
+  }
   const id = newId("usr");
   await tx(db, async (db) => {
-    await run(db, "INSERT INTO users (id, username, display_name, position_title, status, synthetic, created_at) VALUES (?,?,?,?, 'ACTIVE', ?, ?)", id, d.username, d.displayName, d.positionTitle, isProduction() ? 0 : 1, nowIso());
+    await run(db, "INSERT INTO users (id, username, personnel_id, display_name, position_title, status, synthetic, created_at) VALUES (?,?,?,?,?, 'ACTIVE', ?, ?)", id, d.username, personnelId, d.displayName, d.positionTitle, isProduction() ? 0 : 1, nowIso());
     await assignMissingUserRefs(db);
-    await audit(db, { actorId: actor.userId, action: "iam.user.provision", category: "IAM", entityType: "user", entityId: id, details: { username: d.username } });
+    await audit(db, { actorId: actor.userId, action: "iam.user.provision", category: "IAM", entityType: "user", entityId: id, details: { username: d.username, linkedToPersonnel: Boolean(personnelId) } });
   });
   return id;
 }

@@ -76,7 +76,7 @@ async function login(page: Page, username: string) {
   await page.context().clearCookies();
   await page.setViewportSize({ width: 1366, height: 900 });
   await visit(page, "/login");
-  await page.getByPlaceholder("Username").fill(username);
+  await page.getByPlaceholder("Service number or username").fill(username);
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

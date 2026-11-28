@@ -515,14 +515,14 @@ export async function runJob(db: DB, name: string, trigger: "SCHEDULE" | "MANUAL
 export async function runAllJobs(db: DB, trigger: "SCHEDULE" | "MANUAL" | "STARTUP", triggeredBy: string | null = null) {
   const conn = "getConnection" in db ? await db.getConnection() : db;
   try {
-    const got = await one<{ l: number }>(conn, "SELECT GET_LOCK('zps_oms_jobs', 0) AS l");
+    const got = await one<{ l: number }>(conn, "SELECT GET_LOCK(CONCAT('zps_oms_jobs:', DATABASE()), 0) AS l");
     if (Number(got?.l) !== 1) return null;
     try {
       const results: Array<{ name: string; ok: boolean; processed: number; message?: string }> = [];
       for (const j of JOBS) results.push({ name: j.name, ...(await runJob(db, j.name, trigger, triggeredBy)) });
       return results;
     } finally {
-      await conn.query("SELECT RELEASE_LOCK('zps_oms_jobs')");
+      await conn.query("SELECT RELEASE_LOCK(CONCAT('zps_oms_jobs:', DATABASE()))");
     }
   } finally {
     if ("release" in conn && conn !== db) conn.release();

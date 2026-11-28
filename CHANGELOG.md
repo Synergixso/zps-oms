@@ -2,6 +2,20 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.16.0] — 2026-11-28 — Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records
+Organogram directive of 28 Nov 2026 (DEC-089 … DEC-092).
+### Added
+- **Mobile Unit Sections branch** (DEC-089): Technical Services, Signals, Police Band and Training Wing Sections, each with a Head of Section, Deputy Head and Section Administrator, directly under Staff II and parallel to the Company Commanders; a Company Administrator in each Company.
+- **Section Commander** (DEC-090): Platoon-level operational office under the Area Commander, peer of the Platoon Commander, outside every Company, with parallel reporting to the Head of its Section; Platoon-level field functions ("Platoon / section command").
+- **DIG Administration — Technical Services and Training Wing** (DEC-091): Commissioner and Deputy Commissioner – Administration, Director and Deputy Director – Technical Services, three Training School Commanding Officers, one common Second-in-Command, Staff Operations I–III with Deputies, Training Officer and Deputy. School names are placeholders until the Service supplies them.
+- **Recruits register** (`/app/recruits`, migration 019): Training Wing schools only; recruits have no personnel record, office or account.
+- **Officer records** (DEC-092): serial number, official e-mail, phone, and the current office on the officer record; accounts linked to one serving officer (`users.personnel_id`).
+- **Dynamic organogram** (`/app/organogram`): built live from offices, holders and relationships; branch, office-type, search and vacant filters; administrative vs operational offices drawn differently and labelled; the common Second-in-Command drawn once; parallel reporting noted; Superadmin shown outside the chain; recruit counts apart.
+### Changed
+- **Sign-in:** an officer signs in with the service number of the linked record (username kept for technical and unlinked accounts). Role, scope and office are still resolved after sign-in.
+- Staff I now reports to the Deputy Commanding Officer, Kamfinsa Mobile Unit (the earlier line is end-dated); the Mobile Unit's top offices are titled Division Commander and Deputy Commanding Officer.
+- e2e: Journey 5 (training chain) split into four serial stages with their own budgets.
+
 ## [0.15.0] — 2026-11-28 — Executive portfolios: training, operations administration, coordination; presentation readiness
 Final master development directive of 28 Nov 2026 (Parts A–N).
 ### Added

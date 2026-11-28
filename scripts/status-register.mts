@@ -42,6 +42,7 @@ export const MODULES = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, 
 export const CMD = "Command and Reporting (new direction)";
 export const KMU = "Kamfinsa Mobile Unit structure and field command (directive 28 Nov 2026)";
 export const PORT = "Executive portfolios: IG, DIG Operations, DIG Administration, DIG Special Duties (final directive 28 Nov 2026)";
+export const ORG = "Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026)";
 export const XC = "Cross-cutting: security, quality, operations";
 export const ROLES_AREA = "31 role back offices";
 
@@ -185,6 +186,17 @@ export const CRITERIA: Criterion[] = [
   c("P-13", PORT, "Mining security services: partners, agreements on duty areas, officers required vs assigned, service reports", 3, "N", "V", "`ops-admin.ts`; `/app/operations/security-services`; `portfolios` test"),
   c("P-14", PORT, "DIG Operations ↔ DIG Special Duties coordination: restricted recipients, receiver acts, protection and movement terms refused", 3, "N", "V", "`coordination.ts`; `portfolios` test; e2e journey 4"),
   c("P-15", PORT, "DIG Administration access to individual personnel and Operations records", 2, "B", "B", "restricted; aggregate workforce counts only", { blocker: "Service decision H-3 (issue #6)" }),
+  c("O-01", ORG, "Mobile Unit line: Division Commander → Deputy Commanding Officer → Staff I → Staff II (earlier line end-dated)", 3, "V", "V", "seed step 020; `organogram` test 1"),
+  c("O-02", ORG, "Company Commanders and Heads of Sections as parallel branches under Staff II; Company Administrators; Deputy Heads and Section Administrators", 3, "V", "V", "`organogram` tests 2–4"),
+  c("O-03", ORG, "Detachments, Company route and Area / Platoon Commander arrangements preserved", 3, "V", "V", "`organogram` test 5; `kmu-structure`, `field-command` tests"),
+  c("O-04", ORG, "Section Commander: Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company, distinct from Head of Section", 3, "V", "V", "`organogram` tests 6–8"),
+  c("O-05", ORG, "Operational superior of each Section Commander confirmed by the Service", 2, "B", "B", "Area Commander configured", { blocker: "Service confirmation (GitHub issue)" }),
+  c("O-06", ORG, "DIG Administration → Commissioner → Deputy Commissioner → Director / Deputy Director Technical Services → three School COs → common 2IC → Staff Ops I–III → Training Officer → Deputy", 3, "V", "V", "`organogram` tests 9–14"),
+  c("O-07", ORG, "Official names of the three Training Schools", 1, "B", "B", "placeholders, not invented", { blocker: "Service to supply the names (GitHub issue)" }),
+  c("O-08", ORG, "Recruits register under the Training Wing; no account path for recruits", 3, "V", "V", "`recruits.ts`; `organogram` tests 15–16"),
+  c("O-09", ORG, "Officer record: serial and service number, rank, name, office, e-mail, phone; one account per serving officer", 3, "V", "V", "migration 019; `organogram` test 17"),
+  c("O-10", ORG, "Service number as the sign-in identifier; role, scope and office resolved after sign-in", 3, "V", "V", "`authenticate`; `organogram` test 18"),
+  c("O-11", ORG, "Dynamic organogram with filters, administrative vs operational distinction, Superadmin outside the chain, recruits apart", 3, "V", "V", "`/app/organogram`; `organogram` tests 19–21; route audit"),
 
   // ── Cross-cutting ──
   c("X-01", XC, "Server-side authorisation and scope in every domain function; route audit with 0 server errors", 3, "V", "V", "route audit"),

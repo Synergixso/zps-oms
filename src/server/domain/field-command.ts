@@ -36,7 +36,8 @@ export const MUSTER_CORRECTION_DAYS = 7;
 
 export type FieldKind = "platoon" | "area" | "company";
 export const FIELD_OFFICE_TYPES: Record<FieldKind, string[]> = {
-  platoon: ["SECTION_PLATOON_COMMANDER"],
+  // Platoon Commander and Section Commander: peer operational appointments with the same supervisory standing (DEC-090).
+  platoon: ["SECTION_PLATOON_COMMANDER", "SECTION_COMMANDER"],
   area: ["AREA_COMMANDER"],
   company: ["COMPANY_COMMANDER", "DEPUTY_COMPANY_COMMANDER", "DETACHMENT_COMMANDER"],
 };
@@ -187,7 +188,7 @@ const musterSchema = z.object({
 export async function recordMuster(db: DB, actor: Actor, input: z.input<typeof musterSchema>) {
   const d = musterSchema.parse(input);
   const pos = await one<{ id: string; position_type: string; org_unit_id: string }>(db, "SELECT id, position_type, org_unit_id FROM command_positions WHERE id = ? AND status = 'ACTIVE'", d.positionId);
-  if (!pos || pos.position_type !== "SECTION_PLATOON_COMMANDER") throw invalid("Attendance is recorded by a Platoon Commander office.");
+  if (!pos || !FIELD_OFFICE_TYPES.platoon.includes(pos.position_type)) throw invalid("Attendance is recorded by a Platoon Commander or Section Commander office.");
   const auth = await requireAction(db, actor, pos.id, "RECORD_ATTENDANCE", "platoon_muster");
   if (!can(actor, "personnel.view", pos.org_unit_id)) {
     await audit(db, { actorId: actor.userId, action: "field.muster.record", outcome: "DENIED", category: "SECURITY", entityType: "platoon_muster", orgUnitId: pos.org_unit_id, details: { reason: "no personnel scope" } });
@@ -229,7 +230,7 @@ export async function areaWorkspace(db: DB, actor: Actor, positionId: string) {
   const pos = await position(db, positionId);
   const t = today();
   const platoons = [];
-  for (const s of (await commandSubordinates(db, positionId)).filter((x) => x.type === "SECTION_PLATOON_COMMANDER")) {
+  for (const s of (await commandSubordinates(db, positionId)).filter((x) => FIELD_OFFICE_TYPES.platoon.includes(x.type))) {
     const p = await position(db, s.positionId);
     // Counts only: the Area Commander coordinates; individual attendance and personnel management stay with the Platoon Commander.
     platoons.push({ ...s, strength: await servingCount(db, p.org_unit_id), today: await musterCounts(db, p.org_unit_id, t), lastMuster: (await one<{ d: string }>(db, "SELECT MAX(muster_date) AS d FROM platoon_musters WHERE unit_id = ?", p.org_unit_id))?.d ?? null });

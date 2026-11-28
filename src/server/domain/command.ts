@@ -45,7 +45,11 @@ import { isProduction } from "../lib/environment";
  * confers nothing. `appointmentOnly` marks the ranks the catalogue deliberately does not represent (DEC-076).
  * `mappingNote` records why a mapping is left undecided (DEC-075 review).
  */
-export const POSITION_TYPES: Record<string, { label: string; rank: string; role?: string; appointmentOnly?: true; mappingNote?: string }> = {
+/**
+ * `nature` (organogram directive, DEC-089): ADMIN = administrative / functional leadership (Heads of Sections,
+ * administrators, Technical Services and Training Wing offices); otherwise command or operational supervision.
+ */
+export const POSITION_TYPES: Record<string, { label: string; rank: string; role?: string; appointmentOnly?: true; mappingNote?: string; nature?: "ADMIN" | "OPERATIONAL" }> = {
   IG: { label: "Inspector General of Police", rank: "Inspector General", role: "INSPECTOR_GENERAL" },
   DIG_OPERATIONS: { label: "Deputy Inspector General of Police - Operations (DIG Operations)", rank: "Deputy Inspector General", role: "DIG_OPERATIONS" },
   DIG_ADMINISTRATION: { label: "Deputy Inspector General – Administration", rank: "Deputy Inspector General" },
@@ -62,14 +66,36 @@ export const POSITION_TYPES: Record<string, { label: string; rank: string; role?
   // appointment; the Detachment Commander reports to the Company Commander and Deputy Company Commander.
   COMPANY_COMMANDER: { label: "Company Commander", rank: "As appointed", role: "COMPANY_COMMANDER" },
   DEPUTY_COMPANY_COMMANDER: { label: "Deputy Company Commander", rank: "As appointed", role: "COMPANY_COMMANDER" },
+  COMPANY_ADMINISTRATOR: { label: "Company Administrator", rank: "As appointed", nature: "ADMIN", mappingNote: "Functional administrative office: maintains Company records; no command authority over officers (organogram directive §5.4)." },
+  // Heads of Sections: Officers-in-Charge of the Mobile Unit's functional Sections (Technical Services, Signals, Band,
+  // Training Wing), at the SAME command level as Company Commanders (both directly under Staff II); neither branch is
+  // subordinate to the other (organogram directive §5, DEC-089).
+  HEAD_OF_SECTION: { label: "Head of Section (Officer-in-Charge)", rank: "As appointed", nature: "ADMIN", mappingNote: "Administrative / functional Officer-in-Charge. Not a Section Commander (§7.2)." },
+  DEPUTY_HEAD_OF_SECTION: { label: "Deputy Head of Section", rank: "As appointed", nature: "ADMIN" },
+  SECTION_ADMINISTRATOR: { label: "Section Administrator", rank: "As appointed", nature: "ADMIN", mappingNote: "Functional administrative office; no command authority over officers (§5.4)." },
   DETACHMENT_COMMANDER: { label: "Detachment Commander", rank: "As appointed", role: "SECTION_HEAD" },
   AREA_COMMANDER: { label: "Area Commander", rank: "Superintendent or Assistant Superintendent", mappingNote: "Not mapped: an Area Commander commands the Mobile Unit elements deployed to an area, which may span companies; Company Commander is company-scoped. The Service is to decide the role (DEC-075 review, item M-3)." },
   // The Platoon Commander is directly in charge of the officers on the ground (directive §11); the rank (Chief Inspector)
   // and the appointment are separate: the office is the appointment, the rank is held in the personnel registry.
-  SECTION_PLATOON_COMMANDER: { label: "Platoon Commander (Section/Platoon Commander)", rank: "Chief Inspector", role: "SECTION_HEAD" },
+  SECTION_PLATOON_COMMANDER: { label: "Platoon Commander", rank: "Chief Inspector", role: "SECTION_HEAD", nature: "OPERATIONAL" },
+  // Section Commander: a Platoon-level OPERATIONAL appointment — peer of the Platoon Commander under the Area Commander
+  // (or the authorised Operations superior), placed in the independent Section structure, never inside a Company
+  // (organogram directive §7, DEC-090). Same permission template as the Platoon Commander; a different office type.
+  SECTION_COMMANDER: { label: "Section Commander (Platoon-level)", rank: "Chief Inspector", role: "SECTION_HEAD", nature: "OPERATIONAL" },
   INSPECTOR: { label: "Inspector", rank: "Inspector", role: "SECTION_HEAD" },
   SERGEANT: { label: "Sergeant", rank: "Sergeant", appointmentOnly: true },
   CONSTABLE: { label: "Police Officer / Constable", rank: "Constable", appointmentOnly: true },
+  // DIG Administration — Technical Services and Training Wing (organogram directive §4, DEC-091).
+  COMMISSIONER_ADMIN: { label: "Commissioner of Police – Administration", rank: "Commissioner", nature: "ADMIN" },
+  DEPUTY_COMMISSIONER_ADMIN: { label: "Deputy Commissioner of Police – Administration", rank: "Deputy Commissioner", nature: "ADMIN" },
+  DIRECTOR_TECHNICAL_SERVICES: { label: "Director – Technical Services", rank: "As appointed", nature: "ADMIN" },
+  DEPUTY_DIRECTOR_TECHNICAL_SERVICES: { label: "Deputy Director – Technical Services", rank: "As appointed", nature: "ADMIN" },
+  TRAINING_SCHOOL_CO: { label: "Commanding Officer – Training School", rank: "As appointed", nature: "ADMIN" },
+  TRAINING_SCHOOLS_2IC: { label: "Second-in-Command – Training Schools", rank: "As appointed", nature: "ADMIN" },
+  TRAINING_STAFF_OPS: { label: "Staff Operations – Training Wing", rank: "As appointed", nature: "ADMIN" },
+  DEPUTY_TRAINING_STAFF_OPS: { label: "Deputy Staff Operations – Training Wing", rank: "As appointed", nature: "ADMIN" },
+  TRAINING_OFFICER: { label: "Training Officer", rank: "As appointed", nature: "ADMIN" },
+  DEPUTY_TRAINING_OFFICER: { label: "Deputy Training Officer", rank: "As appointed", nature: "ADMIN" },
   OC_DISTRICT: { label: "Officer Commanding — District", rank: "Senior Superintendent", role: "OC_DISTRICT" },
   DEPUTY_OC_DISTRICT: { label: "Deputy OC — District", rank: "Superintendent", role: "DEPUTY_OC_DISTRICT" },
   OPS_OFFICER_DISTRICT: { label: "Operations Officer — District", rank: "Superintendent", role: "OPS_OFFICER_DISTRICT" },
@@ -126,11 +152,14 @@ export interface Held { positionId: string; title: string; orgUnitId: string; po
  * office-based authority (DEC-074), not a new role, and it is independent of the Sergeant/Constable policy.
  */
 export const EXECUTIVE_APPOINTMENT_TYPES = ["DIG_ADMINISTRATION", "DIG_SPECIAL_DUTIES"];
+/** The DIG Administration line (organogram directive; DEC-090): offices held by appointment, outside the 31-role Operations catalogue. */
+export const ADMINISTRATION_APPOINTMENT_TYPES = ["COMMISSIONER_ADMIN", "DEPUTY_COMMISSIONER_ADMIN", "DIRECTOR_TECHNICAL_SERVICES", "DEPUTY_DIRECTOR_TECHNICAL_SERVICES",
+  "TRAINING_SCHOOL_CO", "TRAINING_SCHOOLS_2IC", "TRAINING_STAFF_OPS", "DEPUTY_TRAINING_STAFF_OPS", "TRAINING_OFFICER", "DEPUTY_TRAINING_OFFICER"];
 
 async function appointmentOnlyTypes(db: DB, actor: Actor): Promise<string[] | null> {
   if (actor.assignments.length) return null;
   const p = await appointmentAccessPolicy(db);
-  return [...(p.enabled ? p.types : []), ...EXECUTIVE_APPOINTMENT_TYPES];
+  return [...(p.enabled ? p.types : []), ...EXECUTIVE_APPOINTMENT_TYPES, ...ADMINISTRATION_APPOINTMENT_TYPES];
 }
 
 /** Every office the actor holds now, with the authority and actions it carries. */

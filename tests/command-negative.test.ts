@@ -39,10 +39,11 @@ describe("H-3 — DIG Administration has no access to Operations records (decisi
     }
   }));
 
-  it("is outside every Operations reporting line: DIG Operations reports only to the IG, and nothing reports to DIG Administration", () => withDb(async (db) => {
+  it("is outside every Operations reporting line: DIG Operations reports only to the IG, and no Operations office reports to DIG Administration", () => withDb(async (db) => {
     const r = await designatedRecipients(db, "pos_dig_ops");
     expect([...r.primary, ...r.parallel].map((x) => x.superior_position_id)).toEqual(["pos_ig"]);
-    expect(await all(db, "SELECT id FROM reporting_relationships WHERE superior_position_id = 'pos_dig_adm' AND ended_at IS NULL")).toEqual([]);
+    // Only the Administration line (Commissioner – Administration, DEC-091) reports to DIG Administration.
+    expect(await all<{ subordinate_position_id: string }>(db, "SELECT subordinate_position_id FROM reporting_relationships WHERE superior_position_id = 'pos_dig_adm' AND ended_at IS NULL")).toEqual([{ subordinate_position_id: "pos_comm_adm" }]);
     // DIG Operations cannot instruct DIG Administration either (no relationship, and never sideways).
     await expect(issueDirective(db, await actor(db, "u_dig"), D("pos_dig_ops", "pos_dig_adm"))).rejects.toThrow(/directly below|downward only/);
   }));

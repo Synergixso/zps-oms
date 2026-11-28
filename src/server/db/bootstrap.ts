@@ -20,6 +20,7 @@ import { seedLiaison } from "./seed-liaison";
 import { seedCommand } from "./seed-command";
 import { seedCompanyRoute, seedKmu, seedKmuCorrections } from "./seed-kmu";
 import { seedPortfolios } from "./seed-portfolios";
+import { seedOrganogram } from "./seed-organogram";
 import { REPORTS } from "../domain/reports";
 import { assignMissingUserRefs } from "../domain/iam";
 
@@ -34,6 +35,7 @@ export const SEED_STEPS: Array<[name: string, fn: (db: DB) => Promise<void>]> = 
   ["017_kmu_corrections", seedKmuCorrections],
   ["018_company_commander_route", seedCompanyRoute],
   ["019_portfolios", seedPortfolios],
+  ["020_organogram", seedOrganogram],
 ];
 
 /**
@@ -137,11 +139,11 @@ export async function bootstrap(url: string): Promise<{ applied: string[]; seede
   const pool = createPool(url);
   const lock = await pool.getConnection();
   try {
-    const got = await one<{ l: number }>(lock, "SELECT GET_LOCK('zps_oms_seed', 300) AS l");
+    const got = await one<{ l: number }>(lock, "SELECT GET_LOCK(CONCAT('zps_oms_seed:', DATABASE()), 300) AS l");
     if (Number(got?.l) !== 1) throw new Error("Timed out waiting for the seed lock.");
     await syncCatalogue(pool);
     const seedSteps = await runSeedSteps(pool);
-    await lock.query("SELECT RELEASE_LOCK('zps_oms_seed')");
+    await lock.query("SELECT RELEASE_LOCK(CONCAT('zps_oms_seed:', DATABASE()))");
     return { applied, seeded: seedSteps.length > 0, seedSteps };
   } finally {
     lock.release();
