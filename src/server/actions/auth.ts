@@ -1,4 +1,15 @@
 "use server";
+/**
+ * Sign-in, sign-out, password change and context switching.
+ *
+ * Security notes
+ *  - Sign-in is by the officer's Service Number and password (DEC-096); the platform owner signs in with the owner
+ *    identifier (DEC-099). Verification, lockout and per-client throttling happen in `domain/auth.ts`.
+ *  - The session token is random (32 bytes); only its SHA-256 is stored (`domain/sessions.ts`). The cookie is
+ *    httpOnly, SameSite=Strict and Secure in production (ZPS_INSECURE_COOKIE=1 is refused by the production config
+ *    check).
+ *  - Error messages do not reveal whether an account exists.
+ */
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,14 +26,14 @@ const MESSAGES = {
   inactive: "This account is not active. Contact your access administrator.",
 } as const;
 
-/** Username + password sign-in (scrypt hashes, lockout and throttling in the domain layer). */
+/** Service Number + password sign-in (scrypt hashes, lockout and throttling in the domain layer). */
 export async function signIn(_: ActionState, fd: FormData): Promise<ActionState> {
   const db = getDb();
   const h = await headers();
   const client = clientKey(`${h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local"}|${h.get("user-agent") ?? ""}`);
   const username = str(fd, "username");
   const password = str(fd, "password");
-  if (!username || !password) return { error: "Enter your username and password." };
+  if (!username || !password) return { error: "Enter your service number and password." };
   let mustChange = false;
   try {
     const r = await authenticate(db, username, password, client);

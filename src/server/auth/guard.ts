@@ -1,3 +1,8 @@
+/**
+ * Page-level guards (defence in depth). `pageAllowed` hides pages a role cannot use and audits the denial;
+ * `loadOr404` turns domain NOT_FOUND/FORBIDDEN into a 404 so the existence of an out-of-scope record is never
+ * disclosed. The domain layer re-checks every permission regardless.
+ */
 import "server-only";
 import { notFound } from "next/navigation";
 import { getDb } from "../db/connection";

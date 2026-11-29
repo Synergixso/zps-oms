@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server actions for Technical Services support requests and Service Number changes. Thin adapters only: they read the form, call the domain layer (`domain/support.ts`, `domain/service-numbers.ts`), translate errors
+ * with `toState` and revalidate pages. Every permission, scope and audit rule is enforced in the domain layer, never
+ * here: the browser never supplies an organisation, role, user or tenant id that is trusted without a domain check.
+ */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "../db/connection";

@@ -5,7 +5,7 @@
 |---|---|---|
 | `t_zps` Zambia Police Service — National | NATIONAL | Service HQ, HQ offices, national formations |
 | `t_lsk`, `t_cb`, `t_cen`, `t_sth`, `t_est`, `t_nth`, `t_lua`, `t_wst`, `t_nw`, `t_muc` | PROVINCIAL | Each Provincial Division and every district, station and post below it |
-| `t_mu` Mobile Unit Division / SPOM, Kamfinsa | FORMATION | The formation and its departments, companies, detachments, platoons and sections |
+| `t_mu` Kamfinsa Mobile Unit Division | FORMATION | The formation and its departments, companies, detachments, platoons and sections |
 
 Every organisation unit carries `tenant_id` (a new unit inherits its parent's tenant). Every business record — personnel, operational area, manpower request and contribution, assignment, vehicle, asset, administrative and maintenance request — stores the tenant of its owning unit.
 

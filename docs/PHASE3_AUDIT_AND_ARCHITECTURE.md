@@ -79,7 +79,7 @@ Keep one Next.js project ("monorepo" in one folder): public website + web app + 
 - Engine features used: InnoDB, utf8mb4, foreign keys, CHECK constraints, recursive CTEs, transactions. Audit immutability via `BEFORE UPDATE/DELETE` triggers raising `SIGNAL`.
 
 ### 2.3 Hierarchical multi-tenancy
-- `tenants`: national root (Zambia Police Service) → 10 Provincial Division tenants → formation tenants (e.g. Mobile Unit Division / SPOM – Kamfinsa). Tenant = administrative environment; every tenant-owned row carries `tenant_id` **and** `org_unit_id`.
+- `tenants`: national root (Zambia Police Service) → 10 Provincial Division tenants → formation tenants (e.g. Kamfinsa Mobile Unit Division). Tenant = administrative environment; every tenant-owned row carries `tenant_id` **and** `org_unit_id`.
 - `organization_units`: one table for all levels with `unit_type` ∈ {SERVICE_HQ, HQ_OFFICE, PROVINCIAL_DIVISION, DISTRICT, STATION, POST, FORMATION, DEPARTMENT, COMPANY, DETACHMENT, PLATOON, SECTION}, `branch` ∈ {TERRITORIAL, FORMATION}, effective dates, status, approval reference. Allowed parent/child pairs are configuration (`org_type_rules`), not hard-coded, so non-standard formations are supported.
 - `organization_relationships` (effective-dated, as today) and **`organization_unit_closure`** (ancestor, descendant, depth) rebuilt transactionally on every structural change, for fast descendant checks and national roll-ups.
 - Isolation is enforced only server-side: every list query joins the actor's permitted unit set (from the closure table); every record read re-checks scope.

@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server actions for organisation change proposals and decisions (WF-03). Thin adapters only: they read the form, call the domain layer (`domain/org.ts`), translate errors
+ * with `toState` and revalidate pages. Every permission, scope and audit rule is enforced in the domain layer, never
+ * here: the browser never supplies an organisation, role, user or tenant id that is trusted without a domain check.
+ */
 import { revalidatePath } from "next/cache";
 import { getDb } from "../db/connection";
 import { requireActor } from "../auth/session";

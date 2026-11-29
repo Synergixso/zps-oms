@@ -185,7 +185,12 @@ On first start the server applies any pending migrations and then loads the synt
 | `npm run docs:permissions` | Regenerate the role catalogue, permission matrix, dashboard configuration and tier documents from the enforced configuration |
 
 ## 10. Synthetic accounts and review walkthrough
-Every account is synthetic: `demo.*` usernames and "Demo" names. The development password for all of them is shown on the local sign-in page (development builds only) and defined in `src/server/db/constants.ts`. It is a published test value for local review only. There are 65 synthetic accounts covering all 31 roles, plus two appointment-only accounts (Sergeant, Constable); the per-role list is in `docs/development/ROLE_BACKOFFICE_DEVELOPMENT_STATUS.md` and the user acceptance scripts in `docs/uat/`.
+There are two kinds of synthetic environment, and their accounts differ:
+
+- **Seeded test databases** (`zps_oms_test`, `zps_oms_e2e`, and a freshly created development database): the seed creates the `demo.*` accounts below, covering all 31 roles plus appointment-only accounts. They share the published development password defined in `src/server/db/constants.ts` (test value for local review only). Automated tests, the route audit and the security probes use these databases.
+- **The beta environment** (the local development database after the beta reset, DEC-100): it has its own provisioned accounts, each with a unique temporary password held only in the private, git-ignored manifest, and changed at first sign-in. On the owner's instruction (DEC-106) most of them were deleted; new beta accounts are provisioned on the owner's instruction. The sign-in page lists no accounts (the list was removed from the code).
+
+In a seeded test database, try:
 
 | Sign in as | Try |
 |---|---|
