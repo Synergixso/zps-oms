@@ -21,10 +21,11 @@ import { z } from "zod";
 import type { DB } from "../db/connection";
 import { all, one, run, tx } from "../db/connection";
 import { audit } from "./audit";
-import { addDays, conflict, forbidden, invalid, newId, notFound, notify, nowIso, today } from "./core";
+import { addDays, addMonths, conflict, forbidden, invalid, newId, notFound, notify, nowIso, today } from "./core";
 import { type Actor, approvalUnitFor, can, delegationReference, requirePermission, unitsFor } from "./policy";
 import { activeChainId, currentStep, levelApprover, type ChainState } from "./decision-chains";
 import { eligibilityOf, recordDisposition, type Disposition } from "./personnel";
+import { classifyDeployment, deploymentNotice, DEPLOYMENT_TYPES, type DeploymentType } from "./deployments";
 
 export const CURRENT_STATUSES = ["PENDING_APPROVAL", "APPROVED", "ACTIVE", "TRANSFER_PENDING"] as const;
 export const ASSIGNMENT_STATUS_LABEL: Record<string, string> = {
@@ -242,6 +243,10 @@ export interface AssignmentRow {
   created_at: string;
   version: number;
   renewals: number;
+  /** Deployment classification (DEC-109); null for assignments created without one (e.g. from a roster). */
+  deployment_type: string | null;
+  duration_months: number | null;
+  expected_end_date: string | null;
 }
 
 const ASG_SELECT = `SELECT a.*, p.personnel_ref, p.service_number, CONCAT(p.surname, ', ', p.first_names) AS full_name, p.rank_code, r.name AS rank_name, r.seniority,
@@ -340,6 +345,9 @@ export const proposeSchema = z.object({
   notes: z.string().trim().max(500).optional().or(z.literal("")),
   requestId: z.string().optional().or(z.literal("")),
   overlapExceptionId: z.string().optional().or(z.literal("")),
+  /** Deployment type (DEC-109): sets the default duration in calendar months; optional override of the duration. */
+  deploymentType: z.enum(Object.keys(DEPLOYMENT_TYPES) as [DeploymentType, ...DeploymentType[]]).optional().or(z.literal("").transform(() => undefined)),
+  durationMonths: z.coerce.number().int().min(1).max(120).optional().or(z.literal("").transform(() => undefined)),
 });
 
 async function lockPerson(db: DB, personnelId: string) {
@@ -393,7 +401,9 @@ export async function proposeAssignment(db: DB, actor: Actor, input: z.input<typ
   if (d.commencementDate < addDays(today(), -30)) throw invalid("The commencement date cannot be more than 30 days in the past. Record older assignments through the registry administrator.");
   const r = await tx(db, async (db) => {
     const r = await insertAssignment(db, { ...d, status: "PENDING_APPROVAL", actorId: actor.userId });
-    await audit(db, { actorId: actor.userId, action: "assignment.propose", category: "BUSINESS", entityType: "assignment", entityId: r.id, orgUnitId: r.responsibleUnitId, details: { ref: r.ref, personnel: d.personnelId, area: d.areaId } });
+    await classifyDeployment(db, r.id, d.deploymentType, d.durationMonths);
+    await audit(db, { actorId: actor.userId, action: "assignment.propose", category: "BUSINESS", entityType: "assignment", entityId: r.id, orgUnitId: r.responsibleUnitId, details: { ref: r.ref, personnel: d.personnelId, area: d.areaId, deploymentType: d.deploymentType ?? null } });
+    await deploymentNotice(db, r.id, "DEPLOY_CREATED", "created");
     return r;
   });
   await notifyApprovers(db, r.responsibleUnitId, `Assignment ${r.ref} awaits approval`, "A proposed duty-area assignment needs a decision.", `/app/assignments/${r.id}`);
@@ -434,6 +444,8 @@ export async function decideAssignment(db: DB, actor: Actor, id: string, decisio
       await run(db, "UPDATE personnel_assignments SET status = ?, authorised_by = ?, authorised_unit_id = ?, authorised_at = ?, updated_at = ?, version = version + 1 WHERE id = ?", to, actor.userId, unit, nowIso(), nowIso(), id);
       await recordDisposition(db, { personnelId: a.personnel_id, status: to === "ACTIVE" ? "ACTIVE_ASSIGNMENT" : "APPROVED_PENDING", reason: `Assignment ${a.reference} approved`, actorId: actor.userId, assignmentId: id, reference: a.reference });
       await logAction(db, "assignment", id, multi ? `APPROVE_L${chain.level}` : "APPROVE", a.status, to, actor.userId, unit, comment);
+      await deploymentNotice(db, id, "DEPLOY_APPROVED", "approved");
+      if (to === "ACTIVE") await deploymentNotice(db, id, "DEPLOY_COMMENCED", "commenced");
     } else {
       await run(db, "UPDATE personnel_assignments SET status = 'REJECTED', updated_at = ?, version = version + 1 WHERE id = ?", nowIso(), id);
       await recordDisposition(db, { personnelId: a.personnel_id, status: "AVAILABLE_HOME", reason: `Assignment ${a.reference} rejected: ${comment.trim()}`, actorId: actor.userId, assignmentId: id, reference: a.reference });
@@ -455,6 +467,7 @@ export async function cancelAssignment(db: DB, actor: Actor, id: string, reason:
     await run(db, "UPDATE personnel_assignments SET status = 'CANCELLED', close_reason = 'CANCELLED', ended_on = ?, updated_at = ?, version = version + 1 WHERE id = ?", today(), nowIso(), id);
     await recordDisposition(db, { personnelId: a.personnel_id, status: "CANCELLED", reason: `Assignment ${a.reference} cancelled: ${reason.trim()}`, actorId: actor.userId, assignmentId: id, reference: a.reference });
     await logAction(db, "assignment", id, "CANCEL", a.status, "CANCELLED", actor.userId, a.responsible_unit_id, reason);
+    await deploymentNotice(db, id, "DEPLOY_CANCELLED", "cancelled");
     await audit(db, { actorId: actor.userId, action: "assignment.cancel", category: "BUSINESS", entityType: "assignment", entityId: id, orgUnitId: a.responsible_unit_id, details: { ref: a.reference, from: a.status, to: "CANCELLED" } });
   });
 }
@@ -467,7 +480,10 @@ export async function applyDueAssignmentEvents(db: DB) {
   for (const a of starting) {
     await tx(db, async (db) => {
       const n = await run(db, "UPDATE personnel_assignments SET status = 'ACTIVE', updated_at = ? WHERE id = ? AND status = 'APPROVED'", nowIso(), a.id);
-      if (n.changes) await recordDisposition(db, { personnelId: a.personnel_id, status: "ACTIVE_ASSIGNMENT", reason: `Assignment ${a.reference} commenced`, actorId: null, effectiveDate: a.commencement_date, assignmentId: a.id, reference: a.reference });
+      if (n.changes) {
+        await recordDisposition(db, { personnelId: a.personnel_id, status: "ACTIVE_ASSIGNMENT", reason: `Assignment ${a.reference} commenced`, actorId: null, effectiveDate: a.commencement_date, assignmentId: a.id, reference: a.reference });
+        await deploymentNotice(db, a.id, "DEPLOY_COMMENCED", "commenced");
+      }
     });
   }
   const due = await all<{ id: string; personnel_id: string; reference: string }>(db,
@@ -547,7 +563,12 @@ async function assertTenureOrException(db: DB, a: AssignmentRow, asOf: string, e
 }
 
 // ── Release / completion ────────────────────────────────────────────────────
-export async function releaseAssignment(db: DB, actor: Actor, id: string, input: { outcome: "RELEASED" | "COMPLETED"; reason: string; effectiveDate: string; exceptionId?: string }) {
+/**
+ * Ends an active assignment by an authorised decision: RELEASED (early release), COMPLETED, or RECALLED (DEC-109). All
+ * three follow the minimum-tenure rule or an approved early-release exception, so a recall cannot bypass tenure
+ * governance. The officer is notified (DEPLOY_RELEASED / DEPLOY_COMPLETED / DEPLOY_RECALLED).
+ */
+export async function releaseAssignment(db: DB, actor: Actor, id: string, input: { outcome: "RELEASED" | "COMPLETED" | "RECALLED"; reason: string; effectiveDate: string; exceptionId?: string }) {
   const a = await getAssignment(db, actor, id);
   if (a.status !== "ACTIVE") throw conflict("Only active assignments can be released or completed.");
   const unit = await approvalUnitFor(db, actor, "ASSIGNMENT", a.responsible_unit_id);
@@ -560,8 +581,9 @@ export async function releaseAssignment(db: DB, actor: Actor, id: string, input:
     await run(db, "UPDATE personnel_assignments SET status = 'CLOSED', close_reason = ?, ended_on = ?, updated_at = ?, version = version + 1 WHERE id = ?", input.outcome, input.effectiveDate, nowIso(), id);
     if (ex) await run(db, "UPDATE assignment_exceptions SET status = 'USED' WHERE id = ?", ex.id);
     await recordDisposition(db, { personnelId: a.personnel_id, status: input.outcome === "COMPLETED" ? "COMPLETED" : "RETURNED_HOME", reason: `${a.reference} ${input.outcome === "COMPLETED" ? "completed" : "released"}: ${input.reason.trim()}${ex ? ` (exception ${ex.reference})` : ""}`, actorId: actor.userId, effectiveDate: input.effectiveDate, assignmentId: id, reference: a.reference });
-    await logAction(db, "assignment", id, input.outcome === "COMPLETED" ? "COMPLETE" : "RELEASE", "ACTIVE", "CLOSED", actor.userId, unit, input.reason);
-    await audit(db, { actorId: actor.userId, action: `assignment.${input.outcome === "COMPLETED" ? "complete" : "release"}`, category: "BUSINESS", entityType: "assignment", entityId: id, orgUnitId: a.responsible_unit_id, details: { ref: a.reference, effective: input.effectiveDate, exception: ex?.reference ?? null } });
+    await logAction(db, "assignment", id, input.outcome === "COMPLETED" ? "COMPLETE" : input.outcome === "RECALLED" ? "RECALL" : "RELEASE", "ACTIVE", "CLOSED", actor.userId, unit, input.reason);
+    await deploymentNotice(db, id, input.outcome === "COMPLETED" ? "DEPLOY_COMPLETED" : input.outcome === "RECALLED" ? "DEPLOY_RECALLED" : "DEPLOY_RELEASED", "closed");
+    await audit(db, { actorId: actor.userId, action: `assignment.${input.outcome === "COMPLETED" ? "complete" : input.outcome === "RECALLED" ? "recall" : "release"}`, category: "BUSINESS", entityType: "assignment", entityId: id, orgUnitId: a.responsible_unit_id, details: { ref: a.reference, effective: input.effectiveDate, exception: ex?.reference ?? null } });
   });
 }
 
@@ -598,6 +620,10 @@ export async function renewAssignment(db: DB, actor: Actor, id: string, input: {
         newId("arn"), id, "RENEWED", a.review_date, next, input.comment.trim(), actor.userId, nowIso());
       await recordDisposition(db, { personnelId: a.personnel_id, status: "RENEWED_ACTIVE", reason: `${a.reference} renewed to ${next}`, actorId: actor.userId, assignmentId: id, reference: a.reference });
       await logAction(db, "assignment", id, "RENEW", "ACTIVE", "ACTIVE", actor.userId, unit, `Next review ${next}. ${input.comment.trim()}`);
+      // A classified deployment is extended by its duration from its current expected completion (calendar months).
+      const dep = await one<{ duration_months: number | null; expected_end_date: string | null }>(db, "SELECT duration_months, expected_end_date FROM personnel_assignments WHERE id = ?", id);
+      if (dep?.duration_months && dep.expected_end_date) await run(db, "UPDATE personnel_assignments SET expected_end_date = ? WHERE id = ?", addMonths(dep.expected_end_date > today() ? dep.expected_end_date : today(), dep.duration_months), id);
+      await deploymentNotice(db, id, "DEPLOY_EXTENDED", `renewed:${next}`);
     } else {
       if (!tenure.minimumMet) throw conflict("The minimum tenure is not yet met; the assignment cannot be completed at this review.");
       await run(db, "INSERT INTO assignment_renewals (id, assignment_id, decision, previous_review_date, next_review_date, comment, decided_by, decided_at) VALUES (?,?,?,?,NULL,?,?,?)",
@@ -605,6 +631,7 @@ export async function renewAssignment(db: DB, actor: Actor, id: string, input: {
       await run(db, "UPDATE personnel_assignments SET status = 'CLOSED', close_reason = 'COMPLETED', ended_on = ?, updated_at = ?, version = version + 1 WHERE id = ?", today(), nowIso(), id);
       await recordDisposition(db, { personnelId: a.personnel_id, status: "COMPLETED", reason: `${a.reference} not renewed; assignment completed`, actorId: actor.userId, assignmentId: id, reference: a.reference });
       await logAction(db, "assignment", id, "NOT_RENEWED", "ACTIVE", "CLOSED", actor.userId, unit, input.comment.trim());
+      await deploymentNotice(db, id, "DEPLOY_COMPLETED", "closed");
     }
     await audit(db, { actorId: actor.userId, action: `assignment.renewal.${input.decision === "RENEWED" ? "renew" : "decline"}`, category: "BUSINESS", entityType: "assignment", entityId: id, orgUnitId: a.responsible_unit_id, details: { ref: a.reference, previousReview: a.review_date } });
   });
@@ -762,6 +789,9 @@ export async function acceptDecision(db: DB, actor: Actor, transferId: string, d
     await recordDisposition(db, { personnelId: t.personnel_id, status: "RELEASED", reason: `Released from ${t.from_area_name} under transfer ${t.reference}`, actorId: actor.userId, effectiveDate: eff, assignmentId: old.id, reference: t.reference });
     const created = await insertAssignment(db, { personnelId: t.personnel_id, areaId: t.to_area_id, commencementDate: eff, notes: `Transferred from ${t.from_area_name} (${old.reference}) under ${t.reference}.`, requestId: old.request_id, status: "ACTIVE", actorId: actor.userId, authorisedBy: actor.userId, authorisedUnitId: t.receiving_unit_id });
     newId_ = created.id;
+    // Redeployment: the new assignment keeps the deployment type and duration; the previous record and history stay.
+    if (old.deployment_type) await classifyDeployment(db, created.id, old.deployment_type as DeploymentType, old.duration_months);
+    await deploymentNotice(db, created.id, "DEPLOY_REDEPLOYED", "redeployed", { supervisors: true });
     await run(db, "UPDATE assignment_transfers SET status = 'COMPLETED', accepted_by = ?, accepted_at = ?, effective_date = ?, new_assignment_id = ?, decision_comment = ? WHERE id = ?", actor.userId, nowIso(), eff, created.id, input.comment.trim(), transferId);
     await logAction(db, "transfer", transferId, "ACCEPTED_COMPLETED", "PENDING_ACCEPTANCE", "COMPLETED", actor.userId, t.receiving_unit_id, input.comment);
     await audit(db, { actorId: actor.userId, action: "transfer.complete", category: "BUSINESS", entityType: "transfer", entityId: transferId, orgUnitId: t.receiving_unit_id, details: { ref: t.reference, closed: old.reference, opened: created.ref, effective: eff } });

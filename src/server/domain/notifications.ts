@@ -55,7 +55,7 @@ export interface RaiseInput {
 }
 
 /** Users holding `perm` over `unitId` (directly or through SUBTREE/NATIONAL coverage) — for routing contact-detail fixes. */
-async function holdersOfPermissionAt(db: DB, perm: string, unitId: string): Promise<string[]> {
+export async function usersHoldingPermissionAt(db: DB, perm: string, unitId: string): Promise<string[]> {
   const t = nowIso();
   return (await all<{ user_id: string }>(db, `SELECT DISTINCT ra.user_id FROM role_assignments ra JOIN users u ON u.id = ra.user_id AND u.status = 'ACTIVE'
       JOIN role_permissions rp ON rp.role_code = ra.role_code AND rp.permission = ? JOIN org_unit_closure c ON c.ancestor_id = ra.org_unit_id AND c.descendant_id = ?
@@ -102,7 +102,7 @@ export async function raise(db: DB, input: RaiseInput): Promise<boolean> {
       status = "SKIPPED"; error = raw ? `The ${ch === "EMAIL" ? "email address" : "phone number"} on the personnel record is not valid.` : `No ${ch === "EMAIL" ? "email address" : "phone number"} on the personnel record.`;
       // Route the correction through personnel administration (one task per officer and channel).
       const { createTaskOnce } = await import("./tasks");
-      for (const admin of await holdersOfPermissionAt(db, "personnel.edit", contact.home_unit_id)) {
+      for (const admin of await usersHoldingPermissionAt(db, "personnel.edit", contact.home_unit_id)) {
         await createTaskOnce(db, { userId: admin, title: `Contact details needed: ${ch === "EMAIL" ? "email address" : "mobile number"}`, body: "An officer in your scope could not receive an official notification because a contact detail is missing or invalid.",
           link: `/app/personnel/${personnelId}`, sourceKey: `contact-fix:${personnelId}:${ch}:${admin}` });
       }

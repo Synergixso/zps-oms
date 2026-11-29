@@ -510,6 +510,15 @@ export const JOBS: JobDef[] = [
     },
   },
   {
+    name: "deployment.reminders",
+    title: "Deployment reminders",
+    description: "Reminds officers before an approved assignment commences (deployment.reminder_days, default 7, 3 and 1 days) and tells the officer and the deciding authority when an active assignment approaches its expected completion. Never closes an assignment (DEC-109).",
+    run: async (db) => {
+      const { runDeploymentReminders } = await import("../domain/deployments");
+      return { processed: await runDeploymentReminders(db) };
+    },
+  },
+  {
     name: "system.housekeeping",
     title: "Session and log housekeeping",
     description: "Removes expired sessions and sign-in attempt records older than 90 days.",
