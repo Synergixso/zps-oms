@@ -21,7 +21,8 @@ import { seedCommand } from "./seed-command";
 import { seedCompanyRoute, seedKmu, seedKmuCorrections } from "./seed-kmu";
 import { seedPortfolios } from "./seed-portfolios";
 import { seedOrganogram } from "./seed-organogram";
-import { seedTechnical } from "./seed-technical";
+import { seedTechnical } from "./seed-technical";
+import { seedIdentity } from "./seed-identity";
 import { REPORTS } from "../domain/reports";
 import { assignMissingUserRefs } from "../domain/iam";
 
@@ -38,6 +39,7 @@ export const SEED_STEPS: Array<[name: string, fn: (db: DB) => Promise<void>]> = 
   ["019_portfolios", seedPortfolios],
   ["020_organogram", seedOrganogram],
   ["021_technical_administration", seedTechnical],
+  ["022_identity_confirmation", seedIdentity],
 ];
 
 /**

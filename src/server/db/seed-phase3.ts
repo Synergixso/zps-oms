@@ -8,7 +8,7 @@ import type { DB } from "./connection";
 import { all, one, run } from "./connection";
 import type { RoleCode } from "../domain/catalogue";
 import { addDays, newId, setClock } from "../domain/core";
-import { HQ_ID, loadActor } from "../domain/policy";
+import { HQ_ID, loadSeedActor } from "../domain/policy";
 import { hashPassword } from "../domain/auth";
 import { audit } from "../domain/audit";
 import { nameKey } from "../domain/personnel";
@@ -135,7 +135,7 @@ export async function seedPhase3(db: DB) {
 
   // Workflow history through the real services ---------------------------------
   const A = async (id: string) => {
-    const a = await loadActor(db, id);
+    const a = await loadSeedActor(db, id);
     if (!a) throw new Error(`Seed actor ${id} is not active`);
     return a;
   };

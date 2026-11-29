@@ -11,7 +11,7 @@
 
 ## Verification evidence
 
-- Route audit (`docs/evidence/route-audit.md`, 2026-11-28T21:17:31.904Z): 129 routes × 68 accounts; server errors: 0.
+- Route audit (`docs/evidence/route-audit.md`, 2026-11-29T02:53:04.796Z): 129 routes × 68 accounts; server errors: 0.
 - Domain tests (`npm test`): `access-control`, `auth-scope`, `three-tier-roles` (31-role matrix, technical separation, Armourer restriction, stores separation), `liaison` (liaison template, scope, channels, metadata-only boundary), `role-migration` (safe retirement and reassignment), `scheduling-correspondence` (cross-Division denial, technical roles refused, RESTRICTED visibility, separation of filing), `account-activity`, `workflows`, `decision-chains`.
 - Browser tests (`npm run test:e2e`): tenant isolation journey, context switching, CSP, public site, liaison journey for the four Police Intelligence Officer roles.
 

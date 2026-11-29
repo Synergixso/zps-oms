@@ -7,7 +7,7 @@ import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import mysql from "mysql2/promise";
-import { DEV_PASSWORD, e2eDatabaseUrl } from "./env";
+import { DEV_PASSWORD, e2eDatabaseUrl, serviceNumberOf } from "./env";
 import { settle, watch } from "./settle";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -27,7 +27,7 @@ async function login(page: Page, username: string) {
   await page.context().clearCookies();
   await page.goto("/login");
   await settle(page);
-  await page.getByPlaceholder("Service number or username").fill(username);
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf(username));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

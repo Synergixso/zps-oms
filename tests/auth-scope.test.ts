@@ -6,7 +6,7 @@ import { LOCKOUT_THRESHOLD, authenticate, changePassword, hashPassword, password
 import { issueTemporaryPassword } from "@/server/domain/iam";
 import { approvalUnitFor, can, scopeFor } from "@/server/domain/policy";
 import { listPersonnel } from "@/server/domain/personnel";
-import { actor, withDb } from "./helpers";
+import { actor, serviceNumberOf, withDb } from "./helpers";
 
 describe("password authentication", () => {
   it("hashes with scrypt and verifies in constant time", async () => {
@@ -21,16 +21,16 @@ describe("password authentication", () => {
   });
 
   it("signs in with the synthetic password and does not reveal whether a username exists", () => withDb(async (db) => {
-    const ok = await authenticate(db, "demo.lsk.commander", SYNTHETIC_DEV_PASSWORD, "c1");
+    const ok = await authenticate(db, await serviceNumberOf(db, "demo.lsk.commander"), SYNTHETIC_DEV_PASSWORD, "c1");
     expect(ok).toMatchObject({ ok: true, userId: "u_lsk_cmd" });
-    expect(await authenticate(db, "demo.lsk.commander", "Wrong-Password-1", "c1")).toEqual({ ok: false, reason: "invalid" });
-    expect(await authenticate(db, "demo.nobody", "Wrong-Password-1", "c1")).toEqual({ ok: false, reason: "invalid" });
+    expect(await authenticate(db, await serviceNumberOf(db, "demo.lsk.commander"), "Wrong-Password-1", "c1")).toEqual({ ok: false, reason: "invalid" });
+    expect(await authenticate(db, "SYN-999999", "Wrong-Password-1", "c1")).toEqual({ ok: false, reason: "invalid" });
   }));
 
   it("locks the account after repeated failures, even for the right password", () => withDb(async (db) => {
-    for (let i = 0; i < LOCKOUT_THRESHOLD - 1; i++) expect((await authenticate(db, "demo.cb.commander", "Bad-Password-x1", `k${i}`)).ok).toBe(false);
-    expect(await authenticate(db, "demo.cb.commander", "Bad-Password-x1", "k9")).toEqual({ ok: false, reason: "locked" });
-    expect(await authenticate(db, "demo.cb.commander", SYNTHETIC_DEV_PASSWORD, "k10")).toEqual({ ok: false, reason: "locked" });
+    for (let i = 0; i < LOCKOUT_THRESHOLD - 1; i++) expect((await authenticate(db, await serviceNumberOf(db, "demo.cb.commander"), "Bad-Password-x1", `k${i}`)).ok).toBe(false);
+    expect(await authenticate(db, await serviceNumberOf(db, "demo.cb.commander"), "Bad-Password-x1", "k9")).toEqual({ ok: false, reason: "locked" });
+    expect(await authenticate(db, await serviceNumberOf(db, "demo.cb.commander"), SYNTHETIC_DEV_PASSWORD, "k10")).toEqual({ ok: false, reason: "locked" });
     const u = await one<{ locked_until: string | null }>(db, "SELECT locked_until FROM users WHERE id = 'u_cb_cmd'");
     expect(u?.locked_until).toBeTruthy();
     const ev = await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM audit_events WHERE action = 'auth.account.locked' AND actor_id = 'u_cb_cmd'");
@@ -39,19 +39,19 @@ describe("password authentication", () => {
 
   it("throttles a client after too many failures", () => withDb(async (db) => {
     let last;
-    for (let i = 0; i < 21; i++) last = await authenticate(db, `demo.unknown${i}`, "Wrong-Password-1", "same-client");
+    for (let i = 0; i < 21; i++) last = await authenticate(db, `SYN-9999${String(i).padStart(2, "0")}`, "Wrong-Password-1", "same-client");
     expect(last).toEqual({ ok: false, reason: "throttled" });
   }));
 
   it("refuses suspended accounts", () => withDb(async (db) => {
     await run(db, "UPDATE users SET status = 'SUSPENDED' WHERE id = 'u_staff'");
-    expect(await authenticate(db, "demo.cen.staff", SYNTHETIC_DEV_PASSWORD, "c2")).toEqual({ ok: false, reason: "inactive" });
+    expect(await authenticate(db, await serviceNumberOf(db, "demo.cen.staff"), SYNTHETIC_DEV_PASSWORD, "c2")).toEqual({ ok: false, reason: "inactive" });
   }));
 
   it("issues one-time temporary passwords that must be changed", () => withDb(async (db) => {
     const admin = await actor(db, "u_plat");
     const temp = await issueTemporaryPassword(db, admin, "u_staff");
-    const r = await authenticate(db, "demo.cen.staff", temp, "c3");
+    const r = await authenticate(db, await serviceNumberOf(db, "demo.cen.staff"), temp, "c3");
     expect(r).toMatchObject({ ok: true, mustChangePassword: true });
     const staff = await actor(db, "u_staff");
     expect(staff.mustChangePassword).toBe(true);

@@ -1,6 +1,6 @@
 # Route audit evidence
 
-Generated 2026-11-28T21:17:31.904Z against http://localhost:3100 with the synthetic dataset. ✓ = rendered, ✕ = access-denied page (audited), 404 = record outside scope (existence not disclosed), → = redirect, ERR = server error, or a not-found page served with status 200.
+Generated 2026-11-29T02:53:04.796Z against http://localhost:3100 with the synthetic dataset. ✓ = rendered, ✕ = access-denied page (audited), 404 = record outside scope (existence not disclosed), → = redirect, ERR = server error, or a not-found page served with status 200.
 
 **Server errors: 0**
 

@@ -11,7 +11,7 @@ import { HQ_NAME } from "./constants";
 import { run } from "./connection";
 import { ASSET_CATEGORIES, REQUEST_CATEGORIES, ROLES, type RoleCode } from "../domain/catalogue";
 import { setClock } from "../domain/core";
-import { HQ_ID, loadActor } from "../domain/policy";
+import { HQ_ID, loadSeedActor } from "../domain/policy";
 import { createDraft, performAction, type RequestAction } from "../domain/requests";
 import { createMaintenance, maintenanceAction, type MaintAction } from "../domain/fleet";
 import { assetAction } from "../domain/assets";
@@ -235,7 +235,7 @@ export async function seedDatabase(db: DB) {
 /** Drives the real domain services with a back-dated clock so history, notifications and audit are consistent. */
 async function seedScenarios(db: DB) {
   const A = async (id: string) => {
-    const a = await loadActor(db, id);
+    const a = await loadSeedActor(db, id);
     if (!a) throw new Error(`Seed actor ${id} is not active`);
     return a;
   };

@@ -10,7 +10,7 @@ import type { DB } from "./connection";
 import { all, one, run } from "./connection";
 import { hashPassword } from "../domain/auth";
 import { addDays, setClock, today } from "../domain/core";
-import { loadActor } from "../domain/policy";
+import { loadSeedActor } from "../domain/policy";
 import { SYNTHETIC_DEV_PASSWORD } from "./constants";
 import { createCourse, createSession, decideNeed, decideNomination, nominate, recommendNomination, recordAttendance, recordResult, submitNeed } from "../domain/training";
 import { createAgreement, recordServiceReport, registerActivity, updateActivity } from "../domain/ops-admin";
@@ -36,7 +36,7 @@ export async function seedPortfolios(db: DB) {
   await run(db, "UPDATE users SET password_hash = ?, password_changed_at = ? WHERE synthetic = 1 AND password_hash IS NULL", await hashPassword(SYNTHETIC_DEV_PASSWORD), now);
   if (await one(db, "SELECT id FROM training_institutions LIMIT 1")) return;
 
-  const A = async (id: string) => { const a = await loadActor(db, id); if (!a) throw new Error(`seed actor ${id} missing`); return a; };
+  const A = async (id: string) => { const a = await loadSeedActor(db, id); if (!a) throw new Error(`seed actor ${id} missing`); return a; };
   const adm = await A("u_digadm"), dig = await A("u_dig"), sd = await A("u_digsd");
   const t = today();
 

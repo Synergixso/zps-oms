@@ -116,7 +116,7 @@ describe("DIG Administration — Technical Services and Training Wing (directive
     for (const i of [1, 2, 3]) expect(await rel(db, `pos_ts${i}_co`, "PRIMARY_COMMAND")).toEqual(["pos_ddir_ts"]);
     const names = await all<{ name: string }>(db, "SELECT name FROM org_units WHERE id IN ('org_hq_ts1','org_hq_ts2','org_hq_ts3') ORDER BY id");
     // Official names are not invented: placeholders until the Service supplies them.
-    expect(names.every((n) => /\(official name to be supplied\)$/.test(n.name))).toBe(true);
+    expect(names.every((n) => /^Training School [123] — Official Name Pending$/.test(n.name))).toBe(true);
   }));
 
   it("11. one common Second-in-Command reports to all three Commanding Officers", () => withDb(async (db) => {
@@ -188,7 +188,7 @@ describe("officer records and sign-in (directive §6)", () => {
     const bySn = await authenticate(db, sn, SYNTHETIC_DEV_PASSWORD, "og-1");
     const byName = await authenticate(db, "demo.mu.staff2", SYNTHETIC_DEV_PASSWORD, "og-2");
     expect(bySn).toMatchObject({ ok: true, userId: "u_mu_s2" });
-    expect(byName).toMatchObject({ ok: true, userId: "u_mu_s2" }); // technical / unlinked accounts keep the username
+    expect(byName).toEqual({ ok: false, reason: "invalid" }); // no username sign-in for any account (DEC-096)
     expect(await authenticate(db, sn.toLowerCase(), SYNTHETIC_DEV_PASSWORD, "og-3")).toMatchObject({ ok: true, userId: "u_mu_s2" });
     expect((await actor(db, "u_mu_s2")).assignments.map((a) => a.roleCode)).toEqual(["DIVISION_STAFF_II"]);
     // A record that is no longer SERVING no longer signs in by service number.

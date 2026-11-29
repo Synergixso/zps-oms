@@ -1,6 +1,6 @@
 # Accessibility scan — v0.9.0 pages (axe-core, WCAG 2.0/2.1/2.2 A and AA)
 
-Generated 2026-11-28T17:55:14.049Z as role 10 (Division Staff Officer, Copperbelt). Synthetic data only.
+Generated 2026-11-29T00:46:04.861Z as role 10 (Division Staff Officer, Copperbelt). Synthetic data only.
 
 **Violations: 0**
 
@@ -13,4 +13,3 @@ Generated 2026-11-28T17:55:14.049Z as role 10 (Division Staff Officer, Copperbel
 | `/app/correspondence/new` | 0 | — |
 | `/app/profile` | 0 | — |
 | `/app/correspondence/cor_[id]` | 0 | — |
-| `/app/calendar/ace_[id]` | 0 | — |

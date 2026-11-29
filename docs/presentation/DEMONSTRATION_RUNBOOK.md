@@ -12,7 +12,7 @@ For a controlled presentation of ZPS-OMS to Zambia Police Service leadership. **
 1. Stop the application.
 2. `npm run db:reset` — drops and recreates **only** `zps_oms_*` databases and refuses without `--confirm-synthetic` (built into the script).
 3. `npm run dev` and open `http://localhost:3100/` — the first request applies all migrations and seed steps (about 30 s); the log shows `Loaded synthetic seed steps: …`.
-4. Verify: `GET /api/health` returns 200; sign in as `demo.hq.readonly` and see the National Command Overview.
+4. Verify: `GET /api/health` returns 200; sign in with the service number of `demo.hq.readonly` (listed on the local sign-in page; every account signs in by service number, DEC-096) and see the National Command Overview.
 5. Warm the pages: open each journey's first page once (the development server compiles on first visit).
 
 Restoring after the presentation: repeat the reset. Nothing done during a demonstration persists beyond it.

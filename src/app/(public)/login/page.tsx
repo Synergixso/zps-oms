@@ -29,10 +29,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { reason } = await searchParams;
   const msg = reason ? REASONS[reason] : undefined;
   const users = SHOW_DEMO_ACCOUNTS
-    ? (await all<{ username: string; status: string; role_code: RoleCode; org_name: string }>(
+    ? (await all<{ username: string; service_number: string; status: string; role_code: RoleCode; org_name: string }>(
         getDb(),
-        `SELECT u.username, u.status, a.role_code, o.name AS org_name
+        `SELECT u.username, p.service_number, u.status, a.role_code, o.name AS org_name
            FROM users u
+           JOIN personnel_records p ON p.id = u.personnel_id
            JOIN role_assignments a ON a.id = (SELECT MIN(x.id) FROM role_assignments x WHERE x.user_id = u.id AND x.revoked_at IS NULL)
            JOIN org_units o ON o.id = a.org_unit_id
           WHERE u.synthetic = 1 AND u.password_hash IS NOT NULL ORDER BY u.display_name`,
@@ -172,7 +173,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 <thead className="sticky top-0 bg-slate-50">
                   <tr>
                     <th className="px-3 py-2 font-bold">Role and scope</th>
-                    <th className="px-3 py-2 font-bold">Username</th>
+                    <th className="px-3 py-2 font-bold">Service number</th>
                     <th className="px-3 py-2">
                       <span className="sr-only">Action</span>
                     </th>
@@ -188,8 +189,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                           {u.status !== "ACTIVE" ? ` · ${u.status.toLowerCase()}` : ""}
                         </span>
                       </td>
-                      <td className="px-3 py-1.5 font-mono text-[12px]">{u.username}</td>
-                      <td className="px-3 py-1.5 text-right">{u.status === "ACTIVE" && <UseAccount username={u.username} />}</td>
+                      <td className="px-3 py-1.5 font-mono text-[12px]">
+                        {u.service_number}
+                        <span className="block text-[11px] text-muted">{u.username}</span>
+                      </td>
+                      <td className="px-3 py-1.5 text-right">{u.status === "ACTIVE" && <UseAccount serviceNumber={u.service_number} />}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,6 +1,6 @@
 # Accessibility scan — command and reporting pages (axe-core, WCAG 2.0/2.1/2.2 A and AA)
 
-Generated 2026-11-28T18:04:42.132Z. Synthetic data only.
+Generated 2026-11-29T00:53:48.805Z. Synthetic data only.
 
 **Violations: 0**
 

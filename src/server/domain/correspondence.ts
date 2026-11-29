@@ -24,7 +24,7 @@ import { all, one, run, tx } from "../db/connection";
 import { audit } from "./audit";
 import { PROHIBITED_TERMS } from "./catalogue";
 import { conflict, forbidden, invalid, newId, nextReference, notFound, notify, nowIso, tenantOf, today } from "./core";
-import { type Actor, can, hasPermission, loadActor, requirePermission, scopeFor } from "./policy";
+import { type Actor, accountScope, can, hasPermission, loadActor, requirePermission, scopeFor } from "./policy";
 import { requireScan } from "../lib/malware-scan";
 
 export const CORR_STATUS_LABEL: Record<string, string> = {
@@ -183,7 +183,7 @@ export async function assignCorrespondence(db: DB, actor: Actor, id: string, use
   const c = await getCorrespondence(db, actor, id);
   await requirePermission(db, actor, "correspondence.manage", c.org_unit_id, { type: "correspondence", id });
   if (c.status === "CLOSED" || c.status === "FILED") throw conflict("Closed correspondence cannot be reassigned.");
-  const assignee = await loadActor(db, userId);
+  const assignee = await accountScope(db, userId);
   if (!assignee || !can(assignee, "correspondence.view", c.org_unit_id) || !await servesAtOrBelow(db, userId, c.org_unit_id)) {
     throw invalid("The officer must serve in this organisation (or a unit below it) and hold a role that can see its correspondence.");
   }

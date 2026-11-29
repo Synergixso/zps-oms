@@ -6,13 +6,13 @@
  */
 import type { DB } from "./connection";
 import { addDays, today } from "../domain/core";
-import { loadActor } from "../domain/policy";
+import { loadSeedActor } from "../domain/policy";
 import { createEvent } from "../domain/schedule";
 import { assignCorrespondence, registerCorrespondence, setCorrespondenceStatus } from "../domain/correspondence";
 
 export async function seedAdminRecords(db: DB) {
   const A = async (id: string) => {
-    const a = await loadActor(db, id);
+    const a = await loadSeedActor(db, id);
     if (!a) throw new Error(`seed actor ${id} missing`);
     return a;
   };

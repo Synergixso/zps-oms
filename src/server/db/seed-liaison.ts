@@ -13,7 +13,7 @@ import { one, run } from "./connection";
 import { ROLE_BY_CODE, type RoleCode } from "../domain/catalogue";
 import { hashPassword } from "../domain/auth";
 import { today } from "../domain/core";
-import { loadActor } from "../domain/policy";
+import { loadSeedActor } from "../domain/policy";
 import { acknowledgeLiaison, createLiaison, receiveLiaison, submitLiaison } from "../domain/liaison";
 import { SYNTHETIC_DEV_PASSWORD } from "./constants";
 
@@ -40,7 +40,7 @@ export async function seedLiaison(db: DB) {
   await run(db, "UPDATE users SET password_hash = ?, password_changed_at = ? WHERE synthetic = 1 AND password_hash IS NULL", await hashPassword(SYNTHETIC_DEV_PASSWORD), now);
 
   if (Number((await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM liaison_records"))!.c) > 0) return;
-  const A = async (id: string) => (await loadActor(db, id))!;
+  const A = async (id: string) => (await loadSeedActor(db, id))!;
   const t = today();
   const station = await A("u_kitc_pio"), district = await A("u_kit_pio"), division = await A("u_cb_pio"), national = await A("u_hq_pio");
 

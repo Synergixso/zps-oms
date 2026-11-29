@@ -260,6 +260,7 @@ export async function addRelationship(db: DB, actor: Actor, input: z.input<typeo
   // coordination relationships are non-hierarchical channels but still may not point back down the same line.
   if ((await hierarchicalAncestors(db, sup.id)).has(sub.id)) throw invalid("This relationship would create a reporting loop: the proposed superior already reports, directly or indirectly, to this office.");
   if ((await activeRelationships(db, "subordinate_position_id = ? AND superior_position_id = ? AND relationship_type = ?", sub.id, sup.id, d.relationshipType)).length) throw conflict("This relationship already exists.");
+  await refuseOwnOffice(db, actor, [sub.id, sup.id], "command.relationship.add");
   const id = newId("rel");
   const t = nowIso();
   await run(db, `INSERT INTO reporting_relationships (id, subordinate_position_id, superior_position_id, relationship_type, channel, valid_from, authorising_ref, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
@@ -275,9 +276,23 @@ export async function endRelationship(db: DB, actor: Actor, id: string, reason: 
   if (!r) throw notFound();
   await requirePermission(db, actor, "command.structure.manage", r.org_unit_id, { type: "reporting_relationship", id });
   if (r.ended_at) throw conflict("Already ended.");
+  const ends = (await one<{ superior_position_id: string }>(db, "SELECT superior_position_id FROM reporting_relationships WHERE id = ?", id))!;
+  await refuseOwnOffice(db, actor, [r.subordinate_position_id, ends.superior_position_id], "command.relationship.end");
   if (reason.trim().length < 5) throw invalid("Record why the relationship ends.");
   await run(db, "UPDATE reporting_relationships SET ended_at = ?, ended_by = ? WHERE id = ?", nowIso(), actor.userId, id);
   await audit(db, { actorId: actor.userId, action: "command.relationship.end", category: "CONFIG", entityType: "reporting_relationship", entityId: id, orgUnitId: r.org_unit_id, details: { reason: reason.trim() } });
+}
+
+/**
+ * Self-change prevention (DEC-097): nobody records or ends a reporting relationship on either side of an office they
+ * hold (substantively or acting) — that would let an officer change their own superior or enlarge their own command.
+ * Another authorised officer records it. Refusals are audited.
+ */
+async function refuseOwnOffice(db: DB, actor: Actor, offices: string[], action: string) {
+  const own = (await officesHeld(db, actor)).map((h) => h.positionId).filter((p) => offices.includes(p));
+  if (!own.length) return;
+  await audit(db, { actorId: actor.userId, action, outcome: "DENIED", category: "SECURITY", entityType: "command_position", entityId: own[0], details: { reason: "own_office" } });
+  throw forbidden("You cannot change the reporting relationships of an office you hold. Another authorised officer must record this.");
 }
 
 // ── Appointments and acting appointments ───────────────────────────────────────────────────────────────
@@ -294,8 +309,22 @@ export async function appoint(db: DB, actor: Actor, input: { positionId: string;
   if (!p) throw invalid("Select an active office.");
   await requirePermission(db, actor, "command.structure.manage", p.org_unit_id, { type: "position_appointment" });
   if (input.authorisingRef.trim().length < 3) throw invalid("Record the authorising reference.");
-  if (!(await one(db, "SELECT id FROM users WHERE id = ? AND status = 'ACTIVE'", input.userId))) throw invalid("Select an active account.");
-  if (!(await eligibleForCommand(db, input.userId))) throw invalid("Technical administrators and liaison officers cannot hold command offices.");
+  // Resolve the stored id first: MySQL ignores case and trailing spaces, so "U_HQC " must not slip past the self-check.
+  const target = await one<{ id: string }>(db, "SELECT id FROM users WHERE id = ? AND status = 'ACTIVE'", String(input.userId ?? "").trim());
+  if (!target) throw invalid("Select an active account.");
+  input = { ...input, userId: target.id };
+  if (input.userId === actor.userId) {
+    await audit(db, { actorId: actor.userId, action: "command.appoint", outcome: "DENIED", category: "SECURITY", entityType: "command_position", entityId: p.id, details: { reason: "self_appointment" } });
+    throw forbidden("You cannot appoint yourself to an office. Another authorised officer must record the appointment.");
+  }
+  if (!(await eligibleForCommand(db, input.userId))) {
+    await audit(db, { actorId: actor.userId, action: "command.appoint", outcome: "DENIED", category: "SECURITY", entityType: "command_position", entityId: p.id, details: { reason: "separation_of_duties", user: input.userId } });
+    throw invalid("Technical administrators and liaison officers cannot hold command offices.");
+  }
+  // Police identity (DEC-096): only an account linked to a serving officer's record can hold an office.
+  if (!(await one(db, "SELECT u.id FROM users u JOIN personnel_records r ON r.id = u.personnel_id WHERE u.id = ? AND r.employment_status = 'SERVING'", input.userId))) {
+    throw invalid("Only an account linked to a serving officer's record can hold an office.");
+  }
   const t = nowIso();
   const id = newId("pap");
   await tx(db, async (db) => {
@@ -322,6 +351,9 @@ export async function appointActing(db: DB, actor: Actor, input: z.input<typeof 
   const d = actingSchema.parse(input);
   const p = await one<{ id: string; org_unit_id: string; title: string }>(db, "SELECT id, org_unit_id, title FROM command_positions WHERE id = ? AND status = 'ACTIVE'", d.positionId);
   if (!p) throw invalid("Select an active office.");
+  const acting = await one<{ id: string }>(db, "SELECT id FROM users WHERE id = ? AND status = 'ACTIVE'", d.actingUserId.trim());
+  if (!acting) throw invalid("Select the acting officer.");
+  d.actingUserId = acting.id;
   const held = await officesHeld(db, actor);
   const chain = await commandChain(db, p.id);
   const authoriser = held.find((h) => h.authority === "SUBSTANTIVE" && (h.positionId === p.id || chain.includes(h.positionId)))
@@ -333,7 +365,11 @@ export async function appointActing(db: DB, actor: Actor, input: z.input<typeof 
   if (d.validTo <= d.validFrom) throw invalid("The end date must be after the start date.");
   if ((Date.parse(d.validTo) - Date.parse(d.validFrom)) / 86400000 > 180) throw invalid("An acting appointment may last at most 180 days; record a new one to extend it.");
   if (d.validTo < today()) throw invalid("The end date has passed.");
-  if (d.actingUserId === actor.userId && authoriser.positionId === p.id) throw invalid("You cannot appoint yourself to act in your own office.");
+  // Self-appointment (DEC-097): nobody makes themselves acting in any office, their own or one below it.
+  if (d.actingUserId === actor.userId) {
+    await audit(db, { actorId: actor.userId, action: "command.acting.appoint", outcome: "DENIED", category: "SECURITY", entityType: "command_position", entityId: p.id, details: { reason: "self_appointment" } });
+    throw forbidden("You cannot appoint yourself to act in an office. Another authorised officer must do this.");
+  }
   if (!(await eligibleForCommand(db, d.actingUserId))) throw invalid("Technical administrators and liaison officers cannot act in command offices.");
   screen(d.authorisingRef);
   const original = await one<{ user_id: string }>(db, "SELECT user_id FROM position_appointments WHERE position_id = ? AND ended_at IS NULL", p.id);

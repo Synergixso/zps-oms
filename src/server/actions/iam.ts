@@ -10,7 +10,7 @@ export async function provisionUserAction(_: ActionState, fd: FormData): Promise
   const actor = await requireActor();
   let id: string;
   try {
-    id = await provisionUser(getDb(), actor, { username: str(fd, "username").toLowerCase(), displayName: str(fd, "displayName"), positionTitle: str(fd, "positionTitle") });
+    id = await provisionUser(getDb(), actor, { username: str(fd, "username").toLowerCase(), displayName: str(fd, "displayName"), positionTitle: str(fd, "positionTitle"), serviceNumber: str(fd, "serviceNumber") });
   } catch (e) {
     return toState(e);
   }

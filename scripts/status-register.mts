@@ -202,6 +202,10 @@ export const CRITERIA: Criterion[] = [
   c("O-14", ORG, "Area Commander holds the office by appointment and does not inherit Company Commander permissions", 3, "V", "V", "`structure-separation` test 6"),
   c("O-15", ORG, "Technical Services structure under the Director – Technical Services at HQ, Division, Formation, District and Station; technical administrators are linked officer records; scoped technical access", 3, "V", "V", "seed step 021; `technical.ts`; `structure-separation` tests 7–8, 11; browser"),
   c("O-16", ORG, "Separation of duties: no command authority through a technical role; no technical access for commanders; refusals audited", 3, "V", "V", "`structure-separation` tests 9–10, 12, 14"),
+  c("O-18", ORG, "Service-number sign-in for every account (technical and Superadmin included); unlinked accounts blocked; provisioning requires a serving officer", 3, "V", "V", "`escalation` tests 1–6"),
+  c("O-19", ORG, "No self-appointment, self-acting or change to one's own reporting lines; disguised identifiers resolved; four-eyes on account control; refusals audited", 3, "V", "V", "`escalation` tests 7–12"),
+  c("O-20", ORG, "Technical workspaces by scope (HQ, Division, Formation, District, Station); no operational records by direct request", 3, "V", "V", "`escalation` tests 13–14"),
+  c("O-21", ORG, "Unconfirmed arrangements held provisional and configurable (schools, common Second-in-Command, Section Commander superior, technical titles, dual role)", 3, "V", "V", "migration 021; `escalation` tests 15–17"),
   c("O-17", ORG, "Technical post titles and the dual-role question confirmed by the Service", 1, "B", "B", "posts marked pending confirmation", { blocker: "Service confirmation (GitHub issue)" }),
 
   // ── Cross-cutting ──

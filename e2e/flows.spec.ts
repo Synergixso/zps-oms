@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEV_PASSWORD } from "./env";
+import { DEV_PASSWORD, serviceNumberOf } from "./env";
 
 async function login(page: Page, username: string) {
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Service number or username").fill(username);
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf(username));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);
@@ -23,10 +23,10 @@ test("system login: design elements, refused password, successful sign-in", asyn
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "System Login" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Government ID \(SSO\)/ })).toBeDisabled();
-  await page.getByPlaceholder("Service number or username").fill("demo.kitwe.commander");
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf("demo.kitwe.commander"));
   await page.getByPlaceholder("Password").fill("Wrong-Password-1");
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
-  await expect(page.getByText(/username or password is not correct/)).toBeVisible();
+  await expect(page.getByText(/service number or password is not correct/)).toBeVisible();
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(page.getByPlaceholder("Password")).toHaveAttribute("type", "text");
   await login(page, "demo.kitwe.commander");

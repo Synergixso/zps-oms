@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { DEV_PASSWORD } from "./env";
+import { DEV_PASSWORD, serviceNumberOf } from "./env";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -30,7 +30,7 @@ test("WCAG 2.2 AA: calendar, correspondence, sessions and setup pages", async ({
   await page.goto("/setup");
   await record("/setup");
   await page.goto("/login");
-  await page.getByPlaceholder("Service number or username").fill("demo.cb.staffops");
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf("demo.cb.staffops"));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

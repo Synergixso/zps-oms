@@ -10,7 +10,7 @@ type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 const field =
   "block w-full rounded-lg border border-line-2 bg-white py-3 pl-11 pr-11 text-[15px] text-ink shadow-sm placeholder:text-slate-500 focus:border-zp-blue focus:outline-none focus:ring-2 focus:ring-zp-blue/20";
 
-/** Official ZPS-OMS sign-in form (username + password; scrypt, lockout and throttling on the server). */
+/** Official ZPS-OMS sign-in form (service number + password; scrypt, lockout and throttling on the server; DEC-096). */
 export function LoginForm({ action }: { action: Action }) {
   const [state, formAction, pending] = useActionState(action, null);
   const [, start] = useTransition();
@@ -34,12 +34,12 @@ export function LoginForm({ action }: { action: Action }) {
       )}
       <div className="relative">
         <label htmlFor="f-username" className="sr-only">
-          Service number or username
+          Service number
         </label>
         <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden>
           <Icon name="user" />
         </span>
-        <input id="f-username" name="username" autoComplete="username" required maxLength={80} placeholder="Service number or username" className={field} />
+        <input id="f-username" name="username" autoComplete="username" required maxLength={80} placeholder="Service number" className={field} />
       </div>
       <div className="relative">
         <label htmlFor="f-password" className="sr-only">
@@ -80,15 +80,15 @@ export function LoginForm({ action }: { action: Action }) {
   );
 }
 
-/** Fills the username field from the synthetic account list (local review only). */
-export function UseAccount({ username }: { username: string }) {
+/** Fills the service-number field from the synthetic account list (local review only). */
+export function UseAccount({ serviceNumber }: { serviceNumber: string }) {
   return (
     <button
       type="button"
       onClick={() => {
         const el = document.getElementById("f-username") as HTMLInputElement | null;
         if (el) {
-          el.value = username;
+          el.value = serviceNumber;
           el.scrollIntoView({ block: "center" });
           (document.getElementById("f-password") as HTMLInputElement | null)?.focus();
         }

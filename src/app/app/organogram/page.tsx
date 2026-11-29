@@ -30,6 +30,7 @@ function Office({ n }: { n: OrgNode }) {
         </div>
         {n.commonTo.length > 0 && <div className="mt-1 text-xs text-ink-2">One office common to: {n.commonTo.join("; ")}</div>}
         {n.parallel.length > 0 && <div className="mt-1 text-xs text-ink-2">{n.parallel.map((p) => `${p.type === "ADMIN_COORDINATION" ? "Coordination with" : "Parallel reporting to"} ${p.title}`).join("; ")}</div>}
+        {n.pending.length > 0 && <div className="mt-1 text-xs font-semibold text-warn" data-pending>Provisional: {n.pending.join("; ")}.</div>}
       </div>
       {n.children.length > 0 && <ul className="ml-1.5 border-l border-line-2 pl-2 sm:ml-5 sm:pl-4">{n.children.map((c) => <Office key={c.id} n={c} />)}</ul>}
     </li>
@@ -43,7 +44,7 @@ function Tech({ p }: { p: TechPost }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">{p.title}</span>
           <span className="rounded bg-warn-bg px-1.5 py-0.5 text-[11px] font-semibold text-warn">Technical administration</span>
-          {p.confirmation === "PENDING_CONFIRMATION" && <span className="rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-2">Pending institutional confirmation</span>}
+          {p.confirmation === "PENDING_CONFIRMATION" && <span className="rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-2">Proposed title — pending institutional confirmation</span>}
         </div>
         <div className="mt-0.5 text-xs text-ink-2">{TECH_LEVEL[p.level]} · {p.unit}</div>
         <div className="mt-0.5 text-xs">{p.holders.length

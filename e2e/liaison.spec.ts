@@ -8,13 +8,13 @@
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { DEV_PASSWORD } from "./env";
+import { DEV_PASSWORD, serviceNumberOf } from "./env";
 
 async function login(page: Page, username: string) {
   await page.context().clearCookies();
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Service number or username").fill(username);
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf(username));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

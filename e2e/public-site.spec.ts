@@ -3,7 +3,7 @@
  * the removed Modules page redirects to Features, and the internal modules stay available to authorised users.
  */
 import { expect, test } from "@playwright/test";
-import { DEV_PASSWORD } from "./env";
+import { DEV_PASSWORD, serviceNumberOf } from "./env";
 
 const NAV = ["Home", "About", "Features", "Technical Team", "How It Works", "Contact"];
 
@@ -51,7 +51,7 @@ test("public navigation, links and the retired Modules page", async ({ page, req
 
   // The functional modules remain inside the back office for authorised users.
   await page.goto("/login");
-  await page.getByPlaceholder("Service number or username").fill("demo.cb.staffops");
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf("demo.cb.staffops"));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

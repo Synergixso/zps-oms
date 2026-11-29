@@ -37,6 +37,8 @@ export interface OrgNode {
   /** Set on an office drawn once for several superiors (e.g. the common Second-in-Command). */
   commonTo: string[];
   parallel: Array<{ type: string; title: string }>;
+  /** Provisional arrangements awaiting a Service decision (DEC-098, GitHub #19): shown, never presented as confirmed. */
+  pending: string[];
   matches: boolean;
 }
 export const BRANCHES = {
@@ -49,8 +51,8 @@ export const BRANCHES = {
 export type Branch = keyof typeof BRANCHES;
 export interface OrganogramFilter { branch?: Branch; nature?: OfficeNature | ""; q?: string; vacant?: boolean }
 
-interface Pos { id: string; title: string; position_type: string; org_unit_id: string; unit: string; section_class: "FUNCTIONAL" | "OPERATIONAL" | null }
-interface Rel { subordinate_position_id: string; superior_position_id: string; relationship_type: string }
+interface Pos { id: string; title: string; position_type: string; org_unit_id: string; unit: string; section_class: "FUNCTIONAL" | "OPERATIONAL" | null; confirmation: string; name_confirmed: number }
+interface Rel { subordinate_position_id: string; superior_position_id: string; relationship_type: string; confirmation: string }
 
 async function visibleOffices(db: DB, actor: Actor, positions: Pos[], rels: Rel[]): Promise<Set<string> | null> {
   if (hasPermission(actor, "command.structure.view")) {
@@ -76,8 +78,8 @@ async function visibleOffices(db: DB, actor: Actor, positions: Pos[], rels: Rel[
 
 export async function buildOrganogram(db: DB, actor: Actor, f: OrganogramFilter = {}) {
   const t = nowIso();
-  const positions = await all<Pos>(db, `SELECT p.id, p.title, p.position_type, p.org_unit_id, o.name AS unit, o.section_class FROM command_positions p JOIN org_units o ON o.id = p.org_unit_id WHERE p.status = 'ACTIVE' ORDER BY p.title`);
-  const rels = await all<Rel>(db, `SELECT subordinate_position_id, superior_position_id, relationship_type FROM reporting_relationships WHERE ended_at IS NULL AND valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)`, t, t);
+  const positions = await all<Pos>(db, `SELECT p.id, p.title, p.position_type, p.org_unit_id, o.name AS unit, o.section_class, p.confirmation, o.name_confirmed FROM command_positions p JOIN org_units o ON o.id = p.org_unit_id WHERE p.status = 'ACTIVE' ORDER BY p.title`);
+  const rels = await all<Rel>(db, `SELECT subordinate_position_id, superior_position_id, relationship_type, confirmation FROM reporting_relationships WHERE ended_at IS NULL AND valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)`, t, t);
   const visible = await visibleOffices(db, actor, positions, rels);
   const techAllowed = await canViewTechnicalStructure(db, actor);
   const technical = techAllowed && (f.branch ?? "ALL") !== "KMU" && f.branch !== "OPS" ? await technicalStructure(db, actor) : null;
@@ -106,9 +108,19 @@ export async function buildOrganogram(db: DB, actor: Actor, f: OrganogramFilter 
     const holder = holderOf.get(p.id) ?? null;
     const nature = natureOf(p.position_type);
     const matches = (!f.nature || f.nature === nature) && (!q || `${p.title} ${p.unit} ${holder?.name ?? ""}`.toLowerCase().includes(q)) && (!f.vacant || !holder);
-    nodes.set(p.id, { id: p.id, title: p.title, type: p.position_type, typeLabel: POSITION_TYPES[p.position_type]?.label ?? p.position_type, nature, unitId: p.org_unit_id, unit: p.unit, sectionClass: p.section_class, holder, children: [], commonTo: [], parallel: [], matches });
+    nodes.set(p.id, { id: p.id, title: p.title, type: p.position_type, typeLabel: POSITION_TYPES[p.position_type]?.label ?? p.position_type, nature, unitId: p.org_unit_id, unit: p.unit, sectionClass: p.section_class, holder, children: [], commonTo: [], parallel: [], matches,
+      pending: [
+        ...(p.confirmation === "PENDING_CONFIRMATION" ? ["Office arrangement pending Service confirmation"] : []),
+        ...(Number(p.name_confirmed) === 0 ? ["Official unit name pending"] : []),
+      ] });
   }
   const live = rels.filter((r) => ids.has(r.subordinate_position_id) && ids.has(r.superior_position_id));
+  for (const r of live) {
+    if (r.confirmation !== "PENDING_CONFIRMATION") continue;
+    const n = nodes.get(r.subordinate_position_id)!;
+    const label = `${r.relationship_type === "PRIMARY_COMMAND" ? "Superior" : "Line"} to ${nodes.get(r.superior_position_id)!.title} is provisional, pending Service confirmation`;
+    if (!n.pending.includes(label)) n.pending.push(label);
+  }
   const parentOf = new Map<string, string>();
   for (const r of live) if (r.relationship_type === "PRIMARY_COMMAND") parentOf.set(r.subordinate_position_id, r.superior_position_id);
   // Common offices: no primary command superior, several primary-reporting superiors sharing one primary superior.

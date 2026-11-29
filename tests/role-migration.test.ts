@@ -9,7 +9,7 @@ import { syncCatalogue } from "@/server/db/bootstrap";
 import { ROLES } from "@/server/domain/catalogue";
 import { assignRole, listReassignments } from "@/server/domain/iam";
 import { loadActor } from "@/server/domain/policy";
-import { actor, withDb } from "./helpers";
+import { actor, withDb, linkSyntheticOfficer } from "./helpers";
 
 describe("role catalogue migration", () => {
   it("the active catalogue in the database is exactly the 31 code-defined roles", () => withDb(async (db) => {
@@ -26,6 +26,7 @@ describe("role catalogue migration", () => {
     await run(db, "INSERT INTO roles (code, name, description, category, status) VALUES ('LEGACY_UNUSED', 'Unused legacy role', 'Never assigned (test).', 'BUSINESS', 'ACTIVE')");
     await run(db, "INSERT INTO role_permissions (role_code, permission, coverage) VALUES ('LEGACY_TEST_ROLE', 'personnel.view', 'SUBTREE')");
     await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_legacy_t', 'demo.legacy.test', 'Demo Legacy Account', 'Demo legacy position (synthetic)', 'ACTIVE', ?)", t);
+    await linkSyntheticOfficer(db, "u_legacy_t");
     await run(db, "INSERT INTO role_assignments (id, user_id, role_code, org_unit_id, valid_from, justification, created_at) VALUES ('asg_legacy_t', 'u_legacy_t', 'LEGACY_TEST_ROLE', 'org_cb', ?, 'SYN test', ?)", t, t);
 
     const report = await syncCatalogue(db);

@@ -3,7 +3,7 @@ import { all } from "@/server/db/connection";
 import { authenticate } from "@/server/domain/auth";
 import { endSession, myAccountActivity, userAccountActivity } from "@/server/domain/account-activity";
 import { createSession } from "@/server/domain/sessions";
-import { actor, withDb } from "./helpers";
+import { actor, serviceNumberOf, withDb } from "./helpers";
 
 describe("Module 02 — sessions and sign-in history", () => {
   it("lists own sessions and history, ends other sessions, and refuses ending the current one", () => withDb(async (db) => {
@@ -11,7 +11,7 @@ describe("Module 02 — sessions and sign-in history", () => {
     await db.query("DELETE FROM sessions WHERE user_id = ?", [me.userId]);
     const current = await createSession(db, me.userId);
     const other = await createSession(db, me.userId);
-    await authenticate(db, "demo.cb.staffops", "not-the-password", "test-client");
+    await authenticate(db, await serviceNumberOf(db, "demo.cb.staffops"), "not-the-password", "test-client");
     const a = await myAccountActivity(db, me, current);
     expect(a.sessions).toHaveLength(2);
     expect(a.sessions.filter((s) => s.current)).toHaveLength(1);

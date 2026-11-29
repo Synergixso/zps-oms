@@ -9,7 +9,7 @@ import { requireActor, SESSION_COOKIE } from "../auth/session";
 import { str, toState, type ActionState } from "./result";
 
 const MESSAGES = {
-  invalid: "The username or password is not correct.",
+  invalid: "The service number or password is not correct.",
   locked: "This account is temporarily locked after repeated failed sign-in attempts. Try again later or contact your security administrator.",
   throttled: "Too many failed sign-in attempts from this device. Wait 15 minutes and try again.",
   inactive: "This account is not active. Contact your access administrator.",

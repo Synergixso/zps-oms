@@ -14,7 +14,7 @@ import { HQ_ID, loadActor } from "@/server/domain/policy";
 import { computeSummary } from "@/server/domain/reports";
 import { exportReport, runReport } from "@/server/domain/reports";
 import { createDraft, getRequest, listRequests, performAction, updateDraft } from "@/server/domain/requests";
-import { actor, withDb } from "./helpers";
+import { actor, withDb, linkSyntheticOfficer } from "./helpers";
 
 afterEach(() => setClock(null));
 
@@ -59,6 +59,7 @@ describe("TS-03 Division Staff Ops cannot approve without delegation", () => {
     await performAction(db, await actor(db, "u_lsk_cmd"), r.id, "ASSIGN");
     // a different staff ops user at Lusaka
     await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_t','demo.t','Demo T','x','ACTIVE','2025-01-01')");
+    await linkSyntheticOfficer(db, "u_t");
     await run(db, "INSERT INTO role_assignments (id,user_id,role_code,org_unit_id,valid_from,justification,created_at) VALUES ('a_t','u_t','DIVISION_STAFF_I','org_lsk','2025-01-01','test','2025-01-01')");
     await expect(performAction(db, await actor(db, "u_t"), r.id, "APPROVE")).rejects.toThrow(/delegation/i);
     await grantDelegation(db, await actor(db, "u_plat"), { userId: "u_t", orgUnitId: "org_lsk", domain: "ADMIN_REQUEST", approvalRef: "SYN-DELEG-TEST" });

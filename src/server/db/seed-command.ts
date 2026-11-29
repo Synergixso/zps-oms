@@ -15,7 +15,7 @@ import { one, run } from "./connection";
 import { ROLE_BY_CODE, type RoleCode } from "../domain/catalogue";
 import { hashPassword } from "../domain/auth";
 import { addDays, today } from "../domain/core";
-import { loadActor } from "../domain/policy";
+import { loadSeedActor } from "../domain/policy";
 import { POSITION_TYPES, acknowledgeReport, acknowledgeDirective, createReport, forwardDirective, issueDirective, submitReport } from "../domain/command";
 import { SYNTHETIC_DEV_PASSWORD } from "./constants";
 
@@ -107,7 +107,7 @@ export async function seedCommand(db: DB) {
   }
 
   // Example traffic, created through the domain functions (same validation, authority and audit as user input).
-  const A_ = async (id: string) => (await loadActor(db, id))!;
+  const A_ = async (id: string) => (await loadSeedActor(db, id))!;
   const t = today();
   const ig = await A_("u_rom"), dig = await A_("u_dig"), comm = await A_("u_hqc");
   const d1 = await issueDirective(db, ig, { fromPositionId: "pos_ig", toPositionId: "pos_dig_ops", category: "COMMAND_DIRECTIVE", subject: "Demo quarterly review of Operations manpower returns",

@@ -13,7 +13,7 @@ import type { DB } from "./connection";
 import { all, one, run } from "./connection";
 import { ROLE_BY_CODE, type RoleCode } from "../domain/catalogue";
 import { hashPassword } from "../domain/auth";
-import { loadActor } from "../domain/policy";
+import { loadSeedActor } from "../domain/policy";
 import { createItem, createRequisition, recordMovement, requisitionAction } from "../domain/stores";
 import { ROLE_REMAP, type RetiredRoleCode } from "./role-remap";
 import { SYNTHETIC_DEV_PASSWORD } from "./constants";
@@ -96,7 +96,7 @@ export async function seedThreeTier(db: DB) {
 
   // 4. General stores data, created through the domain (authorisation, ledger and audit apply) --
   if (Number((await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM store_items"))!.c) > 0) return;
-  const as = async (id: string) => (await loadActor(db, id))!;
+  const as = async (id: string) => (await loadSeedActor(db, id))!;
   const codes = new Map<string, string>();
   for (const [keeper, org, items] of STORE_ITEMS) {
     const k = await as(keeper);

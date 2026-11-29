@@ -4,14 +4,14 @@
  * Synthetic data only.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { DEV_PASSWORD } from "./env";
+import { DEV_PASSWORD, serviceNumberOf } from "./env";
 
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n", "latin1");
 const BAD = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog /OpenAction 3 0 R >> endobj\n3 0 obj << /S /JavaScript /JS (app.alert(1)) >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n", "latin1");
 
 async function login(page: Page, username: string) {
   await page.goto("/login");
-  await page.getByPlaceholder("Service number or username").fill(username);
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf(username));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

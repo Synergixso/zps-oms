@@ -95,12 +95,15 @@ describe("WF-11..13 asset lifecycle", () => {
 
 describe("WF-01/02/16/17/18 identity lifecycle", () => {
   it("provision → assign scope → recertify (revoke) → deactivate", () => withDb(async (db) => {
-    const p = await actor(db, "u_plat");
-    await expect(provisionUser(db, p, { username: "john.real", displayName: "John Real", positionTitle: "Officer" })).rejects.toThrow();
-    const id = await provisionUser(db, p, { username: "demo.new.user", displayName: "Demo New User", positionTitle: "Division Staff Ops (synthetic)" });
+    const p = await actor(db, "u_plat"), p2 = await actor(db, "u_org");
+    const sn = (await one<{ s: string }>(db, "SELECT p.service_number AS s FROM personnel_records p LEFT JOIN users u ON u.personnel_id = p.id WHERE u.id IS NULL AND p.employment_status = 'SERVING' ORDER BY p.id LIMIT 1"))!.s;
+    await expect(provisionUser(db, p, { username: "john.real", displayName: "John Real", positionTitle: "Officer", serviceNumber: sn })).rejects.toThrow();
+    const id = await provisionUser(db, p, { username: "demo.new.user", displayName: "Demo New User", positionTitle: "Division Staff Ops (synthetic)", serviceNumber: sn });
     expect((await loadActor(db, id))!.assignments.length).toBe(0); // no access by default
-    await expect(assignRole(db, p, { userId: id, roleCode: "OC_DISTRICT", orgUnitId: "org_mu", justification: "Wrong unit type for role" })).rejects.toThrow(/cannot be assigned/i);
-    await assignRole(db, p, { userId: id, roleCode: "DIVISION_STAFF_I", orgUnitId: "org_est", justification: "Synthetic posting reference SYN-POST-1" });
+    await expect(assignRole(db, p2, { userId: id, roleCode: "OC_DISTRICT", orgUnitId: "org_mu", justification: "Wrong unit type for role" })).rejects.toThrow(/cannot be assigned/i);
+    // Four-eyes (DEC-097): the provisioning administrator cannot grant operational access; a second one does.
+    await expect(assignRole(db, p, { userId: id, roleCode: "DIVISION_STAFF_I", orgUnitId: "org_est", justification: "Synthetic posting reference SYN-POST-1" })).rejects.toThrow(/another administrator/);
+    await assignRole(db, p2, { userId: id, roleCode: "DIVISION_STAFF_I", orgUnitId: "org_est", justification: "Synthetic posting reference SYN-POST-1" });
     expect((await loadActor(db, id))!.assignments[0].orgUnitId).toBe("org_est");
     const s = await actor(db, "u_sec");
     const rv = await openReview(db, s, "Synthetic quarterly recertification");

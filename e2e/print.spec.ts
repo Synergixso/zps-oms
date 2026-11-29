@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import mysql from "mysql2/promise";
-import { DEV_PASSWORD, e2eDatabaseUrl } from "./env";
+import { DEV_PASSWORD, e2eDatabaseUrl, serviceNumberOf } from "./env";
 
 const A4_PRINTABLE_PX = 680; // 180 mm at 96 CSS px per inch
 type Result = { path: string; pages: number; mediaBox: string; findings: string[] };
@@ -19,7 +19,7 @@ async function login(page: Page, username: string) {
   await page.context().clearCookies();
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Service number or username").fill(username);
+  await page.getByPlaceholder("Service number").fill(await serviceNumberOf(username));
   await page.getByPlaceholder("Password").fill(DEV_PASSWORD);
   await page.getByRole("button", { name: "Sign In to ZPS-OMS" }).click();
   await page.waitForURL(/\/app(\/|$)/);

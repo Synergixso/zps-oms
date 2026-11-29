@@ -8,7 +8,7 @@ import {
   APPOINTMENT_ONLY_ELIGIBLE, POSITION_TYPES, appointmentAccessPolicy, appointmentsOfUser, listAppointmentOnlyAccounts, officesHeld, setAppointmentAccess,
 } from "@/server/domain/command";
 import { userInScope } from "@/server/domain/iam";
-import { actor, withDb } from "./helpers";
+import { actor, withDb, linkSyntheticOfficer } from "./helpers";
 
 const ENV = process.env.ZPS_ENVIRONMENT;
 afterEach(() => { if (ENV === undefined) delete process.env.ZPS_ENVIRONMENT; else process.env.ZPS_ENVIRONMENT = ENV; });
@@ -62,6 +62,7 @@ describe("appointment-only access policy", () => {
     const t = new Date().toISOString();
     // A Detachment Commander office is not an appointment-only type (the Area Commander became one, DEC-095).
     await run(db, "INSERT INTO users (id, username, display_name, position_title, status, created_at) VALUES ('u_t_area', 'demo.test.area', 'Demo Test Detachment Commander', 'Detachment Commander (synthetic)', 'ACTIVE', ?)", t);
+    await linkSyntheticOfficer(db, "u_t_area");
     await run(db, "INSERT INTO command_positions (id, code, title, position_type, org_unit_id, created_at) VALUES ('pos_t_area', 'T_AREA', 'Test Detachment Commander (synthetic)', 'DETACHMENT_COMMANDER', 'org_mu_b4', ?)", t);
     await run(db, "INSERT INTO position_appointments (id, position_id, user_id, valid_from, authorising_ref, created_at) VALUES ('pap_t_area', 'pos_t_area', 'u_t_area', '2025-01-01T00:00:00.000Z', 'SYN-T', ?)", t);
     expect(await officesHeld(db, await actor(db, "u_t_area"))).toEqual([]);

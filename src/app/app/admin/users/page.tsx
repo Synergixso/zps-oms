@@ -74,9 +74,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <Pager path="/app/admin/users" params={{ q }} page={list.page} pages={list.pages} total={list.total} pageSize={list.pageSize} />
         </Card>
         {hasPermission(actor, "user.provision") && (
-          <Card title="Provision a synthetic account" subtitle="New accounts have no access until a role and scope are assigned.">
+          <Card title="Provision a synthetic account" subtitle="Every account belongs to a registered, serving officer and signs in with that officer's service number. New accounts have no access until another administrator assigns a role and scope.">
             <ActionForm action={provisionUserAction}>
-              <TextField label="Username" name="username" required placeholder="demo.example.user" hint="Must start with 'demo.'" />
+              <TextField label="Service number" name="serviceNumber" required placeholder="SYN-000000" hint="Of a serving officer without an account; this is the sign-in identifier" />
+              <TextField label="Account handle (internal)" name="username" required placeholder="demo.example.user" hint="Must start with 'demo.'; not used to sign in" />
               <TextField label="Display name" name="displayName" required placeholder="Demo Example User" hint="Must be clearly synthetic" />
               <TextField label="Position title (configurable)" name="positionTitle" required />
               <Submit>Provision account</Submit>

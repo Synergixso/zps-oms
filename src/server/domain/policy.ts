@@ -17,6 +17,7 @@ import { all, one } from "../db/connection";
 import { ROLE_BY_CODE, type DashboardKind, type Permission, type RoleCode, DASHBOARD_PRECEDENCE } from "./catalogue";
 import { audit } from "./audit";
 import { forbidden, nowIso } from "./core";
+import { isProduction } from "../lib/environment";
 
 export const HQ_ID = "org_hq";
 
@@ -59,12 +60,41 @@ export interface Scope {
 
 /** Loads the actor fresh from the database on every request so revocation/expiry take effect immediately. */
 export async function loadActor(db: DB, userId: string, context?: ContextSelector): Promise<Actor | null> {
+  return buildActor(db, userId, context, true);
+}
+
+/**
+ * Seeding only: builds the actor of a SYNTHETIC account before seed step 022 has linked it to its synthetic officer
+ * record (the early seed steps act as accounts created moments earlier). Refuses real accounts and production.
+ * Never called on a request path.
+ */
+export async function loadSeedActor(db: DB, userId: string, context?: ContextSelector): Promise<Actor | null> {
+  if (isProduction()) throw forbidden("Seed actors are not available in production.");
+  if (!(await one(db, "SELECT id FROM users WHERE id = ? AND synthetic = 1", userId))) return null;
+  return buildActor(db, userId, context, false);
+}
+
+/**
+ * The roles and scope of ANOTHER account, for eligibility checks (may this officer be assigned this record?). It does not
+ * authorise anything: the identity requirement applies when that account itself signs in or acts (loadActor).
+ */
+export async function accountScope(db: DB, userId: string): Promise<Actor | null> {
+  return buildActor(db, userId, undefined, false);
+}
+
+async function buildActor(db: DB, userId: string, context: ContextSelector | undefined, requireIdentity: boolean): Promise<Actor | null> {
   const user = await one<{ id: string; display_name: string; position_title: string; status: string; must_change_password: number }>(
     db,
-    "SELECT id, display_name, position_title, status, must_change_password FROM users WHERE id = ?",
+    // Police identity (DEC-096): an account acts only while it is linked to a SERVING officer's personnel record.
+    // An unlinked account, or one whose officer has left the Service, has no access even with a live session.
+    requireIdentity
+      ? `SELECT u.id, u.display_name, u.position_title, u.status, u.must_change_password FROM users u
+           JOIN personnel_records p ON p.id = u.personnel_id AND p.employment_status = 'SERVING' WHERE u.id = ?`
+      : "SELECT id, display_name, position_title, status, must_change_password FROM users WHERE id = ?",
     userId,
   );
   if (!user || user.status !== "ACTIVE") return null;
+  userId = user.id; // the stored id, never the caller's spelling of it
   const t = nowIso();
   const rows = await all<{ id: string; role_code: RoleCode; org_unit_id: string; name: string; unit_type: string; valid_to: string | null }>(
     db,

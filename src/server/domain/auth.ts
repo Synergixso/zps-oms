@@ -3,7 +3,7 @@
  *
  * - scrypt (Node built-in) with a per-user 16-byte salt; format `scrypt$N$r$p$salt$hash` (base64url).
  * - Constant-time comparison; a dummy hash is checked for unknown accounts so timing does not
- *   reveal whether a username exists. Messages never distinguish "unknown user" from "wrong password".
+ *   reveal whether a service number exists. Messages never distinguish "unknown user" from "wrong password".
  * - Account lockout: LOCKOUT_THRESHOLD consecutive failures lock the account for LOCKOUT_MINUTES.
  * - Client throttling: more than CLIENT_LIMIT failures from one client key in CLIENT_WINDOW_MINUTES are refused.
  * - Every attempt is written to login_attempts and to the audit trail (passwords are never logged).
@@ -71,14 +71,14 @@ export async function authenticate(db: DB, usernameRaw: string, password: string
     return { ok: false, reason: "throttled" };
   }
 
-  // Sign-in identifier (DEC-092): an officer signs in with the SERVICE NUMBER on the personnel record linked to the
-  // account (users.personnel_id), and only while that record is SERVING; technical and not-yet-linked accounts keep
-  // their username. Role, scope and office are resolved from the account after sign-in, never from the identifier.
+  // Sign-in identifier (DEC-092, DEC-096): EVERY account — operational, technical and Superadmin alike — signs in with
+  // the SERVICE NUMBER on the personnel record linked to it (users.personnel_id), and only while that record is
+  // SERVING. There is no username sign-in: an account without a linked serving officer cannot sign in at all.
+  // Role, scope and office are resolved from the account after sign-in, never from the identifier.
   type Row = { id: string; status: string; password_hash: string | null; failed_logins: number; locked_until: string | null; must_change_password: number };
   const COLS = "u.id, u.status, u.password_hash, u.failed_logins, u.locked_until, u.must_change_password";
   const user = await one<Row>(db, `SELECT ${COLS} FROM users u JOIN personnel_records p ON p.id = u.personnel_id
-                                    WHERE UPPER(p.service_number) = UPPER(?) AND p.employment_status = 'SERVING'`, username)
-    ?? await one<Row>(db, `SELECT ${COLS} FROM users u WHERE u.username = ?`, username);
+                                    WHERE UPPER(p.service_number) = UPPER(?) AND p.employment_status = 'SERVING'`, username);
   const good = await verifyPassword(password, user?.password_hash);
 
   if (user?.locked_until && Date.parse(user.locked_until) > t.getTime()) {

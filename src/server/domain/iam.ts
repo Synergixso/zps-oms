@@ -45,6 +45,22 @@ export async function userInScope(db: DB, actor: Actor, perm: Permission, userId
   return live.every((r) => s.units.includes(r.org_unit_id) && ROLE_BY_CODE[r.role_code as RoleCode].category !== "TECHNICAL");
 }
 
+/**
+ * Resolves a user id taken from a request to the stored id. MySQL compares identifiers case-insensitively and ignores
+ * trailing spaces, so a self-check against the raw value could be bypassed with "U_PLAT" or "u_plat " (DEC-097).
+ * Every self-check compares the RESOLVED id with the actor. Unknown ids resolve to null.
+ */
+export async function resolveUserId(db: DB, raw: string): Promise<string | null> {
+  const v = String(raw ?? "").trim();
+  if (!v || v.length > 40) return null;
+  return (await one<{ id: string }>(db, "SELECT id FROM users WHERE id = ?", v))?.id ?? null;
+}
+
+/** An account's Police identity: linked to a personnel record of a SERVING officer (DEC-096). */
+export async function hasServingIdentity(db: DB, userId: string): Promise<boolean> {
+  return Boolean(await one(db, "SELECT u.id FROM users u JOIN personnel_records p ON p.id = u.personnel_id WHERE u.id = ? AND p.employment_status = 'SERVING'", userId));
+}
+
 async function requireSupport(db: DB, actor: Actor, userId: string) {
   await requirePermission(db, actor, "user.support", undefined, { type: "user", id: userId });
   if (!await userInScope(db, actor, "user.support", userId, "all")) {
@@ -140,7 +156,11 @@ export const provisionSchema = z.object({
   username: identifierField("username"),
   displayName: z.string().trim().min(3).max(80).refine((v) => /synthetic|demo/i.test(v), "Display names must be clearly synthetic (include 'Demo' or 'Synthetic')."),
   positionTitle: z.string().trim().min(3).max(80),
-  /** Optional: the service number of the SERVING officer this account belongs to (DEC-092). Recruits have no personnel record and cannot be linked. */
+  /**
+   * Required (DEC-096): the service number of the SERVING officer this account belongs to. Every account is a Police
+   * officer's account — technical administrators and Superadmin included — and signs in with that service number.
+   * Recruits have no personnel record and cannot be linked.
+   */
   serviceNumber: z.string().trim().max(20).optional().or(z.literal("")),
 });
 
@@ -148,17 +168,15 @@ export async function provisionUser(db: DB, actor: Actor, input: z.input<typeof 
   await requirePermission(db, actor, "user.provision", HQ_ID);
   const d = provisionSchema.parse(input);
   if (await one(db, "SELECT id FROM users WHERE username = ?", d.username)) throw conflict("Username already exists. Shared or duplicate accounts are not permitted.");
-  let personnelId: string | null = null;
-  if (d.serviceNumber) {
-    const p = await one<{ id: string; employment_status: string }>(db, "SELECT id, employment_status FROM personnel_records WHERE UPPER(service_number) = UPPER(?)", d.serviceNumber);
-    if (!p) throw invalid("No personnel record has that service number. An account can only be linked to a registered officer.");
-    if (p.employment_status !== "SERVING") throw invalid("Only a serving officer's record can be linked to an account.");
-    if (await one(db, "SELECT id FROM users WHERE personnel_id = ?", p.id)) throw conflict("That officer already has an account. One officer, one account.");
-    personnelId = p.id;
-  }
+  if (!d.serviceNumber) throw invalid("Enter the officer's service number. Every account belongs to a registered, serving officer and signs in with that service number.");
+  const p = await one<{ id: string; employment_status: string }>(db, "SELECT id, employment_status FROM personnel_records WHERE UPPER(service_number) = UPPER(?)", d.serviceNumber);
+  if (!p) throw invalid("No personnel record has that service number. An account can only be linked to a registered officer.");
+  if (p.employment_status !== "SERVING") throw invalid("Only a serving officer's record can be linked to an account.");
+  if (await one(db, "SELECT id FROM users WHERE personnel_id = ?", p.id)) throw conflict("That officer already has an account. One officer, one account.");
+  const personnelId = p.id;
   const id = newId("usr");
   await tx(db, async (db) => {
-    await run(db, "INSERT INTO users (id, username, personnel_id, display_name, position_title, status, synthetic, created_at) VALUES (?,?,?,?,?, 'ACTIVE', ?, ?)", id, d.username, personnelId, d.displayName, d.positionTitle, isProduction() ? 0 : 1, nowIso());
+    await run(db, "INSERT INTO users (id, username, personnel_id, display_name, position_title, status, synthetic, provisioned_by, created_at) VALUES (?,?,?,?,?, 'ACTIVE', ?, ?, ?)", id, d.username, personnelId, d.displayName, d.positionTitle, isProduction() ? 0 : 1, actor.userId, nowIso());
     await assignMissingUserRefs(db);
     await audit(db, { actorId: actor.userId, action: "iam.user.provision", category: "IAM", entityType: "user", entityId: id, details: { username: d.username, linkedToPersonnel: Boolean(personnelId) } });
   });
@@ -190,6 +208,9 @@ export async function listReassignments(db: DB, actor: Actor): Promise<Reassignm
 export async function assignRole(db: DB, actor: Actor, input: z.input<typeof assignSchema>) {
   await requirePermission(db, actor, "grant.assign", HQ_ID);
   const d = assignSchema.parse(input);
+  const resolved = await resolveUserId(db, d.userId);
+  if (!resolved) throw invalid("Access can only be granted to an active account.");
+  d.userId = resolved;
   if (d.userId === actor.userId) {
     await audit(db, { actorId: actor.userId, action: "iam.grant.assign", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: d.userId, details: { reason: "self_elevation" } });
     throw forbidden("You cannot change your own access. Another authorised administrator must do this.");
@@ -199,8 +220,14 @@ export async function assignRole(db: DB, actor: Actor, input: z.input<typeof ass
   const org = await one<{ unit_type: string; status: string }>(db, "SELECT unit_type, status FROM org_units WHERE id = ?", d.orgUnitId);
   if (!org || org.status !== "ACTIVE") throw invalid("Organisation must be active.");
   if (!role.assignableTo.includes(org.unit_type as never)) throw invalid(`${role.name} cannot be assigned at this organisation type.`);
-  const user = await one<{ status: string }>(db, "SELECT status FROM users WHERE id = ?", d.userId);
+  const user = await one<{ status: string; provisioned_by: string | null; password_issued_by: string | null; must_change_password: number }>(db,
+    "SELECT status, provisioned_by, password_issued_by, must_change_password FROM users WHERE id = ?", d.userId);
   if (!user || user.status !== "ACTIVE") throw invalid("Access can only be granted to an active account.");
+  // Police identity (DEC-096): access is granted only to an account linked to a serving officer's record.
+  if (!(await hasServingIdentity(db, d.userId))) {
+    await audit(db, { actorId: actor.userId, action: "iam.grant.assign", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: d.userId, details: { reason: "no_serving_identity", role: d.roleCode } });
+    throw invalid("Access can only be granted to an account linked to a serving officer's record.");
+  }
   // Separation of duties (DEC-094): technical administration (Technical Services structure) and operational / business or
   // liaison roles are never combined in one account, in either direction, and a command office holder never receives a
   // technical role. Technical privileges therefore cannot become command authority, nor command authority technical access.
@@ -211,6 +238,13 @@ export async function assignRole(db: DB, actor: Actor, input: z.input<typeof ass
   if (held.some((k) => k !== newKind) || (newKind === "TECHNICAL" && holdsOffice)) {
     await audit(db, { actorId: actor.userId, action: "iam.grant.assign", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: d.userId, details: { reason: "separation_of_duties", role: d.roleCode } });
     throw forbidden("Technical administration roles and operational roles or command offices cannot be combined in one account (separation of duties).");
+  }
+  // Four-eyes (DEC-097): the administrator who created the account, or who issued its outstanding temporary password,
+  // controls its credential and may never also grant it operational access. Otherwise one administrator could build
+  // a proxy account holding a business role and sign in as it, bypassing separation of duties.
+  if (newKind === "OPERATIONAL" && (user.provisioned_by === actor.userId || (user.must_change_password && user.password_issued_by === actor.userId))) {
+    await audit(db, { actorId: actor.userId, action: "iam.grant.assign", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: d.userId, details: { reason: "four_eyes", role: d.roleCode } });
+    throw forbidden("You created this account or issued its current temporary password, so another administrator must grant its operational access.");
   }
   const t = nowIso();
   if (role.requiresExpiry) {
@@ -260,6 +294,9 @@ export const delegationSchema = z.object({
 export async function grantDelegation(db: DB, actor: Actor, input: z.input<typeof delegationSchema>) {
   await requirePermission(db, actor, "delegation.grant", HQ_ID);
   const d = delegationSchema.parse(input);
+  const resolved = await resolveUserId(db, d.userId);
+  if (!resolved) throw invalid("Delegations can only be recorded for a user holding an active business role at the same organisation.");
+  d.userId = resolved;
   if (d.userId === actor.userId) throw forbidden("You cannot delegate approval authority to yourself.");
   const t = nowIso();
   const business = (await all<{ role_code: RoleCode }>(db, "SELECT role_code FROM role_assignments WHERE user_id = ? AND org_unit_id = ? AND revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)", d.userId, d.orgUnitId, t))
@@ -287,9 +324,11 @@ export async function revokeDelegation(db: DB, actor: Actor, delegationId: strin
   });
 }
 
-export async function setUserStatus(db: DB, actor: Actor, userId: string, status: "ACTIVE" | "SUSPENDED" | "DEACTIVATED", reason: string) {
+export async function setUserStatus(db: DB, actor: Actor, rawUserId: string, status: "ACTIVE" | "SUSPENDED" | "DEACTIVATED", reason: string) {
   if (status === "DEACTIVATED") await requirePermission(db, actor, "user.deactivate", HQ_ID);
   else await requirePermission(db, actor, "user.suspend", HQ_ID);
+  const userId = await resolveUserId(db, rawUserId);
+  if (!userId) throw notFound();
   if (userId === actor.userId) throw forbidden("You cannot change the status of your own account.");
   const u = await one<{ status: string }>(db, "SELECT status FROM users WHERE id = ?", userId);
   if (!u) throw notFound();
@@ -390,23 +429,40 @@ export async function assignMissingUserRefs(db: DB) {
   }
 }
 
-export async function issueTemporaryPassword(db: DB, actor: Actor, userId: string): Promise<string> {
+export async function issueTemporaryPassword(db: DB, actor: Actor, rawUserId: string): Promise<string> {
+  const userId = await resolveUserId(db, rawUserId);
+  if (!userId) throw notFound();
   await requireSupport(db, actor, userId);
   if (userId === actor.userId) throw forbidden("Use the change-password form on your profile for your own account.");
-  const u = await one<{ status: string }>(db, "SELECT status FROM users WHERE id = ?", userId);
+  const u = await one<{ status: string; provisioned_by: string | null }>(db, "SELECT status, provisioned_by FROM users WHERE id = ?", userId);
   if (!u) throw notFound();
   if (u.status !== "ACTIVE") throw conflict("Temporary passwords can only be issued to active accounts.");
+  // Four-eyes (DEC-097): an administrator who created the account or granted it any of its active operational roles
+  // may not also control its credential once it holds operational access.
+  const operational = (await all<{ role_code: string; granted_by: string | null }>(db,
+    "SELECT role_code, granted_by FROM role_assignments WHERE user_id = ? AND revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)", userId, nowIso()))
+    .filter((a) => ROLE_BY_CODE[a.role_code as RoleCode]?.category !== "TECHNICAL");
+  const holdsOffice = Boolean(await one(db, "SELECT id FROM position_appointments WHERE user_id = ? AND ended_at IS NULL", userId));
+  if ((operational.length || holdsOffice) && (u.provisioned_by === actor.userId || operational.some((a) => a.granted_by === actor.userId))) {
+    await audit(db, { actorId: actor.userId, action: "iam.user.password.issue", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: userId, details: { reason: "four_eyes" } });
+    throw forbidden("You created this account or granted its operational access, so another administrator must issue its temporary password.");
+  }
   const pw = temporaryPassword();
   await tx(db, async (db) => {
-    await run(db, "UPDATE users SET password_hash = ?, password_changed_at = ?, must_change_password = 1, failed_logins = 0, locked_until = NULL WHERE id = ?", await hashPassword(pw), nowIso(), userId);
+    await run(db, "UPDATE users SET password_hash = ?, password_changed_at = ?, must_change_password = 1, password_issued_by = ?, failed_logins = 0, locked_until = NULL WHERE id = ?", await hashPassword(pw), nowIso(), actor.userId, userId);
     await run(db, "DELETE FROM sessions WHERE user_id = ?", userId);
-    await audit(db, { actorId: actor.userId, action: "iam.user.password.issue", category: "SECURITY", entityType: "user", entityId: userId });
+    await audit(db, { actorId: actor.userId, action: "iam.user.password.issue", category: "SECURITY", entityType: "user", entityId: userId,
+      details: { privileged: Boolean(operational.length || holdsOffice) } });
+    // The officer is told, so a reset they did not ask for is noticed and reported.
+    await notify(db, userId, "Temporary password issued", "An administrator issued a temporary password for your account. You must change it at your next sign-in. If you did not ask for this, report it to Technical Services.", "/app/profile", { category: "ACCOUNT" });
   });
   return pw;
 }
 
 /** Clears a sign-in lockout before it expires (security administration). */
-export async function unlockAccount(db: DB, actor: Actor, userId: string) {
+export async function unlockAccount(db: DB, actor: Actor, rawUserId: string) {
+  const userId = await resolveUserId(db, rawUserId);
+  if (!userId) throw notFound();
   await requireSupport(db, actor, userId);
   const u = await one<{ locked_until: string | null }>(db, "SELECT locked_until FROM users WHERE id = ?", userId);
   if (!u) throw notFound();
@@ -415,7 +471,9 @@ export async function unlockAccount(db: DB, actor: Actor, userId: string) {
 }
 
 /** Ends every active session of a user (security administration; e.g. suspected compromise). */
-export async function endUserSessions(db: DB, actor: Actor, userId: string) {
+export async function endUserSessions(db: DB, actor: Actor, rawUserId: string) {
+  const userId = await resolveUserId(db, rawUserId);
+  if (!userId) throw notFound();
   await requireSupport(db, actor, userId);
   if (userId === actor.userId) throw forbidden("Use Sign out to end your own session.");
   const n = await run(db, "DELETE FROM sessions WHERE user_id = ?", userId);

@@ -2,6 +2,20 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.17.0] — 2026-11-29 — Outstanding-issue resolution: service-number sign-in, escalation controls, pending decisions
+Outstanding-issue resolution, security hardening and institutional validation directive of 29 Nov 2026 (DEC-096 … DEC-098).
+### Security
+- **Self-appointment refused**: the holder of command-structure authority could appoint itself to any office, including Inspector General. Self-acting appointments and changes to the reporting lines of an office one holds are refused too. Refusals are audited.
+- **Disguised identifiers**: request identifiers are resolved to the stored id before every self-check (MySQL ignores case and trailing spaces; `U_PLAT` had passed the "not your own account" check on account status).
+- **Four-eyes on account control**: the administrator who created an account or issued its temporary password cannot grant it operational access, and the reverse; officers are notified of every temporary password.
+- Access and offices only for accounts linked to a serving officer's record; unlinked accounts cannot sign in or use a session.
+### Changed
+- **Sign-in by service number for every account**, technical administrators and Superadmin included; the username sign-in is removed. Account provisioning requires the officer's service number (the form never sent it before).
+- Provisional arrangements are marked pending in data and in the organogram (migration 021, seed step 022): Training School names, the common Second-in-Command, the Section Commanders' superior line, technical post titles.
+- e2e and unit tests sign in by service number.
+### Added
+- `tests/escalation.test.ts` (18 tests): service-number sign-in, unlinked and suspended accounts, provisioning, self-appointment, disguised identifiers, proxy accounts, technical scopes (HQ, Division, Formation, District, Station), direct requests for operational records, Service-decision states, functional Section workspaces.
+
 ## [0.16.0] — 2026-11-28 — Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records
 Organogram directive and the organisational structure, police personnel and technical administration clarification of 28 Nov 2026 (DEC-089 … DEC-095).
 ### Added
