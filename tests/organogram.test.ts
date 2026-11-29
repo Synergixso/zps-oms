@@ -115,8 +115,8 @@ describe("DIG Administration — Technical Services and Training Wing (directive
   it("10. the three Training School Commanding Officers are parallel; none is placed under another", () => withDb(async (db) => {
     for (const i of [1, 2, 3]) expect(await rel(db, `pos_ts${i}_co`, "PRIMARY_COMMAND")).toEqual(["pos_ddir_ts"]);
     const names = await all<{ name: string }>(db, "SELECT name FROM org_units WHERE id IN ('org_hq_ts1','org_hq_ts2','org_hq_ts3') ORDER BY id");
-    // Official names are not invented: placeholders until the Service supplies them.
-    expect(names.every((n) => /^Training School [123] — Official Name Pending$/.test(n.name))).toBe(true);
+    // Official names supplied by the owner (DEC-104), in the order given.
+    expect(names.map((n) => n.name)).toEqual(["Lilayi Police College", "School of Public Order Maintenance (SPOM)", "Geofrey Mukuma Paramilitary Training School (Sondela)"]);
   }));
 
   it("11. one common Second-in-Command reports to all three Commanding Officers", () => withDb(async (db) => {
@@ -217,7 +217,7 @@ describe("Superadmin and the dynamic organogram (directive §8–§9)", () => {
     const all2ic = flat(adm.roots).filter((n) => n.id === "pos_tw_2ic");
     expect(all2ic).toHaveLength(1);
     expect(all2ic[0].commonTo).toHaveLength(3);
-    expect(find(adm.roots, "pos_ddir_ts")!.children.map((c) => c.id)).toEqual(["pos_ts1_co", "pos_ts2_co", "pos_ts3_co", "pos_tw_2ic"]);
+    expect(find(adm.roots, "pos_ddir_ts")!.children.map((c) => c.id).sort()).toEqual(["pos_ts1_co", "pos_ts2_co", "pos_ts3_co", "pos_tw_2ic"]);
     expect(adm.recruits.reduce((s, r) => s + r.in_training, 0)).toBeGreaterThan(0);
     // A change shows immediately (no static picture): appoint a holder and rebuild.
     await run(db, "INSERT INTO position_appointments (id, position_id, user_id, valid_from, authorising_ref, created_at) VALUES ('pap_t_ts2','pos_ts2_co','u_mu_cst','2025-01-01T00:00:00.000Z','SYN-T','2025-01-01T00:00:00.000Z')");

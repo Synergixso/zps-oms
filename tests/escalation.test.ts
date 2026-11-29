@@ -171,9 +171,15 @@ describe("technical workspaces by scope (§7)", () => {
 });
 
 describe("Service decisions held pending, configurable and deny-by-default (#19, §5, §8)", () => {
-  it("15. Decision A: the Training School names are labelled placeholders and the common Second-in-Command is provisional", () => withDb(async (db) => {
-    const schools = await all<{ name: string; c: number }>(db, "SELECT name, name_confirmed AS c FROM org_units WHERE id IN ('org_hq_ts1','org_hq_ts2','org_hq_ts3') ORDER BY id");
-    expect(schools).toEqual([1, 2, 3].map((i) => ({ name: `Training School ${i} — Official Name Pending`, c: 0 })));
+  it("15. Decision A: the school names are confirmed (DEC-104); the common Second-in-Command stays provisional", () => withDb(async (db) => {
+    const schools = await all<{ name: string; c: number; base: string }>(db, "SELECT name, name_confirmed AS c, duty_station AS base FROM org_units WHERE id IN ('org_hq_ts1','org_hq_ts2','org_hq_ts3') ORDER BY id");
+    expect(schools).toEqual([
+      { name: "Lilayi Police College", c: 1, base: "Lusaka" },
+      { name: "School of Public Order Maintenance (SPOM)", c: 1, base: "Kamfinsa, Kitwe" },
+      { name: "Geofrey Mukuma Paramilitary Training School (Sondela)", c: 1, base: "Kafue, Lusaka" },
+    ]);
+    expect((await all<{ title: string }>(db, "SELECT title FROM command_positions WHERE id IN ('pos_ts1_co','pos_ts2_co','pos_ts3_co') ORDER BY id")).map((r) => r.title))
+      .toEqual(["Commanding Officer, Lilayi Police College", "Commanding Officer, School of Public Order Maintenance (SPOM)", "Commanding Officer, Geofrey Mukuma Paramilitary Training School (Sondela)"]);
     expect((await one<{ c: string }>(db, "SELECT confirmation AS c FROM command_positions WHERE id = 'pos_tw_2ic'"))!.c).toBe("PENDING_CONFIRMATION");
     expect(await all(db, "SELECT id FROM reporting_relationships WHERE ended_at IS NULL AND (subordinate_position_id = 'pos_tw_2ic' OR superior_position_id = 'pos_tw_2ic') AND confirmation <> 'PENDING_CONFIRMATION'")).toEqual([]);
     // Staff Operations I–III, their deputies, the Training Officer and Deputy stay distinct offices.

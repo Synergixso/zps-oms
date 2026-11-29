@@ -2,6 +2,9 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.18.1] — 2026-11-29 — Official names of the Training Wing schools
+- The three schools carry their official names and administrative bases (owner instruction, DEC-104): Lilayi Police College (Lusaka); School of Public Order Maintenance (SPOM) (Kamfinsa, Kitwe); Geofrey Mukuma Paramilitary Training School (Sondela) (Kafue, Lusaka). Migration 023 and seed step 022; Commanding Officer office titles follow. The common Second-in-Command question stays pending (#19).
+
 ## [0.18.0] — 2026-11-29 — Beta environment reset, platform owner, Service Number categories, Technical Services support
 Beta environment reset, fresh user provisioning and role-based testing directive of 29 Nov 2026 (DEC-099 … DEC-103).
 ### Added

@@ -58,7 +58,7 @@ A Detachment keeps its permanent Company affiliation; its geographical District 
 
 ### 3.2 DIG Administration — Technical Services and Training Wing (v0.16.0; DEC-091)
 
-DIG Administration → Commissioner of Police – Administration → Deputy Commissioner – Administration → Director – Technical Services (`org_hq_ts`) → Deputy Director → three Training School Commanding Officers (`org_hq_ts1..3`, parallel) → one common Second-in-Command (Training Wing, `org_hq_tw`) → Staff Operations I, II, III (each with a Deputy) → Training Officer → Deputy Training Officer. The schools' official names are to be supplied by the Service; the labels "Training School 1/2/3 (official name to be supplied)" are placeholders. Recruits are a separate register under the schools and never hold accounts.
+DIG Administration → Commissioner of Police – Administration → Deputy Commissioner – Administration → Director – Technical Services (`org_hq_ts`) → Deputy Director → three Training School Commanding Officers (`org_hq_ts1..3`, parallel: Lilayi Police College, Lusaka; School of Public Order Maintenance (SPOM), Kamfinsa, Kitwe; Geofrey Mukuma Paramilitary Training School (Sondela), Kafue — DEC-104) → one common Second-in-Command (Training Wing, `org_hq_tw`) → Staff Operations I, II, III (each with a Deputy) → Training Officer → Deputy Training Officer. The schools' official names are to be supplied by the Service; the labels "Training School 1/2/3 (official name to be supplied)" are placeholders. Recruits are a separate register under the schools and never hold accounts.
 
 ### 3.3 Technical Services and System Administration (DEC-094)
 

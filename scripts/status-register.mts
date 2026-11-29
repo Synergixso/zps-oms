@@ -192,7 +192,7 @@ export const CRITERIA: Criterion[] = [
   c("O-04", ORG, "Section Commander of each operational Section: Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company, distinct from Head of Section", 3, "V", "V", "`organogram` tests 6–8; `structure-separation` tests 2–3"),
   c("O-05", ORG, "Operational superior of each Section Commander confirmed by the Service", 2, "B", "B", "Area Commander configured", { blocker: "Service confirmation (GitHub issue)" }),
   c("O-06", ORG, "DIG Administration → Commissioner → Deputy Commissioner → Director / Deputy Director Technical Services → three School COs → common 2IC → Staff Ops I–III → Training Officer → Deputy", 3, "V", "V", "`organogram` tests 9–14"),
-  c("O-07", ORG, "Official names of the three Training Schools", 1, "B", "B", "placeholders, not invented", { blocker: "Service to supply the names (GitHub issue)" }),
+  c("O-07", ORG, "Official names of the three Training Schools", 1, "B", "V", "Lilayi Police College; School of Public Order Maintenance (SPOM), Kamfinsa; Geofrey Mukuma Paramilitary Training School (Sondela), Kafue (owner, 29 Nov 2026, DEC-104; migration 023)"),
   c("O-08", ORG, "Recruits register under the Training Wing; no account path for recruits", 3, "V", "V", "`recruits.ts`; `organogram` tests 15–16"),
   c("O-09", ORG, "Officer record: serial and service number, rank, name, office, e-mail, phone; one account per serving officer", 3, "V", "V", "migration 019; `organogram` test 17"),
   c("O-10", ORG, "Service number as the sign-in identifier; role, scope and office resolved after sign-in", 3, "V", "V", "`authenticate`; `organogram` test 18"),
