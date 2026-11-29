@@ -6,6 +6,7 @@ import { requireActor } from "@/server/auth/session";
 import { pageAllowed } from "@/server/auth/guard";
 import { getDb } from "@/server/db/connection";
 import { DELIVERY_STATUS, deliveryLog, notificationConfig } from "@/server/domain/notifications";
+import { TEMPLATES, render } from "@/server/domain/notification-templates";
 import { requeueDeliveryAction, saveNotificationConfigAction, sendTestAction, testSmtpAction } from "@/server/actions/notification-config";
 import { AccessDenied, Badge, Card, DL, Notice, PageHeader, Stat, Table, td, fmtDateTime } from "@/components/ui";
 import { ActionForm, Hidden, Select, Submit, TextField } from "@/components/forms";
@@ -78,6 +79,18 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           </div>
         </Card>
       ) : <div className="mt-4"><Notice>Configuration is reserved to the platform owner. You can monitor deliveries below.</Notice></div>}
+
+      <Card title="Template library" subtitle="Rendered with sample values. Email and SMS never carry report or assignment content." className="mt-4">
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold">Show {Object.keys(TEMPLATES).length} templates</summary>
+          <Table caption="Notification templates" head={["Code", "Subject", "SMS text"]}>
+            {Object.keys(TEMPLATES).map((code) => {
+              const r = render(code, { reference: "REF-2026-000001", reportingDate: "2026-11-29", senderDesignation: "Sender office", recipientDesignation: "Recipient office", note: "sample note" }, "/app", cfg.appBaseUrl);
+              return <tr key={code}><td className={`${td} font-mono text-[12px]`}>{code}</td><td className={td}>{r.subject}</td><td className={`${td} text-[12.5px]`}>{r.sms}</td></tr>;
+            })}
+          </Table>
+        </details>
+      </Card>
 
       <Card title="Delivery log" subtitle="Latest 300 deliveries. Addresses are masked; message texts are not shown." className="mt-4">
         <form className="mb-3 flex flex-wrap gap-2 text-sm" method="get">

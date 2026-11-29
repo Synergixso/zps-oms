@@ -54,7 +54,7 @@ to international digits with the `sms.country_code` setting (Zambia: 260).
 
 Email and SMS never carry report content, incident details, assignment details, duty areas or dates of movement. They
 name the type of notice, the reference, the reporting date and the designations, and direct the recipient to sign in.
-The template library is `notification-templates.ts` (Daily Incident Report: 13 templates; deployments: 10; test: 1).
+The template library is `notification-templates.ts` (Daily Incident Report: 13 templates; deployments: 12; test: 1), viewable on the configuration page.
 
 ## Configuration and security
 
