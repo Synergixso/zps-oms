@@ -27,7 +27,6 @@ $env:ZPS_INSECURE_COOKIE = "1"; npm start   # cookie 'Secure' flag needs HTTPS; 
 |---|---|---|
 | `DATABASE_URL` | — (required) | MySQL connection for the app, database `zps_oms_*` |
 | `DATABASE_URL_TEST` | — | Test database (`zps_oms_test`); Playwright derives `zps_oms_e2e` from it |
-| `ZPS_SHOW_DEMO_ACCOUNTS` | on in development, off in production | `1` forces / `0` hides the synthetic account list on the sign-in page; never shown when `ZPS_ENVIRONMENT=production` |
 | `ZPS_INSECURE_COOKIE` | unset | `1` = omit `Secure` cookie flag under `npm start` on plain HTTP localhost |
 | `NEXT_DIST_DIR` | `.next` | Build folder (the Playwright server uses `.next-e2e`) |
 | `ZPS_BACKUP_DIR` | `./backups` | Folder for platform backups (git-ignored) |

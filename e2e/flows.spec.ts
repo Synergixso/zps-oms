@@ -137,7 +137,7 @@ test("access control: a general staff member cannot open manpower registers", as
 });
 
 test("context switching: a user with two assignments acts in one selected context at a time", async ({ page }) => {
-  // demo.fleet.officer holds MTO Officer-in-Charge at Lusaka Division and at the Mobile Unit.
+  // demo.fleet.officer holds MTO Officer-in-Charge at Lusaka Division and at Kamfinsa Mobile Unit Division.
   await login(page, "demo.fleet.officer");
   const switchTo = async (unit: RegExp) => {
     await page.getByRole("button", { name: "Account menu" }).click();
@@ -154,7 +154,7 @@ test("context switching: a user with two assignments acts in one selected contex
   };
 
   await switchTo(/Mobile Unit/);
-  await expect(page.getByText(/Scope: Mobile Unit/).first()).toBeVisible();
+  await expect(page.getByText(/Scope: Kamfinsa Mobile Unit Division/).first()).toBeVisible();
   await page.getByRole("button", { name: "Account menu" }).click();
   await expect(page.getByRole("menuitemradio", { name: /Mobile Unit/ })).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("Escape");

@@ -17,7 +17,7 @@ import { isProduction } from "../lib/environment";
 
 export const RECRUIT_STATUS = { IN_TRAINING: "In training", PASSED_OUT: "Passed out", WITHDRAWN: "Withdrawn" } as const;
 export type RecruitStatus = keyof typeof RECRUIT_STATUS;
-/** The Training Wing unit: every school a recruit can be registered at lies in its subtree. */
+/** The Training Wing unit (DIG Administration), which keeps the recruits register. */
 export const TRAINING_WING_ID = "org_hq_tw";
 /** Offices that keep the recruits register (the Training Officer line and the schools' command) and the DIG Administration. */
 export const RECRUIT_OFFICES = ["TRAINING_OFFICER", "DEPUTY_TRAINING_OFFICER", "TRAINING_STAFF_OPS", "DEPUTY_TRAINING_STAFF_OPS", "TRAINING_SCHOOLS_2IC", "TRAINING_SCHOOL_CO",
@@ -32,9 +32,14 @@ async function requireRegister(db: DB, actor: Actor, action: string) {
   throw forbidden("Only the Training Wing offices and the DIG Administration keep the recruits register.");
 }
 /** Schools (units in the Training Wing subtree, the Wing itself excluded). */
+/**
+ * The Police Training Schools and College: the units headed by a school office (TRAINING_SCHOOL_CO). They sit in
+ * different parts of the structure (Lilayi under Service Headquarters, SPOM under Kamfinsa Mobile Unit Division,
+ * Sondela under the Paramilitary Battalion; DEC-105), so they are found by their office, not by one subtree.
+ */
 export async function trainingSchools(db: DB) {
-  return all<{ id: string; name: string }>(db, `SELECT o.id, o.name FROM org_unit_closure c JOIN org_units o ON o.id = c.descendant_id
-    WHERE c.ancestor_id = ? AND c.depth > 0 AND o.status = 'ACTIVE' ORDER BY o.name`, TRAINING_WING_ID);
+  return all<{ id: string; name: string }>(db, `SELECT DISTINCT o.id, o.name FROM command_positions p JOIN org_units o ON o.id = p.org_unit_id
+    WHERE p.position_type = 'TRAINING_SCHOOL_CO' AND o.status = 'ACTIVE' ORDER BY o.name`);
 }
 
 export const recruitSchema = z.object({
@@ -49,7 +54,7 @@ export async function registerRecruit(db: DB, actor: Actor, input: z.input<typeo
   const d = recruitSchema.parse(input);
   screen(d.surname, d.firstNames, d.intake);
   if (!isProduction() && !/^demo\b/i.test(d.firstNames)) throw invalid("Development data must be synthetic: first names must begin with 'Demo'.");
-  if (!(await trainingSchools(db)).some((s) => s.id === d.trainingUnitId)) throw invalid("A recruit is registered at a Training School of the Training Wing.");
+  if (!(await trainingSchools(db)).some((s) => s.id === d.trainingUnitId)) throw invalid("A recruit is registered at a Police Training School or College.");
   const id = newId("rec"), t = nowIso();
   const reference = await nextReference(db, "RCT", "recruits");
   await run(db, "INSERT INTO recruits (id, reference, surname, first_names, intake, training_unit_id, status, synthetic, recorded_by, created_at, updated_at) VALUES (?,?,?,?,?,?, 'IN_TRAINING', ?, ?, ?, ?)",

@@ -17,10 +17,10 @@ Application stage: **production candidate** for the previously approved scope. I
 
 | Measure (baseline) | Value |
 |---|---|
-| Implementation percentage (all approved criteria, weighted) | **56.0 %** |
-| Verification percentage (all approved criteria, weighted) | **55.5 %** |
+| Implementation percentage (all approved criteria, weighted) | **55.7 %** |
+| Verification percentage (all approved criteria, weighted) | **55.2 %** |
 | Implementation of work that can be done without external dependencies | 61.5 % |
-| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 149 · 76 · 0 · 6 · 51 · 16 |
+| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 151 · 76 · 0 · 6 · 51 · 18 |
 | Modules (of 17): fully implemented · partially · not developed | 8 · 9 · 0 |
 | Role dashboards implemented (of 31) | 31 |
 | Role back offices fully implemented and verified (of 31), including command pages where required | 16 |
@@ -29,10 +29,10 @@ Application stage: **production candidate** for the previously approved scope. I
 
 | Measure (current) | Value |
 |---|---|
-| Implementation percentage (all approved criteria, weighted) | **91.1 %** |
-| Verification percentage (all approved criteria, weighted) | **90.9 %** |
+| Implementation percentage (all approved criteria, weighted) | **90.9 %** |
+| Verification percentage (all approved criteria, weighted) | **90.7 %** |
 | Implementation of work that can be done without external dependencies | 99.7 % |
-| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 149 · 132 · 0 · 1 · 1 · 15 |
+| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 151 · 133 · 0 · 1 · 1 · 16 |
 | Modules (of 17): fully implemented · partially · not developed | 17 · 0 · 0 |
 | Role dashboards implemented (of 31) | 31 |
 | Role back offices fully implemented and verified (of 31), including command pages where required | 31 |
@@ -63,7 +63,7 @@ How the percentages are calculated: every approved requirement is broken into ac
 | — | Command and Reporting (new direction) | Partially implemented | 18 | 0 | 1 | 16 | 1 | 1.2 % | 1.2 % | 98.8 % |
 | — | Kamfinsa Mobile Unit structure and field command (directive 28 Nov 2026) | Not developed | 13 | 0 | 0 | 12 | 1 | 0.0 % | 0.0 % | 100.0 % |
 | — | Executive portfolios: IG, DIG Operations, DIG Administration, DIG Special Duties (final directive 28 Nov 2026) | Not developed | 15 | 0 | 0 | 14 | 1 | 0.0 % | 0.0 % | 100.0 % |
-| — | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Fully implemented (external items blocked) | 26 | 22 | 0 | 0 | 4 | 93.0 % | 93.0 % | 7.0 % |
+| — | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Fully implemented (external items blocked) | 28 | 22 | 0 | 0 | 6 | 90.4 % | 90.4 % | 9.6 % |
 | — | Cross-cutting: security, quality, operations | Partially implemented | 11 | 5 | 2 | 2 | 2 | 60.0 % | 56.2 % | 40.0 % |
 
 ## 3. Module-by-module status — current
@@ -90,7 +90,7 @@ How the percentages are calculated: every approved requirement is broken into ac
 | — | Command and Reporting (new direction) | Fully implemented (external items blocked) | 18 | 17 | 0 | 0 | 1 | 94.0 % | 94.0 % | 6.0 % |
 | — | Kamfinsa Mobile Unit structure and field command (directive 28 Nov 2026) | Fully implemented (external items blocked) | 13 | 12 | 0 | 0 | 1 | 93.8 % | 93.8 % | 6.3 % |
 | — | Executive portfolios: IG, DIG Operations, DIG Administration, DIG Special Duties (final directive 28 Nov 2026) | Fully implemented (external items blocked) | 15 | 14 | 0 | 0 | 1 | 94.6 % | 94.6 % | 5.4 % |
-| — | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Fully implemented (external items blocked) | 26 | 23 | 0 | 0 | 3 | 94.4 % | 94.4 % | 5.6 % |
+| — | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Fully implemented (external items blocked) | 28 | 24 | 0 | 0 | 4 | 93.2 % | 93.2 % | 6.8 % |
 | — | Cross-cutting: security, quality, operations | Partially implemented | 11 | 8 | 0 | 1 | 2 | 73.1 % | 73.1 % | 26.9 % |
 
 ## 4. Acceptance criteria (every criterion, baseline → current)
@@ -215,7 +215,7 @@ How the percentages are calculated: every approved requirement is broken into ac
 | O-04 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Section Commander of each operational Section: Platoon-level peer of the Platoon Commander under the Area Commander, outside every Company, distinct from Head of Section | 3 | Implemented and tested | Implemented and tested | `organogram` tests 6–8; `structure-separation` tests 2–3 |
 | O-05 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Operational superior of each Section Commander confirmed by the Service | 2 | Blocked by external dependency | Blocked by external dependency | Area Commander configured · **Blocked:** Service confirmation (GitHub issue) |
 | O-06 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | DIG Administration → Commissioner → Deputy Commissioner → Director / Deputy Director Technical Services → three School COs → common 2IC → Staff Ops I–III → Training Officer → Deputy | 3 | Implemented and tested | Implemented and tested | `organogram` tests 9–14 |
-| O-07 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Official names of the three Training Schools | 1 | Blocked by external dependency | Implemented and tested | Lilayi Police College; School of Public Order Maintenance (SPOM), Kamfinsa; Geofrey Mukuma Paramilitary Training School (Sondela), Kafue (owner, 29 Nov 2026, DEC-104; migration 023) |
+| O-07 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Official names of the three Training Schools | 1 | Blocked by external dependency | Implemented and tested | Lilayi Police College; School of Public Order Maintenance (SPOM), Kamfinsa; Geoffrey Mukuma Paramilitary Training School (Sondela), Kafue (owner, 29 Nov 2026, DEC-104; migration 023) |
 | O-08 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Recruits register under the Training Wing; no account path for recruits | 3 | Implemented and tested | Implemented and tested | `recruits.ts`; `organogram` tests 15–16 |
 | O-09 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Officer record: serial and service number, rank, name, office, e-mail, phone; one account per serving officer | 3 | Implemented and tested | Implemented and tested | migration 019; `organogram` test 17 |
 | O-10 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Service number as the sign-in identifier; role, scope and office resolved after sign-in | 3 | Implemented and tested | Implemented and tested | `authenticate`; `organogram` test 18 |
@@ -234,6 +234,8 @@ How the percentages are calculated: every approved requirement is broken into ac
 | O-24 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Nine Service Number categories (two groups) and effective-dated Service Number history; officer lifecycle revokes access | 3 | Implemented and tested | Implemented and tested | migration 022; `beta-reset` tests 6, 12–13 |
 | O-25 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Technical Services support requests routed and escalated through the Technical Services structure; no command authority | 3 | Implemented and tested | Implemented and tested | `beta-reset` tests 10–11 |
 | O-26 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Official Service Number category names, prefixes, formats and category-to-rank rules confirmed by the Service | 1 | Blocked by external dependency | Blocked by external dependency | categories recorded as placeholders pending confirmation · **Blocked:** Service confirmation (GitHub issue) |
+| O-27 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Placement of the Training Schools and College and the three components of Kamfinsa Mobile Unit Division and the Paramilitary Battalion | 1 | Blocked by external dependency | Implemented and tested | Lilayi under Service HQ (Commandant); SPOM under Kamfinsa MU Division; Sondela under the Paramilitary Battalion; Central Administration and Operations components (owner, 29 Nov 2026, DEC-105; migration 024) |
+| O-28 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Superior office of each school head, SPOM and Sondela head titles, and which Mobile Unit units belong to which component | 1 | Blocked by external dependency | Blocked by external dependency | existing lines kept and marked pending confirmation; nothing moved into a component · **Blocked:** Service to confirm (GitHub #19) |
 | O-17 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Technical post titles and the dual-role question confirmed by the Service | 1 | Blocked by external dependency | Blocked by external dependency | posts marked pending confirmation · **Blocked:** Service confirmation (GitHub issue) |
 | X-01 | Cross-cutting: security, quality, operations | Server-side authorisation and scope in every domain function; route audit with 0 server errors | 3 | Implemented and tested | Implemented and tested | route audit |
 | X-02 | Cross-cutting: security, quality, operations | CSP with per-request nonce, secure headers, CSRF via server actions, injection-safe SQL | 3 | Implemented and tested | Implemented and tested | `csp` tests; security probes |
@@ -304,12 +306,13 @@ Tiers: 1 — National Headquarters (7) · 2 — Provincial Divisions and Unit Fo
 | P-15 | Executive portfolios: IG, DIG Operations, DIG Administration, DIG Special Duties (final directive 28 Nov 2026) | DIG Administration access to individual personnel and Operations records | High | Blocked by external dependency | Service decision H-3 (issue #6) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
 | O-05 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Operational superior of each Section Commander confirmed by the Service | High | Blocked by external dependency | Service confirmation (GitHub issue) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
 | O-26 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Official Service Number category names, prefixes, formats and category-to-rank rules confirmed by the Service | Medium | Blocked by external dependency | Service confirmation (GitHub issue) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
+| O-28 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Superior office of each school head, SPOM and Sondela head titles, and which Mobile Unit units belong to which component | Medium | Blocked by external dependency | Service to confirm (GitHub #19) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
 | O-17 | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Technical post titles and the dual-role question confirmed by the Service | Medium | Blocked by external dependency | Service confirmation (GitHub issue) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
 | X-04 | Cross-cutting: security, quality, operations | Manual accessibility audit with assistive technology | Medium | Not developed | — | Deliver: Manual accessibility audit with assistive technology. Accepted when frontend, backend, database, permissions and workflow are connected and the test passes | Automated test named in the evidence column; route audit |
 | X-08 | Cross-cutting: security, quality, operations | Independent penetration test and DPIA | Critical | Blocked by external dependency | Assessor and production-configured environment (X03) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
 | X-10 | Cross-cutting: security, quality, operations | Institutional approval and deployment authorisation | Critical | Blocked by external dependency | Service decision (X06) | Implement when the dependency is supplied; accepted when the criterion passes on the supplied input | Automated test named in the evidence column; route audit |
 
-External dependencies currently blocking criteria: 15 (Signed establishment from the Service (DEC-004); Approved identity provider (DEC-039, X02); Service identifier formats (DEC-069, X05); Service identifier formats (X05); Production infrastructure (X01); Scanner and information-security decision (DEC-068, X04); Signatures of authorised Service officers (DEC-075 §6); Full detachment list from the Service (Project Manager issue); Service decision H-3 (issue #6); Service confirmation (GitHub issue); Assessor and production-configured environment (X03); Service decision (X06)).
+External dependencies currently blocking criteria: 16 (Signed establishment from the Service (DEC-004); Approved identity provider (DEC-039, X02); Service identifier formats (DEC-069, X05); Service identifier formats (X05); Production infrastructure (X01); Scanner and information-security decision (DEC-068, X04); Signatures of authorised Service officers (DEC-075 §6); Full detachment list from the Service (Project Manager issue); Service decision H-3 (issue #6); Service confirmation (GitHub issue); Service to confirm (GitHub #19); Assessor and production-configured environment (X03); Service decision (X06)).
 
 ## 7. Module detail (baseline audit)
 

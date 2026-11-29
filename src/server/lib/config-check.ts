@@ -40,7 +40,7 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
 
   // Sessions and development conveniences
   if (prod && env.ZPS_INSECURE_COOKIE === "1") add("ERROR", "INSECURE_COOKIE", "ZPS_INSECURE_COOKIE=1 disables the Secure cookie flag; never set it in production (TLS is required).");
-  if (prod && env.ZPS_SHOW_DEMO_ACCOUNTS === "1") add("WARN", "DEMO_ACCOUNTS", "ZPS_SHOW_DEMO_ACCOUNTS=1 is ignored in production; remove it.");
+  if (env.ZPS_SHOW_DEMO_ACCOUNTS !== undefined) add("WARN", "DEMO_ACCOUNTS", "ZPS_SHOW_DEMO_ACCOUNTS is obsolete: the synthetic account list was removed from the sign-in page (DEC-106); remove the variable.");
   if (prod && env.NODE_ENV !== "production") add("ERROR", "NODE_ENV", "Production must run a production build (NODE_ENV=production, `npm run build` then `npm start`).");
   const token = (env.ZPS_SETUP_TOKEN ?? "").trim();
   if (token && token.length < 24) add("ERROR", "SETUP_TOKEN", "ZPS_SETUP_TOKEN must be at least 24 characters.");

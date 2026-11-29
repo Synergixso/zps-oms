@@ -2,6 +2,12 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.18.2] — 2026-11-29 — Placement of the Police Training Schools and College; beta account deletion
+- Lilayi Police College is placed under Service Headquarters and headed by a Commandant; the School of Public Order Maintenance (SPOM) is a component of Kamfinsa Mobile Unit Division and Geoffrey Mukuma Paramilitary Training School (Sondela, "PABTA City") a component of the Paramilitary Battalion. Each Division has three components: Central Administration, its school, and Operations (DEC-105; migration 024, seed step 023).
+- "Mobile Unit Division / SPOM, Kamfinsa" is renamed Kamfinsa Mobile Unit Division; the training institutions take the official names and Sondela is added; the recruits register finds schools by their head office.
+- Pending (#19): the superior office of each school head (existing lines kept, marked pending confirmation), the SPOM and Sondela head titles, and which Mobile Unit units belong to which component.
+- Beta accounts (DEC-106): on the owner's instruction the 113 synthetic accounts listed on the sign-in page and the 74 old removed accounts were permanently deleted with the records that depended on them; the platform owner and 34 office-only accounts remain. The synthetic account list and the `ZPS_SHOW_DEMO_ACCOUNTS` setting are removed from the code.
+
 ## [0.18.1] — 2026-11-29 — Official names of the Training Wing schools
 - The three schools carry their official names and administrative bases (owner instruction, DEC-104): Lilayi Police College (Lusaka); School of Public Order Maintenance (SPOM) (Kamfinsa, Kitwe); Geofrey Mukuma Paramilitary Training School (Sondela) (Kafue, Lusaka). Migration 023 and seed step 022; Commanding Officer office titles follow. The common Second-in-Command question stays pending (#19).
 

@@ -6,7 +6,6 @@ import { getDb, one } from "@/server/db/connection";
 import { verifyAuditChain } from "@/server/domain/audit";
 import { hasPermission } from "@/server/domain/policy";
 import { EDITABLE_SETTINGS, backupDir, listRestoreChecks, platformOverview } from "@/server/domain/platform";
-import { SHOW_DEMO_ACCOUNTS } from "@/server/auth/session";
 import { backupAction, maintenanceAction, restoreDrillAction, runJobsAction, settingAction, verifyBackupAction } from "@/server/actions/platform";
 import { AppointmentAccessCard } from "./appointment-access";
 import { AccessDenied, Badge, Card, DL, Notice, PageHeader, Stat, Table, td, fmtDateTime } from "@/components/ui";
@@ -100,7 +99,7 @@ export default async function Platform() {
         <Card title="Database" subtitle="Technical metadata only">
           <DL items={[
             ["Engine", `MySQL / MariaDB ${p.dbVersion} (XAMPP)`], ["Database", p.dbName], ["Tables", String(p.tables)], ["Size", kb(p.sizeBytes)],
-            ["Connection", `Pooled (mysql2), ${ms} ms round trip`], ["Authentication", SHOW_DEMO_ACCOUNTS ? "Password (scrypt), lockout; synthetic account list shown (development)" : "Password (scrypt), lockout"],
+            ["Connection", `Pooled (mysql2), ${ms} ms round trip`], ["Authentication", "Password (scrypt), lockout"],
             ["External integrations", "None (email / SMS disabled)"], ["Application version", `v${p.version}`],
           ]} />
         </Card>

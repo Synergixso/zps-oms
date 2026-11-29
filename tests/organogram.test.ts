@@ -116,7 +116,32 @@ describe("DIG Administration — Technical Services and Training Wing (directive
     for (const i of [1, 2, 3]) expect(await rel(db, `pos_ts${i}_co`, "PRIMARY_COMMAND")).toEqual(["pos_ddir_ts"]);
     const names = await all<{ name: string }>(db, "SELECT name FROM org_units WHERE id IN ('org_hq_ts1','org_hq_ts2','org_hq_ts3') ORDER BY id");
     // Official names supplied by the owner (DEC-104), in the order given.
-    expect(names.map((n) => n.name)).toEqual(["Lilayi Police College", "School of Public Order Maintenance (SPOM)", "Geofrey Mukuma Paramilitary Training School (Sondela)"]);
+    expect(names.map((n) => n.name)).toEqual(["Lilayi Police College", "School of Public Order Maintenance (SPOM)", "Geoffrey Mukuma Paramilitary Training School (Sondela)"]);
+  }));
+
+  it("10b. placement (DEC-105): Lilayi under Service Headquarters; SPOM and Sondela are components of their Divisions", () => withDb(async (db) => {
+    const parent = async (id: string) => (await one<{ p: string }>(db, "SELECT parent_id AS p FROM org_relationships WHERE child_id = ? AND effective_to IS NULL", id))!.p;
+    expect(await parent("org_hq_ts1")).toBe("org_hq");
+    expect(await parent("org_hq_ts2")).toBe("org_mu");
+    expect(await parent("org_hq_ts3")).toBe("org_pmb");
+    // The old line to the Training Wing is end-dated, not deleted.
+    expect(await all(db, "SELECT id FROM org_relationships WHERE child_id = 'org_hq_ts2' AND parent_id = 'org_hq_tw' AND effective_to IS NOT NULL")).toHaveLength(1);
+    // Each Division has three components: Central Administration, its school, Operations.
+    for (const [div, school] of [["org_mu", "org_hq_ts2"], ["org_pmb", "org_hq_ts3"]]) {
+      const kids = (await all<{ id: string }>(db, "SELECT child_id AS id FROM org_relationships r JOIN org_units o ON o.id = r.child_id WHERE r.parent_id = ? AND r.effective_to IS NULL AND o.unit_type = 'DEPARTMENT' ORDER BY child_id", div)).map((r) => r.id);
+      expect(kids).toEqual([`${div}_cadm`, `${div}_ops`, school].sort());
+    }
+    // Scope follows the structure: SPOM is in the Mobile Unit subtree, Sondela in the Battalion's, Lilayi in neither.
+    const under = async (a: string, d: string) => Boolean(await one(db, "SELECT 1 AS ok FROM org_unit_closure WHERE ancestor_id = ? AND descendant_id = ?", a, d));
+    expect([await under("org_mu", "org_hq_ts2"), await under("org_pmb", "org_hq_ts3"), await under("org_hq_tw", "org_hq_ts1"), await under("org_hq", "org_hq_ts1")]).toEqual([true, true, false, true]);
+    expect((await one<{ t: string }>(db, "SELECT tenant_id AS t FROM org_units WHERE id = 'org_hq_ts2'"))!.t).toBe("t_mu");
+    expect((await one<{ n: string }>(db, "SELECT name AS n FROM org_units WHERE id = 'org_mu'"))!.n).toBe("Kamfinsa Mobile Unit Division");
+    // Lilayi is headed by a Commandant; the school heads' superiors are not stated and stay provisional.
+    expect((await one<{ t: string }>(db, "SELECT title AS t FROM command_positions WHERE id = 'pos_ts1_co'"))!.t).toBe("Commandant, Lilayi Police College");
+    expect(await all(db, "SELECT id FROM reporting_relationships WHERE ended_at IS NULL AND subordinate_position_id IN ('pos_ts1_co','pos_ts2_co','pos_ts3_co') AND confirmation <> 'PENDING_CONFIRMATION'")).toEqual([]);
+    // Recruits can still be registered at all three, wherever they sit.
+    const { trainingSchools } = await import("@/server/domain/recruits");
+    expect((await trainingSchools(db)).map((s) => s.id).sort()).toEqual(["org_hq_ts1", "org_hq_ts2", "org_hq_ts3"]);
   }));
 
   it("11. one common Second-in-Command reports to all three Commanding Officers", () => withDb(async (db) => {

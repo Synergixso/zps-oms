@@ -46,7 +46,7 @@ const TIERS: Array<{ icon: IconName; title: string; sub: string; bg: string; poi
   {
     icon: "users",
     title: "Divisional Units & Formations",
-    sub: "(e.g. Mobile Unit Division / SPOM – Kamfinsa, Paramilitary, Protective Unit, Airport, TAZARA, etc.)",
+    sub: "(e.g. Kamfinsa Mobile Unit Division, Paramilitary Battalion, Protective Unit, Airport, TAZARA, etc.)",
     bg: "from-[#1f5bc4] to-[#0d2149]",
     points: ["Creation of administrative requests", "Operational support administration", "Resource and record management"],
   },

@@ -176,10 +176,10 @@ describe("Service decisions held pending, configurable and deny-by-default (#19,
     expect(schools).toEqual([
       { name: "Lilayi Police College", c: 1, base: "Lusaka" },
       { name: "School of Public Order Maintenance (SPOM)", c: 1, base: "Kamfinsa, Kitwe" },
-      { name: "Geofrey Mukuma Paramilitary Training School (Sondela)", c: 1, base: "Kafue, Lusaka" },
+      { name: "Geoffrey Mukuma Paramilitary Training School (Sondela)", c: 1, base: "Kafue, Lusaka" },
     ]);
     expect((await all<{ title: string }>(db, "SELECT title FROM command_positions WHERE id IN ('pos_ts1_co','pos_ts2_co','pos_ts3_co') ORDER BY id")).map((r) => r.title))
-      .toEqual(["Commanding Officer, Lilayi Police College", "Commanding Officer, School of Public Order Maintenance (SPOM)", "Commanding Officer, Geofrey Mukuma Paramilitary Training School (Sondela)"]);
+      .toEqual(["Commandant, Lilayi Police College", "Commanding Officer, School of Public Order Maintenance (SPOM)", "Commanding Officer, Geoffrey Mukuma Paramilitary Training School (Sondela)"]);
     expect((await one<{ c: string }>(db, "SELECT confirmation AS c FROM command_positions WHERE id = 'pos_tw_2ic'"))!.c).toBe("PENDING_CONFIRMATION");
     expect(await all(db, "SELECT id FROM reporting_relationships WHERE ended_at IS NULL AND (subordinate_position_id = 'pos_tw_2ic' OR superior_position_id = 'pos_tw_2ic') AND confirmation <> 'PENDING_CONFIRMATION'")).toEqual([]);
     // Staff Operations I–III, their deputies, the Training Officer and Deputy stay distinct offices.

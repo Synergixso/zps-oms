@@ -16,7 +16,7 @@ describe("directive accountability record (§13.4)", () => {
     expect(a.originating.office).toBe("Inspector General of Police");
     expect(a.issuing).toMatchObject({ office: "Commissioner – Operations HQ", authority: "SUBSTANTIVE" });
     expect(a.responsible).toEqual([{ name: "Demo Mobile Unit Formation Commander", authority: "SUBSTANTIVE" }]);
-    expect(a.unit).toBe("Mobile Unit Division / SPOM, Kamfinsa");
+    expect(a.unit).toBe("Kamfinsa Mobile Unit Division");
     expect(a.acknowledged).toBeNull();
     expect(a.auditEvents).toBeGreaterThan(0);
     // The automation's escalation notices appear in the history (same dedupe keys as command.acknowledgement-reminders).

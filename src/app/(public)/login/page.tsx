@@ -1,10 +1,7 @@
 import { redirect } from "next/navigation";
-import { all, getDb } from "@/server/db/connection";
-import { SYNTHETIC_DEV_PASSWORD } from "@/server/db/constants";
-import { DASHBOARD_PRECEDENCE, ROLE_BY_CODE, type RoleCode } from "@/server/domain/catalogue";
-import { SHOW_DEMO_ACCOUNTS, getActor } from "@/server/auth/session";
+import { getActor } from "@/server/auth/session";
 import { signIn } from "@/server/actions/auth";
-import { LoginForm, UseAccount } from "@/components/login-form";
+import { LoginForm } from "@/components/login-form";
 import { Crest } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/lib/nav";
@@ -28,17 +25,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getActor()) redirect("/app");
   const { reason } = await searchParams;
   const msg = reason ? REASONS[reason] : undefined;
-  const users = SHOW_DEMO_ACCOUNTS
-    ? (await all<{ username: string; service_number: string; status: string; role_code: RoleCode; org_name: string }>(
-        getDb(),
-        `SELECT u.username, p.service_number, u.status, a.role_code, o.name AS org_name
-           FROM users u
-           JOIN personnel_records p ON p.id = u.personnel_id
-           JOIN role_assignments a ON a.id = (SELECT MIN(x.id) FROM role_assignments x WHERE x.user_id = u.id AND x.revoked_at IS NULL)
-           JOIN org_units o ON o.id = a.org_unit_id
-          WHERE u.synthetic = 1 AND u.password_hash IS NOT NULL ORDER BY u.display_name`,
-      )).sort((a, b) => DASHBOARD_PRECEDENCE.indexOf(a.role_code) - DASHBOARD_PRECEDENCE.indexOf(b.role_code))
-    : [];
 
   return (
     <>
@@ -160,48 +146,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ))}
       </section>
 
-      {SHOW_DEMO_ACCOUNTS && (
-        <section className="mx-auto max-w-[1180px] px-4 pb-10">
-          <details className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-            <summary className="cursor-pointer text-sm font-bold text-amber-900">Local review only: synthetic accounts ({users.length})</summary>
-            <p className="mt-2 text-[13px] text-amber-900">
-              Every account is fictitious and shares the published development password <code className="rounded bg-white px-1 font-mono">{SYNTHETIC_DEV_PASSWORD}</code>. This list is
-              not shown in production builds.
-            </p>
-            <div className="mt-3 max-h-[420px] overflow-y-auto rounded-md border border-line bg-white">
-              <table className="w-full text-left text-[12.5px]">
-                <thead className="sticky top-0 bg-slate-50">
-                  <tr>
-                    <th className="px-3 py-2 font-bold">Role and scope</th>
-                    <th className="px-3 py-2 font-bold">Service number</th>
-                    <th className="px-3 py-2">
-                      <span className="sr-only">Action</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {users.map((u) => (
-                    <tr key={u.username} className={u.status !== "ACTIVE" ? "opacity-50" : ""}>
-                      <td className="px-3 py-1.5">
-                        <span className="block font-semibold text-ink">{ROLE_BY_CODE[u.role_code]?.name ?? u.role_code}</span>
-                        <span className="block text-[11px] text-muted">
-                          {u.org_name}
-                          {u.status !== "ACTIVE" ? ` · ${u.status.toLowerCase()}` : ""}
-                        </span>
-                      </td>
-                      <td className="px-3 py-1.5 font-mono text-[12px]">
-                        {u.service_number}
-                        <span className="block text-[11px] text-muted">{u.username}</span>
-                      </td>
-                      <td className="px-3 py-1.5 text-right">{u.status === "ACTIVE" && <UseAccount serviceNumber={u.service_number} />}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        </section>
-      )}
     </>
   );
 }

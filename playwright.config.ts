@@ -28,6 +28,6 @@ export default defineConfig({
     url: "http://localhost:3200/about",
     timeout: 240_000,
     reuseExistingServer: false,
-    env: { DATABASE_URL: e2eDatabaseUrl(), NEXT_DIST_DIR: ".next-e2e", ZPS_SHOW_DEMO_ACCOUNTS: "1", ZPS_AUTOMATION: "off" },
+    env: { DATABASE_URL: e2eDatabaseUrl(), NEXT_DIST_DIR: ".next-e2e", ZPS_AUTOMATION: "off" },
   },
 });

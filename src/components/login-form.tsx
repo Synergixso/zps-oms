@@ -79,23 +79,3 @@ export function LoginForm({ action }: { action: Action }) {
     </form>
   );
 }
-
-/** Fills the service-number field from the synthetic account list (local review only). */
-export function UseAccount({ serviceNumber }: { serviceNumber: string }) {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        const el = document.getElementById("f-username") as HTMLInputElement | null;
-        if (el) {
-          el.value = serviceNumber;
-          el.scrollIntoView({ block: "center" });
-          (document.getElementById("f-password") as HTMLInputElement | null)?.focus();
-        }
-      }}
-      className="rounded border border-line-2 px-2 py-0.5 text-[11px] font-semibold text-ink hover:border-zp-green hover:bg-emerald-50"
-    >
-      Use
-    </button>
-  );
-}

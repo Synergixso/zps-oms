@@ -243,7 +243,6 @@ Before every change: `npx tsc --noEmit`, then `npm test`, then the route audit a
 | `ZPS_INSECURE_COOKIE` | Set to `1` only to run a local production build over plain HTTP |
 | `ZPS_AUTOMATION` | `off` disables the in-process automation engine (default: on) |
 | `MYSQLDUMP_PATH` / `MYSQL_CLIENT_PATH` / `ZPS_BACKUP_DIR` | Location of `mysqldump` and `mysql` (defaults in `C:\xampp\mysql\bin`) and of the backup folder (default `backups/`) |
-| `ZPS_SHOW_DEMO_ACCOUNTS` | `1` / `0` to show or hide the synthetic account list on the sign-in page (shown by default in development only) |
 
 Put these in `.env.local`, which is never committed. `.env.example` documents them.
 

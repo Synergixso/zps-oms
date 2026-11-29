@@ -22,7 +22,7 @@ import { audit } from "../domain/audit";
 export const TRAINING_SCHOOLS: Array<{ unit: string; office: string; name: string; short: string; base: string }> = [
   { unit: "org_hq_ts1", office: "pos_ts1_co", name: "Lilayi Police College", short: "Lilayi", base: "Lusaka" },
   { unit: "org_hq_ts2", office: "pos_ts2_co", name: "School of Public Order Maintenance (SPOM)", short: "SPOM", base: "Kamfinsa, Kitwe" },
-  { unit: "org_hq_ts3", office: "pos_ts3_co", name: "Geofrey Mukuma Paramilitary Training School (Sondela)", short: "Sondela", base: "Kafue, Lusaka" },
+  { unit: "org_hq_ts3", office: "pos_ts3_co", name: "Geoffrey Mukuma Paramilitary Training School (Sondela)", short: "Sondela", base: "Kafue, Lusaka" },
 ];
 const PLACEHOLDER = /^Training School [123] (\(official name to be supplied\)|— Official Name Pending)$/;
 
