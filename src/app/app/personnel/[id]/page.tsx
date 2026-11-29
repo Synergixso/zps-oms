@@ -7,6 +7,8 @@ import { DISPOSITIONS, EMPLOYMENT_LABEL, EMPLOYMENT_STATUSES, MANUAL_DISPOSITION
 import { ASSIGNMENT_STATUS_LABEL } from "@/server/domain/assignments";
 import { scopedUnits, unitOptions } from "@/server/domain/lookup";
 import { dispositionAction, homeUnitAction, updatePersonnelAction, verifyPersonnelAction } from "@/server/actions/personnel";
+import { changeServiceNumberAction } from "@/server/actions/support";
+import { serviceNumberCategories, serviceNumberHistory } from "@/server/domain/service-numbers";
 import { today } from "@/server/domain/core";
 import { AccessDenied, Badge, ButtonLink, Card, DL, Notice, PageHeader, Table, Timeline, td, fmtDate, fmtDateTime } from "@/components/ui";
 import { ActionForm, Hidden, Select, Submit, TextField } from "@/components/forms";
@@ -24,6 +26,8 @@ export default async function PersonnelDetail({ params }: { params: Promise<{ id
   const canDisp = can(actor, "disposition.change", p.home_unit_id);
   const elig = await eligibilityOf(db, id);
   const offices = await officerAppointments(db, p.id);
+  const [snCategories, snHistory] = await Promise.all([serviceNumberCategories(db), serviceNumberHistory(db, actor, p.id)]);
+  const catName = (c: string | null) => snCategories.find((x) => x.code === c)?.name ?? "Not recorded";
   const [rankList, units] = canEdit ? await Promise.all([ranks(db), scopedUnits(db, actor, "personnel.edit")]) : [[], []];
   return (
     <>
@@ -38,7 +42,7 @@ export default async function PersonnelDetail({ params }: { params: Promise<{ id
         <div className="space-y-4 lg:col-span-2">
           <Card title="Registry record">
             <DL items={[
-              ["Personnel reference", p.personnel_ref], ["Service number", p.service_number], ["Serial number", p.serial_number ?? "—"], ["Rank", p.rank_name], ["Home unit", p.home_unit_name],
+              ["Personnel reference", p.personnel_ref], ["Service number", p.service_number], ["Service Number category", catName(p.service_number_category)], ["Serial number", p.serial_number ?? "—"], ["Rank", p.rank_name], ["Home unit", p.home_unit_name],
               ["Official e-mail", p.email ?? "—"], ["Phone", p.phone ?? "—"],
               ["Position / office", offices.length ? offices.map((o) => `${o.title} (${o.authority.toLowerCase()})`).join("; ") : "No command office held"],
               ["Employment status", EMPLOYMENT_LABEL[p.employment_status]], ["Disposition", DISPOSITIONS[p.disposition_status]],
@@ -66,6 +70,11 @@ export default async function PersonnelDetail({ params }: { params: Promise<{ id
           <div className="grid gap-4 md:grid-cols-2">
             <Card title="Home-unit membership" bodyClass="p-0">
               <Table head={["Unit", "From", "To"]}>{memberships.map((m) => <tr key={m.id}><td className={td}>{m.org_name}<span className="block text-xs text-muted">{m.reason}</span></td><td className={td}>{fmtDate(m.valid_from)}</td><td className={td}>{m.valid_to ? fmtDate(m.valid_to) : "Current"}</td></tr>)}</Table>
+            </Card>
+            <Card title="Service Number history" subtitle="Effective-dated; the internal personnel identity never changes" bodyClass="p-0">
+              <Table caption="Service Number history" head={["Effective", "Service Number", "Category", "Authority"]} empty="No Service Number history recorded.">
+                {snHistory.map((h, i) => <tr key={i}><td className={td}>{fmtDate(h.effective_date)}</td><td className={td}>{h.previous_number ? <>{h.previous_number} → </> : null}<span className="font-semibold">{h.new_number}</span></td><td className={td}>{catName(h.new_category)}</td><td className={td}>{h.authorising_ref}<span className="block text-xs text-muted">{h.actor_name ?? "System"} · {h.reason}</span></td></tr>)}
+              </Table>
             </Card>
             <Card title="Record modification history" bodyClass="p-0">
               <Table head={["Change", "By", "When"]}>{history.map((h) => <tr key={h.seq}><td className={td}><span className="font-semibold">{h.field.replace(/_/g, " ")}</span>{h.old_value || h.new_value ? <span className="block text-xs text-muted">{h.old_value ?? "—"} → {h.new_value ?? "—"}</span> : null}{h.reason && <span className="block text-xs text-ink-2">{h.reason}</span>}</td><td className={td}>{h.actor_name ?? "—"}</td><td className={td}>{fmtDate(h.created_at)}</td></tr>)}</Table>
@@ -95,6 +104,19 @@ export default async function PersonnelDetail({ params }: { params: Promise<{ id
                 <TextField label="Eligibility note" name="eligibilityNote" defaultValue={p.eligibility_note ?? ""} />
                 <TextField label="Reason for correction" name="reason" required />
                 <Submit>Save correction</Submit>
+              </ActionForm>
+            </Card>
+          )}
+          {canEdit && (
+            <Card title="Change Service Number" subtitle={`Only through the approved Service process; a promotion does not change it. Current category: ${catName(p.service_number_category)}`}>
+              <ActionForm action={changeServiceNumberAction} resetOnSuccess>
+                <Hidden name="personnelId" value={p.id} />
+                <TextField label="New Service Number" name="newNumber" defaultValue={p.service_number} required />
+                <Select label="Category" name="newCategory" required defaultValue={p.service_number_category ?? undefined} options={snCategories.map((c) => ({ value: c.code, label: c.name }))} hint="Category names and formats are pending confirmation by the Service." />
+                <TextField label="Effective date" name="effectiveDate" type="date" defaultValue={today()} required />
+                <TextField label="Authorising reference" name="authorisingRef" required />
+                <TextField label="Reason" name="reason" required />
+                <Submit>Record change</Submit>
               </ActionForm>
             </Card>
           )}

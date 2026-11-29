@@ -17,7 +17,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Headline figures:** `tenants`, `divisions`, `orgUnits`, `usersActive`, `jobFailures`, `orgChangesPending`
 - **Quick actions:** Account support, Tenants, Propose structure change, System health, Security events
 - **Working panels:** dashboard kind `PLATFORM`
-- **Permissions (22):** `org.view` (N), `org.propose` (N), `tenant.view` (N), `tenant.manage` (N), `user.view` (N), `user.provision` (N), `user.suspend` (N), `user.deactivate` (N), `grant.assign` (N), `grant.revoke` (N), `delegation.grant` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `security.view` (N), `platform.view` (N), `platform.configure` (N), `platform.operate` (N), `health.view` (N), `workflow.view` (U), `contact.view` (N), `contact.manage` (N)
+- **Permissions (23):** `org.view` (N), `org.propose` (N), `tenant.view` (N), `tenant.manage` (N), `user.view` (N), `user.provision` (N), `user.suspend` (N), `user.deactivate` (N), `grant.assign` (N), `grant.revoke` (N), `delegation.grant` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `security.view` (N), `platform.view` (N), `platform.configure` (N), `platform.operate` (N), `health.view` (N), `workflow.view` (U), `contact.view` (N), `contact.manage` (N)
 
 ### Role 02 — Inspector General of Police (IG)
 
@@ -82,7 +82,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Headline figures:** `usersActive`, `sessions`, `locked`, `failedLogins24h`, `denied24h`, `jobFailures`
 - **Quick actions:** Account support, Security events, System health
 - **Working panels:** dashboard kind `SECURITY`
-- **Permissions (11):** `org.view` (N), `user.view` (N), `user.suspend` (N), `grant.revoke` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `security.view` (N), `platform.view` (N), `platform.operate` (N), `health.view` (N)
+- **Permissions (12):** `org.view` (N), `user.view` (N), `user.suspend` (N), `grant.revoke` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `security.view` (N), `platform.view` (N), `platform.operate` (N), `health.view` (N)
 
 ### Role 07 — National Police Intelligence Officer
 

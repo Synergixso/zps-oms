@@ -2,6 +2,20 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.18.0] — 2026-11-29 — Beta environment reset, platform owner, Service Number categories, Technical Services support
+Beta environment reset, fresh user provisioning and role-based testing directive of 29 Nov 2026 (DEC-099 … DEC-103).
+### Added
+- **Protected primary platform owner** (Superadmin): one owner account, a platform identity outside the Police command and Technical Services structures; signs in with its owner login identifier; nobody else can change its status, credentials, sessions or access, and Superadmin cannot be granted. Local `npm run owner -- bootstrap | recover` (audited; recovery never creates a second account).
+- **Beta reset** `npm run beta:reset -- --confirm-beta-reset`: removes every existing beta account (non-login historical references kept for audit) and provisions fresh synthetic accounts for every command office, every Technical Services post (added for every Province, Formation, District and Station; titles proposed) and every login-eligible role, with unique random temporary passwords in a private, git-ignored, access-restricted manifest. Committed coverage matrix `docs/presentation/BETA_ACCOUNT_MATRIX.md` (no passwords, no service numbers).
+- **Service Number categories** (nine, in Senior Officer and Subordinate Officer groups; names and formats pending confirmation) and **effective-dated Service Number history** with an authorised change on the officer record.
+- **Technical support requests** (`/app/support`): routed to the nearest Technical Services post, taken, actioned, escalated, resolved and closed; never a command report or approval.
+- Employment statuses Deceased and Dismissed; exit statuses deactivate the account and end all access, suspension suspends it.
+- `tests/beta-reset.test.ts` (13 tests).
+### Changed
+- Accounts removed in a reset are not listed as accounts; the owner is excluded from access reviews; the organogram shows platform ownership separately.
+### Removed
+- Old database backup files and copies (project `backups/`, temporary scratch dumps) and two obsolete v016 test databases.
+
 ## [0.17.0] — 2026-11-29 — Outstanding-issue resolution: service-number sign-in, escalation controls, pending decisions
 Outstanding-issue resolution, security hardening and institutional validation directive of 29 Nov 2026 (DEC-096 … DEC-098).
 ### Security

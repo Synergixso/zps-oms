@@ -28,6 +28,7 @@ Approval authority is never a role permission: it needs an active delegation (do
 | `delegation.revoke` | N |  |  |  |  | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `accessreview.manage` | N |  |  |  |  | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `user.support` | N |  |  |  |  | N |  | S |  |  |  |  |  |  |  |  |  |  |  | S |  |  |  |  |  | S |  |  |  |  |  |
+| `support.handle` | N |  |  |  |  | N |  | S |  |  |  |  |  |  |  |  |  |  |  | S |  |  |  |  |  | S |  |  |  |  |  |
 | `request.view` |  |  | U | N |  |  |  |  | U | U | U |  |  |  | U |  | U |  |  |  |  |  |  |  |  |  |  |  | U |  |  |
 | `request.create` |  |  |  | U |  |  |  |  |  |  | U |  |  |  | U |  | U |  |  |  |  |  |  |  |  |  |  |  | U |  |  |
 | `request.edit` |  |  |  | U |  |  |  |  |  |  | U |  |  |  | U |  | U |  |  |  |  |  |  |  |  |  |  |  | U |  |  |

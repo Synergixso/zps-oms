@@ -206,6 +206,11 @@ export const CRITERIA: Criterion[] = [
   c("O-19", ORG, "No self-appointment, self-acting or change to one's own reporting lines; disguised identifiers resolved; four-eyes on account control; refusals audited", 3, "V", "V", "`escalation` tests 7–12"),
   c("O-20", ORG, "Technical workspaces by scope (HQ, Division, Formation, District, Station); no operational records by direct request", 3, "V", "V", "`escalation` tests 13–14"),
   c("O-21", ORG, "Unconfirmed arrangements held provisional and configurable (schools, common Second-in-Command, Section Commander superior, technical titles, dual role)", 3, "V", "V", "migration 021; `escalation` tests 15–17"),
+  c("O-22", ORG, "Protected primary platform owner outside the Police and Technical Services structures; Superadmin not grantable; local bootstrap and recovery", 3, "V", "V", "`beta-reset` tests 8–9"),
+  c("O-23", ORG, "Beta reset: old accounts removed (historical references only), fresh synthetic accounts for every office, technical post and role, private credential manifest", 3, "V", "V", "`beta-reset` tests 1–7; `npm run beta:reset`"),
+  c("O-24", ORG, "Nine Service Number categories (two groups) and effective-dated Service Number history; officer lifecycle revokes access", 3, "V", "V", "migration 022; `beta-reset` tests 6, 12–13"),
+  c("O-25", ORG, "Technical Services support requests routed and escalated through the Technical Services structure; no command authority", 3, "V", "V", "`beta-reset` tests 10–11"),
+  c("O-26", ORG, "Official Service Number category names, prefixes, formats and category-to-rank rules confirmed by the Service", 1, "B", "B", "categories recorded as placeholders pending confirmation", { blocker: "Service confirmation (GitHub issue)" }),
   c("O-17", ORG, "Technical post titles and the dual-role question confirmed by the Service", 1, "B", "B", "posts marked pending confirmation", { blocker: "Service confirmation (GitHub issue)" }),
 
   // ── Cross-cutting ──

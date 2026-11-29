@@ -104,6 +104,7 @@ export const NAV: NavGroup[] = [
     label: "Account",
     items: [
       { href: "/app/notifications", label: "Notifications", icon: "bell", any: [] },
+      { href: "/app/support", label: "Technical support", icon: "headset", any: [] },
       { href: "/app/profile", label: "My profile", icon: "userCircle", any: [] },
     ],
   },

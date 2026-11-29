@@ -3,6 +3,7 @@ import { getDb } from "@/server/db/connection";
 import { DomainError } from "@/server/domain/core";
 import { BRANCHES, buildOrganogram, type Branch, type OfficeNature, type OrgNode } from "@/server/domain/organogram";
 import { TECH_LEVEL, type TechPost } from "@/server/domain/technical";
+import { ownerAccount } from "@/server/domain/owner";
 import { AccessDenied, Card, Notice, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Organogram" };
@@ -66,6 +67,7 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
   let o: Awaited<ReturnType<typeof buildOrganogram>>;
   try { o = await buildOrganogram(getDb(), actor, { branch, nature, q, vacant }); }
   catch (e) { if (e instanceof DomainError) return <AccessDenied what="the organogram" />; throw e; }
+  const owner = await ownerAccount(getDb());
   const field = "w-full max-w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm text-ink sm:w-auto";
   const label = "w-full min-w-0 text-sm sm:w-auto";
   return (
@@ -79,7 +81,7 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
         <label className="flex items-center gap-1.5 pb-2 text-sm"><input type="checkbox" name="vacant" value="1" defaultChecked={vacant} /> Vacant only</label>
         <button className="rounded-lg bg-zp-blue px-3 py-1.5 text-sm font-semibold text-white">Apply</button>
       </form>
-      <div className="mb-4 grid gap-3 lg:grid-cols-3">
+      <div className="mb-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Card title="Legend">
           <ul className="space-y-1.5 text-sm">
             <li><span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${NATURE.OPERATIONAL.tag}`}>{NATURE.OPERATIONAL.label}</span> commanders and supervisors (Company Commanders, Platoon and Section Commanders)</li>
@@ -88,7 +90,10 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
           </ul>
         </Card>
         <Card title="Technical Services administration">
-          <p className="text-sm text-ink-2">Superadmin and System Administrators are Police officers in the Technical Services structure under the Director – Technical Services. They are not part of the Operations Command chain, hold no command office and command no one; their access comes only from their technical role and scope.</p>
+          <p className="text-sm text-ink-2">System Administrators are Police officers in the Technical Services structure under the Director – Technical Services. They support office bearers; they are not part of the Operations Command chain, hold no command office and command no one. Their access comes only from their technical role and scope.</p>
+        </Card>
+        <Card title="Platform ownership">
+          <p className="text-sm text-ink-2" data-platform-owner>{owner ? <><span className="font-semibold text-ink">{owner.display_name}</span> holds the primary platform owner (Superadmin) account: the highest authority over the software platform.</> : "The Superadmin is the platform owner's account: the highest authority over the software platform."} It is not a Police rank, appointment or command office and is not part of the Police command structure, where the Inspector General is the highest authority.</p>
         </Card>
         <Card title="Recruits (Training Wing)">
           {o.recruits.length

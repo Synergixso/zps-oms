@@ -43,6 +43,8 @@ export interface Actor {
   contexts?: Assignment[];
   /** The assignment this request acts under (set when a session context applies). */
   activeAssignmentId?: string | null;
+  /** The protected primary platform owner (DEC-099): a platform identity, never a Police officer or appointment. */
+  isPlatformOwner?: boolean;
 }
 
 /**
@@ -83,14 +85,16 @@ export async function accountScope(db: DB, userId: string): Promise<Actor | null
 }
 
 async function buildActor(db: DB, userId: string, context: ContextSelector | undefined, requireIdentity: boolean): Promise<Actor | null> {
-  const user = await one<{ id: string; display_name: string; position_title: string; status: string; must_change_password: number }>(
+  const user = await one<{ id: string; display_name: string; position_title: string; status: string; must_change_password: number; is_platform_owner: number }>(
     db,
     // Police identity (DEC-096): an account acts only while it is linked to a SERVING officer's personnel record.
     // An unlinked account, or one whose officer has left the Service, has no access even with a live session.
+    // The single exception is the protected platform owner (DEC-099), which is a platform identity, not an officer.
     requireIdentity
-      ? `SELECT u.id, u.display_name, u.position_title, u.status, u.must_change_password FROM users u
-           JOIN personnel_records p ON p.id = u.personnel_id AND p.employment_status = 'SERVING' WHERE u.id = ?`
-      : "SELECT id, display_name, position_title, status, must_change_password FROM users WHERE id = ?",
+      ? `SELECT u.id, u.display_name, u.position_title, u.status, u.must_change_password, u.is_platform_owner FROM users u
+           LEFT JOIN personnel_records p ON p.id = u.personnel_id
+          WHERE u.id = ? AND (p.employment_status = 'SERVING' OR (u.is_platform_owner = 1 AND u.personnel_id IS NULL))`
+      : "SELECT id, display_name, position_title, status, must_change_password, is_platform_owner FROM users WHERE id = ?",
     userId,
   );
   if (!user || user.status !== "ACTIVE") return null;
@@ -122,6 +126,7 @@ async function buildActor(db: DB, userId: string, context: ContextSelector | und
     displayName: user.display_name,
     positionTitle: user.position_title,
     mustChangePassword: user.must_change_password === 1,
+    isPlatformOwner: user.is_platform_owner === 1,
     // Only assignments of ACTIVE catalogue roles count; retired roles grant nothing (deny by default).
     assignments: rows.filter((r) => ROLE_BY_CODE[r.role_code]).map((r) => ({
       subtree: subtrees.get(r.org_unit_id) ?? [r.org_unit_id],

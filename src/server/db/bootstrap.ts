@@ -113,6 +113,9 @@ export async function runSeedSteps(db: DB): Promise<string[]> {
   const users = Number((await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM users"))?.c ?? 0);
   const real = Number((await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM users WHERE synthetic = 0"))?.c ?? 0);
   if (real > 0) return [];
+  // A beta environment that has been reset (DEC-100) holds freshly provisioned accounts only; the synthetic seed steps
+  // assume the removed seed accounts and are never applied to it again.
+  if (await one(db, "SELECT `key` FROM app_settings WHERE `key` = 'beta.environment.reset_at'")) return [];
   const done = new Set((await all<{ name: string }>(db, "SELECT name FROM seed_steps")).map((r) => r.name));
   // A database seeded before seed steps existed already holds the base dataset.
   if (users > 0 && !done.has("001_base")) {

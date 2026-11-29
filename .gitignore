@@ -13,3 +13,5 @@ coverage/
 !.env.example
 backups/
 .next-build/
+# Private beta credential manifests (DEC-100): never committed.
+beta/credentials/

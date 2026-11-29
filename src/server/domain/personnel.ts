@@ -20,11 +20,13 @@ import { type Actor, can, requirePermission, unitsFor } from "./policy";
 import { isProduction } from "../lib/environment";
 import type { Permission } from "./catalogue";
 
-export const EMPLOYMENT_STATUSES = ["SERVING", "ON_LEAVE", "SECONDED", "SUSPENDED", "RETIRED", "SEPARATED"] as const;
+export const EMPLOYMENT_STATUSES = ["SERVING", "ON_LEAVE", "SECONDED", "SUSPENDED", "RETIRED", "SEPARATED", "DECEASED", "DISMISSED"] as const;
 export type EmploymentStatus = (typeof EMPLOYMENT_STATUSES)[number];
 export const EMPLOYMENT_LABEL: Record<EmploymentStatus, string> = {
-  SERVING: "Serving", ON_LEAVE: "On leave", SECONDED: "Seconded", SUSPENDED: "Suspended", RETIRED: "Retired", SEPARATED: "Separated",
+  SERVING: "Serving", ON_LEAVE: "On leave", SECONDED: "Seconded", SUSPENDED: "Suspended", RETIRED: "Retired", SEPARATED: "Separated", DECEASED: "Deceased", DISMISSED: "Dismissed",
 };
+/** Leaving the Service (DEC-102): the account is deactivated and every access assignment revoked; history is kept. */
+export const EXIT_STATUSES: readonly EmploymentStatus[] = ["RETIRED", "SEPARATED", "DECEASED", "DISMISSED"];
 
 /** Directive §10.5 suggested disposition statuses (configurable labels in `disposition_statuses`). */
 export const DISPOSITIONS = {
@@ -58,6 +60,7 @@ export interface PersonnelRow {
   id: string;
   personnel_ref: string;
   service_number: string;
+  service_number_category: string | null;
   /** Officer record fields (migration 019, DEC-092); null until recorded. */
   serial_number?: string | null;
   email?: string | null;
@@ -78,7 +81,7 @@ export interface PersonnelRow {
 }
 
 const BASE_SELECT = `SELECT p.id, p.personnel_ref, p.service_number, p.serial_number, p.email, p.phone, p.surname, p.first_names, p.rank_code, r.name AS rank_name, r.seniority,
-       p.home_unit_id, o.name AS home_unit_name, p.employment_status, p.disposition_status, p.verification_status, p.eligibility_note,
+       p.home_unit_id, o.name AS home_unit_name, p.employment_status, p.disposition_status, p.verification_status, p.eligibility_note, p.service_number_category,
        p.created_at, p.updated_at, p.version, p.tenant_id, p.created_by, p.verified_by, p.verified_at
   FROM personnel_records p JOIN ranks r ON r.code = p.rank_code JOIN org_units o ON o.id = p.home_unit_id`;
 
@@ -250,8 +253,37 @@ export async function updatePersonnel(db: DB, actor: Actor, id: string, input: z
                    ${identityChanged ? ", verification_status = 'UNVERIFIED', verified_by = NULL, verified_at = NULL" : ""} WHERE id = ?`,
       d.surname, d.firstNames, nameKey(d.surname, d.firstNames), d.rankCode, d.employmentStatus, d.eligibilityNote || null, nowIso(), id);
     for (const [field, a, b] of changes) await run(db, "INSERT INTO personnel_history (personnel_id, field, old_value, new_value, reason, actor_id, created_at) VALUES (?,?,?,?,?,?,?)", id, field, a, b, d.reason, actor.userId, nowIso());
+    if (d.employmentStatus !== p.employment_status) await applyLifecycleToAccount(db, actor.userId, id, d.employmentStatus, d.reason);
     await audit(db, { actorId: actor.userId, action: "personnel.update", category: "BUSINESS", entityType: "personnel", entityId: id, orgUnitId: p.home_unit_id, details: { changes: changes.map(([field, from, to]) => ({ field, from, to })), reverified: identityChanged } });
   });
+}
+
+/**
+ * Account consequences of an authorised employment-status change (DEC-102). Rank, Service Number and appointments are
+ * separate histories: a promotion never changes the Service Number, and a status change never deletes history.
+ *  - exit (retired, separated, deceased, dismissed): the account is DEACTIVATED, every session ends, every role
+ *    assignment, delegation, office appointment, acting appointment and technical post is ended with the reason;
+ *  - suspended: the account is SUSPENDED and its sessions end (assignments are kept for a later reinstatement);
+ *  - any other non-serving status: sessions end (sign-in already requires a SERVING record, DEC-096).
+ */
+export async function applyLifecycleToAccount(db: DB, actorId: string | null, personnelId: string, status: EmploymentStatus, reason: string) {
+  const u = await one<{ id: string; status: string }>(db, "SELECT id, status FROM users WHERE personnel_id = ?", personnelId);
+  if (!u || status === "SERVING") return;
+  const t = nowIso();
+  const why = `Employment status ${EMPLOYMENT_LABEL[status]}: ${reason}`.slice(0, 200);
+  const sessions = await run(db, "DELETE FROM sessions WHERE user_id = ?", u.id);
+  if (EXIT_STATUSES.includes(status)) {
+    await run(db, "UPDATE users SET status = 'DEACTIVATED', status_reason = ? WHERE id = ? AND status <> 'REMOVED'", why, u.id);
+    await run(db, "UPDATE role_assignments SET revoked_at = ?, revoked_by = ?, revoke_reason = ? WHERE user_id = ? AND revoked_at IS NULL", t, actorId, why, u.id);
+    await run(db, "UPDATE delegations SET revoked_at = ?, revoked_by = ? WHERE user_id = ? AND revoked_at IS NULL", t, actorId, u.id);
+    await run(db, "UPDATE position_appointments SET ended_at = ?, ended_by = ?, end_reason = ?, valid_to = COALESCE(valid_to, ?) WHERE user_id = ? AND ended_at IS NULL", t, actorId, why, t, u.id);
+    await run(db, "UPDATE acting_appointments SET revoked_at = ?, revoked_by = ? WHERE acting_user_id = ? AND revoked_at IS NULL", t, actorId, u.id);
+    await run(db, "UPDATE technical_post_holders SET ended_at = ?, ended_by = ?, end_reason = ?, valid_to = COALESCE(valid_to, ?) WHERE user_id = ? AND ended_at IS NULL", t, actorId, why, t, u.id);
+  } else if (status === "SUSPENDED" && u.status === "ACTIVE") {
+    await run(db, "UPDATE users SET status = 'SUSPENDED', status_reason = ? WHERE id = ?", why, u.id);
+  }
+  await audit(db, { actorId, action: "iam.account.lifecycle", category: "SECURITY", entityType: "user", entityId: u.id,
+    details: { employmentStatus: status, accountDeactivated: EXIT_STATUSES.includes(status), sessionsEnded: sessions.changes } });
 }
 
 export async function changeHomeUnit(db: DB, actor: Actor, id: string, input: { newUnitId: string; effectiveDate: string; reason: string }) {

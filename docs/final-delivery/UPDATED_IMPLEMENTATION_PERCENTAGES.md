@@ -4,10 +4,10 @@
 
 | Measure | Baseline | Current | Change |
 |---|--:|--:|--:|
-| Implementation (all approved criteria, weighted) | 54.7 % | 90.8 % | 36.1 % |
-| Verification (all approved criteria, weighted) | 54.2 % | 90.6 % | 36.4 % |
-| Implementation excluding externally blocked criteria | 60.1 % | 99.7 % | 39.6 % |
-| Remaining (all approved criteria) | 45.3 % | 9.2 % | |
+| Implementation (all approved criteria, weighted) | 56.0 % | 90.9 % | 34.9 % |
+| Verification (all approved criteria, weighted) | 55.5 % | 90.6 % | 35.1 % |
+| Implementation excluding externally blocked criteria | 61.5 % | 99.7 % | 38.3 % |
+| Remaining (all approved criteria) | 44.0 % | 9.1 % | |
 | Modules fully implemented (of 17) | 8 | 17 | |
 | Role back offices fully implemented and verified (of 31) | 16 | 31 | |
 
@@ -35,7 +35,7 @@
 | — | Command and Reporting (new direction) | Fully implemented (external items blocked) | 18 | 17 | 0 | 0 | 1 | 94.0 % | 94.0 % | 6.0 % |
 | — | Kamfinsa Mobile Unit structure and field command (directive 28 Nov 2026) | Fully implemented (external items blocked) | 13 | 12 | 0 | 0 | 1 | 93.8 % | 93.8 % | 6.3 % |
 | — | Executive portfolios: IG, DIG Operations, DIG Administration, DIG Special Duties (final directive 28 Nov 2026) | Fully implemented (external items blocked) | 15 | 14 | 0 | 0 | 1 | 94.6 % | 94.6 % | 5.4 % |
-| — | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Fully implemented (external items blocked) | 21 | 18 | 0 | 0 | 3 | 93.1 % | 93.1 % | 6.9 % |
+| — | Updated organogram: Mobile Unit Sections, Section Commander, Training Wing, officer records (directive 28 Nov 2026) | Fully implemented (external items blocked) | 26 | 22 | 0 | 0 | 4 | 93.0 % | 93.0 % | 7.0 % |
 | — | Cross-cutting: security, quality, operations | Partially implemented | 11 | 8 | 0 | 1 | 2 | 73.1 % | 73.1 % | 26.9 % |
 
 ## Status vocabulary

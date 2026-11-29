@@ -15,6 +15,7 @@ import { audit } from "./audit";
 import { ROLE_BY_CODE, type RoleCode } from "./catalogue";
 import { conflict, forbidden, invalid, newId, nextReference, notFound, notify, nowIso } from "./core";
 import { type Actor, HQ_ID, requirePermission, scopeFor } from "./policy";
+import { refuseOwnerTarget, refuseSuperadminGrant } from "./owner";
 import type { Permission } from "./catalogue";
 
 /**
@@ -84,7 +85,8 @@ export interface UserRow {
 function userQuery(actor: Actor, q?: string): Query {
   const t = nowIso();
   const s = scopeFor(actor, "user.view");
-  const where: string[] = [];
+  // Accounts removed in a beta reset are historical actor references only, never listed as accounts (DEC-100).
+  const where: string[] = ["u.status <> 'REMOVED'"];
   const params: unknown[] = [t];
   if (q) { where.push("(u.display_name LIKE ? OR u.username LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
   if (!s.national) {
@@ -135,8 +137,8 @@ export async function userDetail(db: DB, actor: Actor, userId: string) {
     await audit(db, { actorId: actor.userId, action: "iam.user.view", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: userId });
     throw notFound();
   }
-  const user = await one<UserRow & { locked_until: string | null; must_change_password: number; last_login_at: string | null; has_password: number; failed_logins: number }>(db,
-    "SELECT id, username, display_name, position_title, status, status_reason, created_at, 0 AS active_roles, locked_until, must_change_password, last_login_at, failed_logins, (password_hash IS NOT NULL) AS has_password FROM users WHERE id = ?", userId);
+  const user = await one<UserRow & { locked_until: string | null; must_change_password: number; last_login_at: string | null; has_password: number; failed_logins: number; is_platform_owner: number }>(db,
+    "SELECT id, username, display_name, position_title, status, status_reason, created_at, 0 AS active_roles, locked_until, must_change_password, last_login_at, failed_logins, (password_hash IS NOT NULL) AS has_password, is_platform_owner FROM users WHERE id = ?", userId);
   if (!user) throw notFound();
   const assignments = await all<AssignmentRow>(
     db,
@@ -215,6 +217,8 @@ export async function assignRole(db: DB, actor: Actor, input: z.input<typeof ass
     await audit(db, { actorId: actor.userId, action: "iam.grant.assign", outcome: "DENIED", category: "SECURITY", entityType: "user", entityId: d.userId, details: { reason: "self_elevation" } });
     throw forbidden("You cannot change your own access. Another authorised administrator must do this.");
   }
+  await refuseOwnerTarget(db, actor, d.userId, "iam.grant.assign");
+  await refuseSuperadminGrant(db, actor, d.userId, d.roleCode);
   const role = ROLE_BY_CODE[d.roleCode as RoleCode];
   if (!role) throw invalid("Unknown role.");
   const org = await one<{ unit_type: string; status: string }>(db, "SELECT unit_type, status FROM org_units WHERE id = ?", d.orgUnitId);
@@ -274,6 +278,7 @@ export async function revokeAssignment(db: DB, actor: Actor, assignmentId: strin
   const a = await one<{ user_id: string; role_code: string; org_unit_id: string; revoked_at: string | null }>(db, "SELECT * FROM role_assignments WHERE id = ?", assignmentId);
   if (!a) throw notFound();
   if (a.user_id === actor.userId) throw forbidden("You cannot change your own access.");
+  await refuseOwnerTarget(db, actor, a.user_id, "iam.grant.revoke");
   if (a.revoked_at) throw conflict("Assignment already revoked.");
   if (reason.trim().length < 5) throw invalid("A revocation reason is required.");
   await tx(db, async (db) => {
@@ -298,6 +303,7 @@ export async function grantDelegation(db: DB, actor: Actor, input: z.input<typeo
   if (!resolved) throw invalid("Delegations can only be recorded for a user holding an active business role at the same organisation.");
   d.userId = resolved;
   if (d.userId === actor.userId) throw forbidden("You cannot delegate approval authority to yourself.");
+  await refuseOwnerTarget(db, actor, d.userId, "iam.delegation.grant");
   const t = nowIso();
   const business = (await all<{ role_code: RoleCode }>(db, "SELECT role_code FROM role_assignments WHERE user_id = ? AND org_unit_id = ? AND revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)", d.userId, d.orgUnitId, t))
     .some((a) => ROLE_BY_CODE[a.role_code]?.category === "BUSINESS");
@@ -330,8 +336,10 @@ export async function setUserStatus(db: DB, actor: Actor, rawUserId: string, sta
   const userId = await resolveUserId(db, rawUserId);
   if (!userId) throw notFound();
   if (userId === actor.userId) throw forbidden("You cannot change the status of your own account.");
+  await refuseOwnerTarget(db, actor, userId, `iam.user.${status.toLowerCase()}`);
   const u = await one<{ status: string }>(db, "SELECT status FROM users WHERE id = ?", userId);
   if (!u) throw notFound();
+  if (u.status === "REMOVED") throw conflict("This account was removed in a beta reset and is kept only as a historical reference.");
   if (u.status === "DEACTIVATED") throw conflict("Deactivated accounts cannot be reactivated; provision a new account through the approved process.");
   if (reason.trim().length < 5) throw invalid("A reason is required.");
   await tx(db, async (db) => {
@@ -365,7 +373,7 @@ export async function openReview(db: DB, actor: Actor, title: string) {
     const t = nowIso();
     const ref = await nextReference(db, "ARV", "access_reviews");
     await run(db, "INSERT INTO access_reviews (id, reference, title, status, opened_by, created_at) VALUES (?,?,?, 'OPEN', ?, ?)", id, ref, title.trim(), actor.userId, t);
-    const active = await all<{ id: string; user_id: string }>(db, "SELECT id, user_id FROM role_assignments WHERE revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?)", t);
+    const active = await all<{ id: string; user_id: string }>(db, "SELECT id, user_id FROM role_assignments WHERE revoked_at IS NULL AND (valid_to IS NULL OR valid_to > ?) AND user_id NOT IN (SELECT id FROM users WHERE is_platform_owner = 1)", t);
     for (const a of active) {
       if (a.user_id === actor.userId) continue; // reviewers do not certify their own access
       await run(db, "INSERT INTO access_review_items (id, review_id, assignment_id) VALUES (?,?,?)", newId("ari"), id, a.id);
@@ -399,6 +407,7 @@ export async function decideReviewItem(db: DB, actor: Actor, itemId: string, dec
   if (!item) throw notFound();
   if (item.status !== "OPEN") throw conflict("This review is closed.");
   if (item.user_id === actor.userId) throw forbidden("You cannot certify your own access.");
+  if (decision === "REVOKE") await refuseOwnerTarget(db, actor, item.user_id, "iam.review.revoke");
   if (decision === "REVOKE" && note.trim().length < 5) throw invalid("Give a reason for revocation.");
   await tx(db, async (db) => {
     const t = nowIso();
@@ -432,6 +441,7 @@ export async function assignMissingUserRefs(db: DB) {
 export async function issueTemporaryPassword(db: DB, actor: Actor, rawUserId: string): Promise<string> {
   const userId = await resolveUserId(db, rawUserId);
   if (!userId) throw notFound();
+  await refuseOwnerTarget(db, actor, userId, "iam.user.password.issue");
   await requireSupport(db, actor, userId);
   if (userId === actor.userId) throw forbidden("Use the change-password form on your profile for your own account.");
   const u = await one<{ status: string; provisioned_by: string | null }>(db, "SELECT status, provisioned_by FROM users WHERE id = ?", userId);
@@ -463,6 +473,7 @@ export async function issueTemporaryPassword(db: DB, actor: Actor, rawUserId: st
 export async function unlockAccount(db: DB, actor: Actor, rawUserId: string) {
   const userId = await resolveUserId(db, rawUserId);
   if (!userId) throw notFound();
+  await refuseOwnerTarget(db, actor, userId, "iam.user.unlock");
   await requireSupport(db, actor, userId);
   const u = await one<{ locked_until: string | null }>(db, "SELECT locked_until FROM users WHERE id = ?", userId);
   if (!u) throw notFound();
@@ -474,6 +485,7 @@ export async function unlockAccount(db: DB, actor: Actor, rawUserId: string) {
 export async function endUserSessions(db: DB, actor: Actor, rawUserId: string) {
   const userId = await resolveUserId(db, rawUserId);
   if (!userId) throw notFound();
+  await refuseOwnerTarget(db, actor, userId, "iam.sessions.end");
   await requireSupport(db, actor, userId);
   if (userId === actor.userId) throw forbidden("Use Sign out to end your own session.");
   const n = await run(db, "DELETE FROM sessions WHERE user_id = ?", userId);

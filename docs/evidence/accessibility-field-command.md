@@ -1,6 +1,6 @@
 # Accessibility scan — Kamfinsa Mobile Unit field command pages (axe-core, WCAG 2.0/2.1/2.2 A and AA)
 
-Generated 2026-11-29T00:55:06.524Z. Synthetic data only.
+Generated 2026-11-29T05:43:45.389Z. Synthetic data only.
 
 **Violations: 0**
 

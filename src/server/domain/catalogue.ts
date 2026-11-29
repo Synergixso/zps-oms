@@ -43,6 +43,7 @@ export const PERMISSIONS = {
   "delegation.revoke": "Revoke a delegation",
   "accessreview.manage": "Open and decide access recertification reviews",
   "user.support": "Technical account support within scope: temporary password, unlock, end sessions",
+  "support.handle": "Handle technical support requests within the assigned technical scope (Technical Services); never an operational approval or instruction",
   // M03 Administrative requests
   "request.view": "View administrative requests",
   "request.create": "Create a draft administrative request",
@@ -218,7 +219,7 @@ const P = {
   oversight: (c: Coverage) => ({ "personnel.view": c, "manpower.view": c, "roster.view": c, "area.view": c, "assignment.view": c }) as const,
   requests: (c: Coverage) => ({ "request.view": c, "request.create": c, "request.edit": c, "request.submit": c, "request.cancel": c }) as const,
   storesOps: (c: Coverage) => ({ "stores.view": c, "stores.manage": c, "asset.view": c, "asset.register": c, "asset.custody": c, "asset.inspect": c }) as const,
-  localTech: (c: Coverage) => ({ "user.view": c, "user.support": c, "health.view": c }) as const,
+  localTech: (c: Coverage) => ({ "user.view": c, "user.support": c, "health.view": c, "support.handle": c }) as const,
   /** The complete restricted liaison template at one coverage. Nothing outside liaison.* is ever added to it. */
   liaison: (c: Coverage) => ({
     "liaison.metadata.view": c, "liaison.metadata.create": c, "liaison.metadata.update_own": c, "liaison.submission.acknowledge": c,
@@ -236,7 +237,7 @@ export const ROLES: RoleDef[] = [
     description: "Overall technical platform administration and national tenant configuration. No access to personnel records, sensitive operational information or business approval authority.",
     assignableTo: HQ,
     permissions: {
-      "user.view": N, "user.provision": N, "user.suspend": N, "user.deactivate": N, "user.support": N, "grant.assign": N, "grant.revoke": N, "delegation.grant": N, "delegation.revoke": N,
+      "user.view": N, "user.provision": N, "user.suspend": N, "user.deactivate": N, "user.support": N, "support.handle": N, "grant.assign": N, "grant.revoke": N, "delegation.grant": N, "delegation.revoke": N,
       "accessreview.manage": N, "platform.view": N, "platform.configure": N, "platform.operate": N, "health.view": N, "tenant.view": N, "tenant.manage": N,
       "org.view": N, "org.propose": N, "workflow.view": U, "security.view": N, "contact.view": N, "contact.manage": N,
     },
@@ -292,7 +293,7 @@ export const ROLES: RoleDef[] = [
     description: "Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring and account support. No personnel access, approvals or tenant provisioning.",
     assignableTo: HQ,
     permissions: {
-      "platform.view": N, "platform.operate": N, "health.view": N, "security.view": N, "user.view": N, "user.support": N, "user.suspend": N,
+      "platform.view": N, "platform.operate": N, "health.view": N, "security.view": N, "user.view": N, "user.support": N, "support.handle": N, "user.suspend": N,
       "grant.revoke": N, "delegation.revoke": N, "accessreview.manage": N, "org.view": N,
     },
   },

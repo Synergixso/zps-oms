@@ -11,7 +11,7 @@
 
 ## Verification evidence
 
-- Route audit (`docs/evidence/route-audit.md`, 2026-11-29T02:53:04.796Z): 129 routes × 68 accounts; server errors: 0.
+- Route audit (`docs/evidence/route-audit.md`, 2026-11-29T08:00:56.482Z): 130 routes × 68 accounts; server errors: 0.
 - Domain tests (`npm test`): `access-control`, `auth-scope`, `three-tier-roles` (31-role matrix, technical separation, Armourer restriction, stores separation), `liaison` (liaison template, scope, channels, metadata-only boundary), `role-migration` (safe retirement and reassignment), `scheduling-correspondence` (cross-Division denial, technical roles refused, RESTRICTED visibility, separation of filing), `account-activity`, `workflows`, `decision-chains`.
 - Browser tests (`npm run test:e2e`): tenant isolation journey, context switching, CSP, public site, liaison journey for the four Police Intelligence Officer roles.
 
@@ -19,37 +19,37 @@
 
 | # | Role | Accounts | Rendered | Access denied (audited) | Out of scope (404) | Server errors |
 |--:|---|--:|--:|--:|--:|--:|
-| 01 | Superadmin | 2 | 84 | 124 | 50 | 0 |
-| 02 | Inspector General of Police (IG) | 2 | 107 | 110 | 41 | 0 |
-| 03 | Deputy Inspector General of Police - Operations (DIG Operations) | 1 | 89 | 35 | 5 | 0 |
-| 04 | Commissioner – Operations HQ | 2 | 194 | 60 | 4 | 0 |
-| 05 | Deputy Commissioner – Operations HQ | 3 | 219 | 114 | 54 | 0 |
-| 06 | System Administrator – HQ Tech | 1 | 37 | 67 | 25 | 0 |
-| 07 | National Police Intelligence Officer | 1 | 32 | 71 | 26 | 0 |
-| 08 | Divisional/Unit System Administrator (Tech) | 2 | 64 | 142 | 52 | 0 |
-| 09 | Formation Commanding Officer | 4 | 264 | 161 | 91 | 0 |
-| 10 | Deputy Division Commander | 3 | 200 | 126 | 61 | 0 |
-| 11 | Division Senior Staff Officer – Operations (Staff I) | 4 | 302 | 115 | 99 | 0 |
-| 12 | Deputy Division Staff Officer – Operations (Staff II) | 4 | 261 | 158 | 97 | 0 |
-| 13 | Company Commander | 3 | 129 | 159 | 99 | 0 |
-| 14 | Section Head | 11 | 403 | 664 | 352 | 0 |
-| 15 | Formation Operations Staff Administrator | 2 | 138 | 63 | 57 | 0 |
-| 16 | Divisional Quarter Masters Stores Officer | 2 | 69 | 150 | 39 | 0 |
-| 17 | Divisional Principal Armourer | 1 | 25 | 79 | 25 | 0 |
-| 18 | Divisional MTO Officer-in-Charge | 2 | 62 | 152 | 44 | 0 |
-| 19 | Division Police Intelligence Officer | 1 | 32 | 71 | 26 | 0 |
-| 20 | District System Administrator (Tech) | 1 | 32 | 71 | 26 | 0 |
-| 21 | Officer Commanding — District | 1 | 65 | 41 | 23 | 0 |
-| 22 | Deputy OC — District | 1 | 54 | 46 | 29 | 0 |
-| 23 | Operations Officer — District | 2 | 123 | 75 | 60 | 0 |
-| 24 | Deputy Operations Officer — District | 1 | 52 | 48 | 29 | 0 |
-| 25 | Stores Officer — District | 1 | 34 | 75 | 20 | 0 |
-| 26 | Police Station System Administrator | 1 | 32 | 71 | 26 | 0 |
-| 27 | Officer-in-Charge — Police Station GD | 1 | 59 | 44 | 26 | 0 |
-| 28 | Station Inspector — Police Station GD | 3 | 143 | 153 | 91 | 0 |
-| 29 | Police Station Administrator (Stores and Admin) | 1 | 44 | 65 | 20 | 0 |
-| 30 | District Police Intelligence Officer | 2 | 64 | 142 | 52 | 0 |
-| 31 | Police Intelligence Officer | 2 | 63 | 142 | 53 | 0 |
+| 01 | Superadmin | 2 | 86 | 124 | 50 | 0 |
+| 02 | Inspector General of Police (IG) | 2 | 109 | 110 | 41 | 0 |
+| 03 | Deputy Inspector General of Police - Operations (DIG Operations) | 1 | 90 | 35 | 5 | 0 |
+| 04 | Commissioner – Operations HQ | 2 | 196 | 60 | 4 | 0 |
+| 05 | Deputy Commissioner – Operations HQ | 3 | 222 | 114 | 54 | 0 |
+| 06 | System Administrator – HQ Tech | 1 | 38 | 67 | 25 | 0 |
+| 07 | National Police Intelligence Officer | 1 | 33 | 71 | 26 | 0 |
+| 08 | Divisional/Unit System Administrator (Tech) | 2 | 66 | 142 | 52 | 0 |
+| 09 | Formation Commanding Officer | 4 | 268 | 161 | 91 | 0 |
+| 10 | Deputy Division Commander | 3 | 203 | 126 | 61 | 0 |
+| 11 | Division Senior Staff Officer – Operations (Staff I) | 4 | 306 | 115 | 99 | 0 |
+| 12 | Deputy Division Staff Officer – Operations (Staff II) | 4 | 265 | 158 | 97 | 0 |
+| 13 | Company Commander | 3 | 132 | 159 | 99 | 0 |
+| 14 | Section Head | 11 | 414 | 664 | 352 | 0 |
+| 15 | Formation Operations Staff Administrator | 2 | 140 | 63 | 57 | 0 |
+| 16 | Divisional Quarter Masters Stores Officer | 2 | 71 | 150 | 39 | 0 |
+| 17 | Divisional Principal Armourer | 1 | 26 | 79 | 25 | 0 |
+| 18 | Divisional MTO Officer-in-Charge | 2 | 64 | 152 | 44 | 0 |
+| 19 | Division Police Intelligence Officer | 1 | 33 | 71 | 26 | 0 |
+| 20 | District System Administrator (Tech) | 1 | 33 | 71 | 26 | 0 |
+| 21 | Officer Commanding — District | 1 | 66 | 41 | 23 | 0 |
+| 22 | Deputy OC — District | 1 | 55 | 46 | 29 | 0 |
+| 23 | Operations Officer — District | 2 | 125 | 75 | 60 | 0 |
+| 24 | Deputy Operations Officer — District | 1 | 53 | 48 | 29 | 0 |
+| 25 | Stores Officer — District | 1 | 35 | 75 | 20 | 0 |
+| 26 | Police Station System Administrator | 1 | 33 | 71 | 26 | 0 |
+| 27 | Officer-in-Charge — Police Station GD | 1 | 60 | 44 | 26 | 0 |
+| 28 | Station Inspector — Police Station GD | 3 | 146 | 153 | 91 | 0 |
+| 29 | Police Station Administrator (Stores and Admin) | 1 | 45 | 65 | 20 | 0 |
+| 30 | District Police Intelligence Officer | 2 | 66 | 142 | 52 | 0 |
+| 31 | Police Intelligence Officer | 2 | 65 | 142 | 53 | 0 |
 
 ## Separation rules checked by tests
 
@@ -84,6 +84,7 @@
 | `delegation.revoke` | N |  |  |  |  | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `accessreview.manage` | N |  |  |  |  | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `user.support` | N |  |  |  |  | N |  | S |  |  |  |  |  |  |  |  |  |  |  | S |  |  |  |  |  | S |  |  |  |  |  |
+| `support.handle` | N |  |  |  |  | N |  | S |  |  |  |  |  |  |  |  |  |  |  | S |  |  |  |  |  | S |  |  |  |  |  |
 | `request.view` |  |  | U | N |  |  |  |  | U | U | U |  |  |  | U |  | U |  |  |  |  |  |  |  |  |  |  |  | U |  |  |
 | `request.create` |  |  |  | U |  |  |  |  |  |  | U |  |  |  | U |  | U |  |  |  |  |  |  |  |  |  |  |  | U |  |  |
 | `request.edit` |  |  |  | U |  |  |  |  |  |  | U |  |  |  | U |  | U |  |  |  |  |  |  |  |  |  |  |  | U |  |  |

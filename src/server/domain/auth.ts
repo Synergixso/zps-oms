@@ -77,8 +77,11 @@ export async function authenticate(db: DB, usernameRaw: string, password: string
   // Role, scope and office are resolved from the account after sign-in, never from the identifier.
   type Row = { id: string; status: string; password_hash: string | null; failed_logins: number; locked_until: string | null; must_change_password: number };
   const COLS = "u.id, u.status, u.password_hash, u.failed_logins, u.locked_until, u.must_change_password";
-  const user = await one<Row>(db, `SELECT ${COLS} FROM users u JOIN personnel_records p ON p.id = u.personnel_id
-                                    WHERE UPPER(p.service_number) = UPPER(?) AND p.employment_status = 'SERVING'`, username);
+  // The one exception (DEC-099) is the protected PLATFORM OWNER: the developer-owner is not a Police officer, so the owner
+  // signs in with its own owner login identifier — never a fabricated service number. No other account has this path.
+  const user = (await one<Row>(db, `SELECT ${COLS} FROM users u JOIN personnel_records p ON p.id = u.personnel_id
+                                    WHERE UPPER(p.service_number) = UPPER(?) AND p.employment_status = 'SERVING'`, username))
+    ?? (await one<Row>(db, `SELECT ${COLS} FROM users u WHERE u.is_platform_owner = 1 AND u.personnel_id IS NULL AND u.username = ?`, username));
   const good = await verifyPassword(password, user?.password_hash);
 
   if (user?.locked_until && Date.parse(user.locked_until) > t.getTime()) {

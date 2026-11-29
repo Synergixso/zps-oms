@@ -1,6 +1,6 @@
 {
   "name": "zps-oms",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "description": "ZPS-OMS local synthetic-data prototype. Not an authorised production police system.",
   "scripts": {
@@ -18,6 +18,9 @@
     "docs:uat": "node --experimental-strip-types scripts/gen-uat.mts",
     "docs:status": "node --experimental-strip-types scripts/gen-status-report.mts",
     "docs:completion": "node --experimental-strip-types scripts/gen-completion-docs.mts",
+    "beta:reset": "node --env-file-if-exists=.env.local --experimental-transform-types --no-warnings --import ./scripts/ts-register.mjs scripts/beta-reset.mts",
+    "beta:verify": "node --env-file-if-exists=.env.local --experimental-transform-types --no-warnings --import ./scripts/ts-register.mjs scripts/beta-verify.mts",
+    "owner": "node --env-file-if-exists=.env.local --experimental-transform-types --no-warnings --import ./scripts/ts-register.mjs scripts/owner.mts",
     "db:migrate": "node --experimental-strip-types src/server/db/migrate.ts",
     "test:e2e": "playwright test",
     "test:load": "node scripts/load-test.mjs",

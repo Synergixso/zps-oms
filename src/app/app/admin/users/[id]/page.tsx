@@ -21,6 +21,9 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
   const db = getDb();
   const { user, assignments, delegations } = await loadOr404(() => userDetail(db, actor, id));
   const self = id === actor.userId;
+  // The primary platform owner (DEC-099) is protected: no other account manages it. The domain layer refuses regardless.
+  const owner = user.is_platform_owner === 1;
+  const locked = self || owner;
   // Account support is scoped: the domain re-checks, this only decides which controls are shown.
   const support = hasPermission(actor, "user.support") && await userInScope(db, actor, "user.support", id, "all");
   const activity = await userAccountActivity(db, actor, id);
@@ -31,6 +34,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
     <>
       <p className="mb-2 text-sm"><Link href="/app/admin/users" className="text-zp-blue hover:underline">← Users & access</Link></p>
       <PageHeader eyebrow={user.username} title={user.display_name} description={<Badge status={user.status} />} />
+      {owner && !self && <div className="mb-4"><Notice tone="info" title="Primary platform owner — protected account">No other account can change the status, credentials, sessions or access. It is a platform identity, not a Police officer or appointment.</Notice></div>}
       {self && <div className="mb-4"><Notice tone="warn" title="This is your own account">You cannot change your own access, delegations or account status. Another authorised administrator must do this.</Notice></div>}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -46,7 +50,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
                   <td className={`${td} text-xs text-ink-2`}>{a.justification}{a.granted_by_name ? ` · by ${a.granted_by_name}` : ""}</td>
                   <td className={td}>{a.revoked_at ? <Badge status="REVOKE" label="Revoked" /> : active(a) ? <Badge status="ACTIVE" /> : <Badge status="PENDING" label="Expired" />}</td>
                   <td className={td}>
-                    {active(a) && !self && hasPermission(actor, "grant.revoke") && (
+                    {active(a) && !locked && hasPermission(actor, "grant.revoke") && (
                       <ActionForm action={revokeAssignmentAction} className="space-y-1">
                         <Hidden name="assignmentId" value={a.id} />
                         <TextField label="Reason" name="reason" maxLength={120} />
@@ -70,7 +74,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
                   <td className={`${td} font-mono text-xs`}>{d.approval_ref}</td>
                   <td className={td}>{d.revoked_at ? <Badge status="REVOKE" label="Revoked" /> : <Badge status="ACTIVE" />}</td>
                   <td className={td}>
-                    {!d.revoked_at && !self && hasPermission(actor, "delegation.revoke") && (
+                    {!d.revoked_at && !locked && hasPermission(actor, "delegation.revoke") && (
                       <ActionForm action={revokeDelegationAction}><Hidden name="delegationId" value={d.id} /><Submit variant="danger" confirm="Revoke this delegation?">Revoke</Submit></ActionForm>
                     )}
                   </td>
@@ -80,7 +84,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
           </Card>
         </div>
         <div className="space-y-4">
-          {!self && hasPermission(actor, "grant.assign") && user.status === "ACTIVE" && (
+          {!locked && hasPermission(actor, "grant.assign") && user.status === "ACTIVE" && (
             <Card title="Assign role and scope">
               <ActionForm action={assignRoleAction} resetOnSuccess>
                 <Hidden name="userId" value={user.id} />
@@ -92,7 +96,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
               </ActionForm>
             </Card>
           )}
-          {!self && hasPermission(actor, "delegation.grant") && user.status === "ACTIVE" && (
+          {!locked && hasPermission(actor, "delegation.grant") && user.status === "ACTIVE" && (
             <Card title="Record a delegation">
               <ActionForm action={grantDelegationAction} resetOnSuccess>
                 <Hidden name="userId" value={user.id} />
@@ -105,7 +109,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
               </ActionForm>
             </Card>
           )}
-          {!self && user.status === "ACTIVE" && support && (
+          {!locked && user.status === "ACTIVE" && support && (
             <Card title="Sign-in credentials" subtitle="Temporary passwords are shown once and must be changed at first sign-in">
               <div className="space-y-3">
                 {support && (
@@ -123,7 +127,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
               </div>
             </Card>
           )}
-          {!self && user.status !== "DEACTIVATED" && (hasPermission(actor, "user.suspend") || hasPermission(actor, "user.deactivate")) && (
+          {!locked && user.status !== "DEACTIVATED" && (hasPermission(actor, "user.suspend") || hasPermission(actor, "user.deactivate")) && (
             <Card title="Account status">
               <ActionForm action={setUserStatusAction}>
                 <Hidden name="userId" value={user.id} />
@@ -139,7 +143,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
         </div>
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <AccountActivity sessions={activity.sessions} history={activity.history} canEnd={support && !self} back="admin" userId={user.id} />
+        <AccountActivity sessions={activity.sessions} history={activity.history} canEnd={support && !locked} back="admin" userId={user.id} />
       </div>
     </>
   );

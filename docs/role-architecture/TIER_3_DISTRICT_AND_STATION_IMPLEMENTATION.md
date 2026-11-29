@@ -17,7 +17,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Headline figures:** `usersActive`, `locked`, `failedLogins24h`, `myTasks`
 - **Quick actions:** Account support
 - **Working panels:** dashboard kind `TECH_LOCAL`
-- **Permissions (4):** `org.view` (N), `user.view` (S), `user.support` (S), `health.view` (S)
+- **Permissions (5):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `health.view` (S)
 
 ### Role 21 — Officer Commanding — District
 
@@ -95,7 +95,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Headline figures:** `usersActive`, `locked`, `failedLogins24h`, `myTasks`
 - **Quick actions:** Account support
 - **Working panels:** dashboard kind `TECH_LOCAL`
-- **Permissions (4):** `org.view` (N), `user.view` (S), `user.support` (S), `health.view` (S)
+- **Permissions (5):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `health.view` (S)
 
 ### Role 27 — Officer-in-Charge — Police Station GD
 
