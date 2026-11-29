@@ -715,6 +715,7 @@ export async function initiateTransfer(db: DB, actor: Actor, assignmentId: strin
     await logAction(db, "transfer", id, "INITIATE", null, "PENDING_RELEASE", actor.userId, a.responsible_unit_id, d.justification);
     await logAction(db, "assignment", assignmentId, "TRANSFER_INITIATED", "ACTIVE", "TRANSFER_PENDING", actor.userId, a.responsible_unit_id, `${ref} → ${to.name}`);
     await audit(db, { actorId: actor.userId, action: "transfer.initiate", category: "BUSINESS", entityType: "transfer", entityId: id, orgUnitId: a.responsible_unit_id, details: { ref, from: a.area_id, to: d.toAreaId, exception: ex?.reference ?? null } });
+    await deploymentNotice(db, assignmentId, "ADMIN_TRANSFER", `transfer:${id}`);
     return ref;
   });
   await notifyApprovers(db, a.responsible_unit_id, `Transfer ${ref} needs a releasing decision`, `${a.full_name}: ${a.area_name} → ${to.name}`, `/app/transfers/${id}`);

@@ -32,6 +32,11 @@ const DIR: Record<string, Template> = {
     lines: (d) => [`A Daily Incident Report${on(d)} has been submitted to your office for review.`, `Reference: ${ref(d)}`, from(d), to(d)],
     sms: (d) => `ZPS-OMS: Daily Incident Report ${ref(d)}${on(d)} awaits your review. Sign in to ZPS-OMS to view it.`,
   },
+  DIR_SUBMISSION_CONFIRMED: {
+    subject: (d) => `Daily Incident Report ${ref(d)} submitted`,
+    lines: (d) => [`Your Daily Incident Report${on(d)} has been submitted to your immediate supervisory office.`, `Reference: ${ref(d)}`, to(d)],
+    sms: (d) => `ZPS-OMS: your Daily Incident Report ${ref(d)} was submitted to ${d.recipientDesignation ?? "your supervisor"}.`,
+  },
   DIR_ACKNOWLEDGED: {
     subject: (d) => `Daily Incident Report ${ref(d)} acknowledged`,
     lines: (d) => [`Your Daily Incident Report${on(d)} has been acknowledged.`, `Reference: ${ref(d)}`, from(d)],
@@ -110,11 +115,37 @@ const DEPLOYMENT: Record<string, Template> = {
   DEPLOY_CANCELLED: { subject: (d) => `Assignment ${ref(d)} cancelled`, lines: (d) => [`An assignment concerning you has been cancelled.`, `Reference: ${ref(d)}`], sms: (d) => `ZPS-OMS: assignment ${ref(d)} has been cancelled.` },
 };
 
+/** Authentication and account security (DEC-110). No code, password or credential ever appears in a message. */
+const AUTH: Record<string, Template> = {
+  AUTH_OTP_REQUESTED: { subject: () => "ZPS-OMS verification code requested", lines: () => ["A verification code was requested for your account. If this was not you, inform your security administrator."], sms: () => "ZPS-OMS: a verification code was requested for your account. If this was not you, inform your security administrator." },
+  AUTH_PHONE_VERIFIED: { subject: () => "ZPS-OMS: phone number verified", lines: () => ["Your mobile number has been verified for ZPS-OMS notifications."], sms: () => "ZPS-OMS: your mobile number has been verified." },
+  AUTH_SECURITY_NOTICE: { subject: () => "ZPS-OMS account security notice", lines: (d) => [`A security-relevant change was made to your account${d.note ? ` (${d.note})` : ""}. Sign in to review your account activity.`], sms: (d) => `ZPS-OMS security notice${d.note ? `: ${d.note}` : ""}. Sign in to review your account activity.` },
+  AUTH_PASSWORD_RESET: { subject: () => "ZPS-OMS password reset", lines: () => ["A temporary password was issued for your account by authorised account support. You must change it when you next sign in. If you did not ask for this, inform your security administrator."], sms: () => "ZPS-OMS: a temporary password was issued for your account by account support. If you did not ask for this, inform your security administrator." },
+  AUTH_ACCESS_GRANTED: { subject: () => "ZPS-OMS access granted", lines: (d) => [`New access was granted to your account${d.note ? `: ${d.note}` : ""}.`], sms: () => "ZPS-OMS: new access was granted to your account. Sign in to review it." },
+  AUTH_ACCESS_REVOKED: { subject: () => "ZPS-OMS access revoked", lines: (d) => [`Access was revoked from your account${d.note ? `: ${d.note}` : ""}.`], sms: () => "ZPS-OMS: access was revoked from your account." },
+  AUTH_ACCOUNT_SUSPENDED: { subject: () => "ZPS-OMS account suspended", lines: () => ["Your ZPS-OMS account has been suspended by an authorised administrator. Contact your access administrator."], sms: () => "ZPS-OMS: your account has been suspended. Contact your access administrator." },
+};
+
+/** Administrative notifications (DEC-110). Recipients come from the relevant workflow only. */
+const ADMIN: Record<string, Template> = {
+  ADMIN_REQUEST_RECEIVED: { subject: (d) => `Administrative request ${ref(d)} received`, lines: (d) => [`An administrative request has been received.`, `Reference: ${ref(d)}`], sms: (d) => `ZPS-OMS: administrative request ${ref(d)} received. Sign in to view it.` },
+  ADMIN_APPROVAL_PENDING: { subject: (d) => `Approval needed: ${ref(d)}`, lines: (d) => [`A matter awaits your decision.`, `Reference: ${ref(d)}`], sms: (d) => `ZPS-OMS: ${ref(d)} awaits your decision. Sign in to review it.` },
+  ADMIN_APPROVAL_GRANTED: { subject: (d) => `${ref(d)} approved`, lines: (d) => [`Your matter has been approved.`, `Reference: ${ref(d)}`], sms: (d) => `ZPS-OMS: ${ref(d)} has been approved.` },
+  ADMIN_APPROVAL_DECLINED: { subject: (d) => `${ref(d)} declined`, lines: (d) => [`Your matter has been declined. The reason is shown in the application.`, `Reference: ${ref(d)}`], sms: (d) => `ZPS-OMS: ${ref(d)} has been declined. Sign in to see the reason.` },
+  ADMIN_TRANSFER: { subject: (d) => `Transfer notification ${ref(d)}`, lines: (d) => [`A transfer concerning you has been recorded. Details are in the application.`, `Reference: ${ref(d)}`], sms: (d) => `ZPS-OMS: a transfer notification (${ref(d)}) is available. Sign in for details.` },
+  ADMIN_APPOINTMENT: { subject: () => "ZPS-OMS appointment notification", lines: (d) => [`You have been appointed to an office${d.note ? `: ${d.note}` : ""}.`], sms: () => "ZPS-OMS: an appointment notification is available in your account." },
+  ADMIN_ACTING_EXPIRY: { subject: () => "Acting appointment ending", lines: (d) => [`An acting appointment ends soon${d.note ? ` (${d.note})` : ""}.`], sms: (d) => `ZPS-OMS: an acting appointment ends soon${d.note ? ` (${d.note})` : ""}. Sign in for details.` },
+  ADMIN_TRAINING: { subject: (d) => `Training notification ${ref(d)}`, lines: (d) => [`A training administration decision concerning you is available.`, `Reference: ${ref(d)}`], sms: () => "ZPS-OMS: a training notification is available in your account." },
+  ADMIN_MEETING_REMINDER: { subject: () => "Scheduled event reminder", lines: (d) => [`A scheduled administrative event is coming up${d.note ? ` (${d.note})` : ""}.`], sms: (d) => `ZPS-OMS reminder: a scheduled administrative event is coming up${d.note ? ` (${d.note})` : ""}.` },
+  ADMIN_STORES_FLEET_REMINDER: { subject: () => "Stores or fleet reminder", lines: (d) => [`A stores or fleet matter needs attention${d.note ? ` (${d.note})` : ""}.`], sms: () => "ZPS-OMS: a stores or fleet matter needs your attention. Sign in for details." },
+  ADMIN_BULK_NOTICE: { subject: () => "ZPS-OMS administrative notice", lines: (d) => [d.note ?? "An administrative notice is available."], sms: (d) => d.note ?? "ZPS-OMS administrative notice." },
+};
+
 const SYSTEM: Record<string, Template> = {
   SYSTEM_TEST: { subject: () => "ZPS-OMS test message", lines: () => ["This is a test message sent from the ZPS-OMS notification configuration page."], sms: () => "ZPS-OMS test message." },
 };
 
-export const TEMPLATES: Record<string, Template> = { ...DIR, ...DEPLOYMENT, ...SYSTEM };
+export const TEMPLATES: Record<string, Template> = { ...DIR, ...DEPLOYMENT, ...AUTH, ...ADMIN, ...SYSTEM };
 export type TemplateCode = keyof typeof TEMPLATES;
 
 /** Renders a template. `link` is the application path; `baseUrl` (setting) makes it absolute in email. */
@@ -131,4 +162,24 @@ export function render(code: string, d: TemplateData, link: string | null, baseU
     "Zambia Police Service — Operations Management System",
   ].join("\n");
   return { subject: t.subject(d).slice(0, 200), email, sms: t.sms(d).slice(0, 480) };
+}
+
+/** Placeholders an override may use. Anything else in braces is refused. */
+export const OVERRIDE_PLACEHOLDERS = ["reference", "date", "sender", "recipient", "note"] as const;
+const PLACEHOLDER_VALUE: Record<(typeof OVERRIDE_PLACEHOLDERS)[number], (d: TemplateData) => string> = {
+  reference: (d) => d.reference ?? "", date: (d) => d.reportingDate ?? "", sender: (d) => d.senderDesignation ?? "", recipient: (d) => d.recipientDesignation ?? "", note: (d) => d.note ?? "",
+};
+export function renderOverride(text: string, d: TemplateData): string {
+  return text.replace(/\{(reference|date|sender|recipient|note)\}/g, (_, k: (typeof OVERRIDE_PLACEHOLDERS)[number]) => PLACEHOLDER_VALUE[k](d)).replace(/\s+/g, " ").trim();
+}
+/** Words that indicate restricted content and must not appear in a configurable message. */
+const RESTRICTED = /\b(password|passcode|otp code|pin|route|position|convoy|schedule of|vvip|informant|intelligence|tactical|firearm|weapon|ammunition|investigation)\b/i;
+export function validateOverride(subject: string, sms: string) {
+  if (subject.trim().length < 3 || subject.trim().length > 200) throw new Error("Subject: 3 to 200 characters.");
+  if (sms.trim().length < 10 || sms.trim().length > 320) throw new Error("SMS text: 10 to 320 characters (at most two SMS).");
+  for (const t of [subject, sms]) {
+    const bad = [...t.matchAll(/\{([^}]*)\}/g)].map((m) => m[1]).filter((k) => !(OVERRIDE_PLACEHOLDERS as readonly string[]).includes(k));
+    if (bad.length) throw new Error(`Unknown placeholder {${bad[0]}}. Allowed: ${OVERRIDE_PLACEHOLDERS.map((p) => `{${p}}`).join(", ")}.`);
+    if (RESTRICTED.test(t)) throw new Error("The text contains a word that indicates restricted content; SMS and email point to the application only.");
+  }
 }

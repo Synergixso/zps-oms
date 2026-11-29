@@ -25,9 +25,15 @@ export interface EmailMessage { to: string; subject: string; text: string }
 export interface EmailResult { accepted: boolean; messageId: string | null; response: string }
 export interface EmailTransport { verify(): Promise<void>; send(m: EmailMessage): Promise<EmailResult> }
 
-/** Classified failure: `permanent` errors (bad credentials, rejected recipient) are not retried. */
+/**
+ * Classified channel failure.
+ *  - `permanent`: will not succeed on retry (bad credentials, rejected recipient, unapproved sender) — no retry storm.
+ *  - `accountLevel`: the provider account or service is the problem (key, credits, suspension, outage), not the
+ *    message — the gateway may switch to the fallback provider and technical administrators are alerted.
+ *  - `code`: the provider's error code, when it gives one (never contains secrets).
+ */
 export class ChannelError extends Error {
-  constructor(message: string, readonly permanent: boolean, readonly providerResponse?: string) { super(message); }
+  constructor(message: string, readonly permanent: boolean, readonly providerResponse?: string, readonly accountLevel = false, readonly code?: string) { super(message); }
 }
 
 const SETTINGS = ["smtp.host", "smtp.port", "smtp.security", "smtp.from_address", "smtp.from_name", "smtp.reply_to", "smtp.timeout_ms"];

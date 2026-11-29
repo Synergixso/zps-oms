@@ -14,6 +14,7 @@ import { audit } from "../domain/audit";
 import { addDays, newId, nowIso, notify, today, type NotificationCategory } from "../domain/core";
 import { applyDueChanges } from "../domain/org";
 import { applyDueAssignmentEvents, tenurePolicy } from "../domain/assignments";
+import { externalNotice } from "../domain/notifications";
 
 export interface JobResult { processed: number; message?: string }
 export interface JobDef { name: string; title: string; description: string; run: (db: DB) => Promise<JobResult> }
@@ -187,6 +188,7 @@ export const JOBS: JobDef[] = [
         for (const [kind, date, text] of items) {
           for (const u of await usersWithPermissionAt(db, "fleet.manage", v.custody_org_id)) {
             if (await notify(db, u, `${v.fleet_ref}: ${text}`, "Administrative fleet reminder.", `/app/fleet/${v.id}`, { category: "FLEET", dedupeKey: `fleet:${v.id}:${kind}:${date}` })) n++;
+            await externalNotice(db, u, "ADMIN_STORES_FLEET_REMINDER", { note: v.fleet_ref }, `fleet-rem:${v.id}:${kind}:${u}:${t}`, `/app/fleet/${v.id}`, "FLEET");
           }
         }
       }
@@ -349,6 +351,7 @@ export const JOBS: JobDef[] = [
       let n = 0;
       for (const e of due) {
         if (await notify(db, e.created_by, `Coming up: ${e.title}`, `${e.unit_name} · ${e.event_date}${e.start_time ? ` at ${e.start_time}` : ""}.`, `/app/calendar/${e.id}`, { category: "GENERAL", dedupeKey: `event-reminder:${e.id}` })) n++;
+        await externalNotice(db, e.created_by, "ADMIN_MEETING_REMINDER", { note: e.event_date }, `event-rem:${e.id}`, `/app/calendar/${e.id}`);
       }
       // Past events still marked scheduled: ask the creator to complete or cancel them (one task per event).
       const stale = await all<{ id: string; title: string; event_date: string; created_by: string }>(db,
@@ -461,6 +464,7 @@ export const JOBS: JobDef[] = [
         "SELECT x.id, p.title, x.acting_user_id, x.original_user_id, x.authorised_by, x.valid_to FROM acting_appointments x JOIN command_positions p ON p.id = x.position_id WHERE x.revoked_at IS NULL AND x.valid_to > ? AND x.valid_to <= ?", now, soon)) {
         for (const u of [a.acting_user_id, a.original_user_id, a.authorised_by].filter((x): x is string => !!x)) {
           if (await notify(db, u, `Acting appointment ends soon: ${a.title}`, `Ends ${a.valid_to.slice(0, 10)}. Record a new acting appointment if it must continue.`, "/app/command/acting", { dedupeKey: `act-exp:${a.id}:${u}` })) n++;
+          await externalNotice(db, u, "ADMIN_ACTING_EXPIRY", { note: `ends ${a.valid_to.slice(0, 10)}` }, `act-exp:${a.id}:${u}`, "/app/command/acting");
         }
       }
       for (const a of await all<{ id: string; position_id: string; acting_user_id: string }>(db,
@@ -485,10 +489,13 @@ export const JOBS: JobDef[] = [
   {
     name: "notifications.delivery-status",
     title: "SMS delivery status",
-    description: "Polls Beem for the delivery status of SMS accepted at least 5 minutes earlier (Africa's Talking reports arrive on the callback route instead).",
+    description: "Checks the status of submitted SMS and bulk batches (Smartfore send status: network acceptance only; Beem delivery reports; Africa's Talking reports arrive on the callback route), checks the Smartfore balance at most hourly and alerts technical administrators below the low-credit threshold, and expires unused verification codes.",
     run: async (db) => {
-      const { pollDeliveryStatus } = await import("../domain/notifications");
-      return { processed: await pollDeliveryStatus(db) };
+      const { pollDeliveryStatus, checkSmsBalance } = await import("../domain/notifications");
+      const { refreshBulkStatus } = await import("../domain/bulk-sms");
+      const { expireOtps } = await import("../domain/otp");
+      // Status of submitted SMS and bulk batches, hourly low-credit check, and expiry of unused verification codes.
+      return { processed: (await pollDeliveryStatus(db)) + (await refreshBulkStatus(db)) + (await checkSmsBalance(db)) + (await expireOtps(db)) };
     },
   },
   {

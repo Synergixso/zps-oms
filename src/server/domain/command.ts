@@ -38,6 +38,7 @@ import { PROHIBITED_TERMS, ROLE_BY_CODE } from "./catalogue";
 import { conflict, forbidden, invalid, newId, nextReference, notFound, notify, nowIso, today } from "./core";
 import { type Actor, can, hasPermission, requirePermission } from "./policy";
 import { isProduction } from "../lib/environment";
+import { externalNotice } from "./notifications";
 
 // ── Vocabulary ─────────────────────────────────────────────────────────────────────────────────────────
 /**
@@ -331,6 +332,7 @@ export async function appoint(db: DB, actor: Actor, input: { positionId: string;
     const prev = await one<{ id: string }>(db, "SELECT id FROM position_appointments WHERE position_id = ? AND ended_at IS NULL", p.id);
     if (prev) await run(db, "UPDATE position_appointments SET ended_at = ?, ended_by = ?, end_reason = 'Succeeded by a new appointment' WHERE id = ?", t, actor.userId, prev.id);
     await run(db, "INSERT INTO position_appointments (id, position_id, user_id, valid_from, authorising_ref, created_by, created_at) VALUES (?,?,?,?,?,?,?)", id, p.id, input.userId, t, input.authorisingRef.trim(), actor.userId, t);
+    await externalNotice(db, input.userId, "ADMIN_APPOINTMENT", { note: (await one<{ title: string }>(db, "SELECT title FROM command_positions WHERE id = ?", p.id))?.title }, `appoint:${id}`, "/app/command", "GENERAL", { type: "command_position", id: p.id });
     await audit(db, { actorId: actor.userId, action: "command.appoint", category: "IAM", entityType: "command_position", entityId: p.id, orgUnitId: p.org_unit_id,
       details: { user: input.userId, previousAppointment: prev?.id ?? null, authorisingRef: input.authorisingRef.trim() } });
   });

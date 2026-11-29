@@ -74,7 +74,7 @@ describe the code as it is; follow them for new work.
 ### Add an SMS or email provider
 1. Add a send function (and, if the provider offers one, a delivery-status function) in `src/server/integrations/sms.ts` (or a transport in `email.ts`), following the provider's
    official documentation (record the URLs in `docs/integrations/SMS_PROVIDERS.md`). Do not invent endpoints.
-2. Add it to `SmsProviderCode`, `smsProblems` and `sendSms`; add unit tests with a mocked `fetch` (`setSmsFetch`) or transport (`setEmailTransportFactory`).
+2. Add it to `SmsProviderCode`, `providerProblems` and `sendVia` (and to the configuration page's provider list); add unit tests with a mocked `fetch` (`setSmsFetch`) or transport (`setEmailTransportFactory`).
 
 ## 5. Testing
 

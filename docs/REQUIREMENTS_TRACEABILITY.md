@@ -106,3 +106,17 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | DEP-01 | Part V §21–23 | Deployment types, calendar-month defaults, no automatic termination | `domain/deployments.ts`, migration 027 | deployments 1–3 | Implemented |
 | DEP-02 | Part V §22, §24 | Notices: created, approved, reminders, commencement, extension, completion, recall, redeployment, cancellation | assignment hooks | deployments 3–7 | Implemented |
 | SEC-COM | Part VIII §30 | Unauthorised DIR, forwarding, deployment, cross-organisation, secret exposure, notification manipulation, escalation | domain guards | daily-reports 8–10; security-communications 1–5; notification-engine 12–14 | Implemented |
+
+## Smartfore Lending Bulk SMS and OTP integration (29 Nov 2026)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| SMF-01 | §2–3 | Endpoints per published API behind a replaceable adapter, with fallback | `integrations/sms.ts` | smartfore 2–5 | Implemented (real calls untested: no account) |
+| SMF-02 | §4 | Owner configuration, masked encrypted key, connection test, balance, last success/error, rate limit, statistics, history | `lib/secrets.ts`, `/app/platform/notifications` | smartfore 1–2 | Implemented |
+| SMF-03 | §5 | Approved sender ID enforced | `providerProblems` | smartfore 2 | Implemented |
+| SMF-04 | §6–7 | Templates A–D, short, no sensitive content, configurable | `notification-templates.ts`, overrides | smartfore 10–11; notification-engine 1 | Implemented |
+| SMF-05 | §8 | Controlled bulk SMS: scope, preview, count, credit estimate, confirmation, send ids, status | `domain/bulk-sms.ts`, `/app/communications/bulk` | smartfore 7 | Implemented (roles pending confirmation) |
+| SMF-06 | §9 | OTP send/verify, reasons, throttling, no stored code, phone verification without authority | `domain/otp.ts`, profile | smartfore 8–9 | Implemented |
+| SMF-07 | §10 | Network-acceptance statuses; never DELIVERED | engine, migration 029 | smartfore 3 | Implemented |
+| SMF-08 | §11–14 | Channel independence, idempotency, limits, error classes, alerts, low credit | engine, jobs | smartfore 4–6; notification-engine 2–7 | Implemented |
+| SMF-09 | §15, §19.16 | Production activation blocked pending approvals | activation checklist | review | Implemented |

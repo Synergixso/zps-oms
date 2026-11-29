@@ -33,6 +33,10 @@ Reviewed 26 November 2026 against the code, the test evidence in `docs/evidence/
 - **DIR format and deadline.** The official DIR format and submission time were not supplied. No mandatory categories were invented, and the deadline is empty, so no deadline reminders are sent until it is set.
 - **DIR attachments.** Not available until an approved malware-scanning solution exists (#12); supporting reference numbers are allowed instead.
 - **DIR routing for officers without an office.** These reports go to the configured receiving office, or else the head office of the nearest unit with offices. Where the Service wants a different office, configure it per unit.
+- **Smartfore (DEC-110).** No provider account, approved sender ID or credits are available yet, so real SMS and OTP have not been tested; automated tests use a mocked provider. Smartfore confirms network acceptance only, never handset delivery. Production activation is blocked until provider verification, sender-ID approval and institutional approval are recorded.
+- **Bulk SMS roles.** `comms.bulk.send` is granted to Commissioner – Operations HQ, Formation Commanding Officer and OC District pending the Service's confirmation.
+- **Privileged MFA.** SMS OTP is not an approved factor on its own for privileged roles. Multi-factor authentication for privileged accounts (authenticator app or hardware key) is not implemented and awaits an institutional decision.
+- **One sender ID.** A single sender ID setting serves the primary and fallback providers.
 - **Domain functions without a page.** `technical.endTechnical` (ending a technical post appointment) and `training.trainingHistory` exist in the domain layer but are not yet exposed in the interface (audit finding A-6).
 
 ## 3. Quality and testing gaps

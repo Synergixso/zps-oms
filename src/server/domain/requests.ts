@@ -17,6 +17,7 @@ import { audit } from "./audit";
 import { REQUEST_CATEGORIES } from "./catalogue";
 import { conflict, forbidden, invalid, newId, nextReference, notFound, notify, nowIso, addDays, tenantOf } from "./core";
 import { type Actor, HQ_ID, can, canApprove, requirePermission, scopeFor } from "./policy";
+import { externalNotice } from "./notifications";
 
 export const REQUEST_STATUSES = ["DRAFT", "SUBMITTED", "UNDER_REVIEW", "RETURNED", "APPROVED", "REJECTED", "IN_PROGRESS", "COMPLETED", "CLOSED", "CANCELLED"] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
@@ -445,7 +446,13 @@ export async function performAction(db: DB, actor: Actor, id: string, action: Re
       newId("rqa"), id, actor.userId, action, r.status, to, level, reason || null, r.workflow_version,
       action === "APPROVE" ? `APR-${r.reference}-L${level}` : null, t,
     );
-    for (const [u, title, body] of notes) await notify(db, u, title, body, link);
+    for (const [u, title, body] of notes) {
+      await notify(db, u, title, body, link);
+      // Email/SMS for the notices the workflow sends to its authorised recipients (DEC-110).
+      const template = /^Approval required/.test(title) ? "ADMIN_APPROVAL_PENDING" : / submitted$/.test(title) ? "ADMIN_REQUEST_RECEIVED"
+        : / approved$/.test(title) ? "ADMIN_APPROVAL_GRANTED" : / rejected$/.test(title) ? "ADMIN_APPROVAL_DECLINED" : null;
+      if (template) await externalNotice(db, u, template, { reference: r.reference }, `req:${id}:${action}:${r.row_version}:${u}`, link, "APPROVAL", { type: "admin_request", id });
+    }
     await audit(db, {
       actorId: actor.userId, action: `request.${action.toLowerCase()}`, category: "BUSINESS", entityType: "admin_request", entityId: id,
       orgUnitId: r.origin_org_id, details: { reference: r.reference, from: r.status, to, level, workflowVersion: r.workflow_version },

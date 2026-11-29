@@ -245,6 +245,7 @@ export async function submitReport(db: DB, actor: Actor, id: string): Promise<Da
     await audit(c, { actorId: actor.userId, action: resubmit ? "dir.resubmit" : "dir.submit", category: "BUSINESS", entityType: "daily_report", entityId: id, orgUnitId: r.origin_unit_id,
       details: { reference: r.reference, via: routing.via, primary: routing.primary.map((p) => p.positionId), parallel: routing.parallel.map((p) => p.positionId) } });
     const fresh = (await one<DailyReport>(c, `${SELECT} WHERE d.id = ?`, id))!;
+    if (!resubmit) await notifyReporter(c, fresh, "DIR_SUBMISSION_CONFIRMED", `submitted:${fresh.submissions}`);
     for (const p of [...routing.primary, ...routing.parallel]) {
       await notifyOffice(c, p.positionId, actor.userId, resubmit ? "DIR_RESUBMITTED" : "DIR_SUBMITTED", fresh, `${resubmit ? "resubmit" : "submit"}:${fresh.submissions}`);
       await receiptNotices(c, fresh, p.positionId);

@@ -17,10 +17,10 @@ Application stage: **production candidate** for the previously approved scope. I
 
 | Measure (baseline) | Value |
 |---|---|
-| Implementation percentage (all approved criteria, weighted) | **55.7 %** |
-| Verification percentage (all approved criteria, weighted) | **55.2 %** |
-| Implementation of work that can be done without external dependencies | 61.5 % |
-| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 151 · 76 · 0 · 6 · 51 · 18 |
+| Implementation percentage (all approved criteria, weighted) | **54.2 %** |
+| Verification percentage (all approved criteria, weighted) | **53.7 %** |
+| Implementation of work that can be done without external dependencies | 59.6 % |
+| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 155 · 76 · 0 · 6 · 55 · 18 |
 | Modules (of 17): fully implemented · partially · not developed | 8 · 9 · 0 |
 | Role dashboards implemented (of 31) | 31 |
 | Role back offices fully implemented and verified (of 31), including command pages where required | 16 |
@@ -29,10 +29,10 @@ Application stage: **production candidate** for the previously approved scope. I
 
 | Measure (current) | Value |
 |---|---|
-| Implementation percentage (all approved criteria, weighted) | **90.9 %** |
-| Verification percentage (all approved criteria, weighted) | **90.7 %** |
+| Implementation percentage (all approved criteria, weighted) | **91.2 %** |
+| Verification percentage (all approved criteria, weighted) | **90.9 %** |
 | Implementation of work that can be done without external dependencies | 99.7 % |
-| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 151 · 133 · 0 · 1 · 1 · 16 |
+| Criteria: total · implemented and tested · implemented not tested · partial · not developed · blocked | 155 · 137 · 0 · 1 · 1 · 16 |
 | Modules (of 17): fully implemented · partially · not developed | 17 · 0 · 0 |
 | Role dashboards implemented (of 31) | 31 |
 | Role back offices fully implemented and verified (of 31), including command pages where required | 31 |
@@ -55,7 +55,7 @@ How the percentages are calculated: every approved requirement is broken into ac
 | 10 | Fleet and Transport Administration | Fully implemented (external items blocked) | 3 | 2 | 0 | 0 | 1 | 83.3 % | 83.3 % | 16.7 % |
 | 11 | General Asset and Equipment Accountability | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
 | 12 | Management Dashboards and Reporting | Partially implemented | 3 | 2 | 0 | 1 | 0 | 66.7 % | 66.7 % | 33.3 % |
-| 13 | Notifications, Tasks and Reminders | Partially implemented | 2 | 1 | 0 | 1 | 0 | 60.0 % | 60.0 % | 40.0 % |
+| 13 | Notifications, Tasks and Reminders | Partially implemented | 6 | 1 | 0 | 5 | 0 | 18.8 % | 18.8 % | 81.3 % |
 | 14 | Audit and Compliance Management | Fully implemented (external items blocked) | 4 | 3 | 0 | 0 | 1 | 80.0 % | 80.0 % | 20.0 % |
 | 15 | Platform Administration and System Monitoring | Partially implemented | 4 | 2 | 0 | 1 | 1 | 54.5 % | 54.5 % | 45.5 % |
 | 16 | Administrative Scheduling and Availability | Partially implemented | 2 | 1 | 1 | 0 | 0 | 80.0 % | 80.0 % | 20.0 % |
@@ -82,7 +82,7 @@ How the percentages are calculated: every approved requirement is broken into ac
 | 10 | Fleet and Transport Administration | Fully implemented (external items blocked) | 3 | 2 | 0 | 0 | 1 | 83.3 % | 83.3 % | 16.7 % |
 | 11 | General Asset and Equipment Accountability | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
 | 12 | Management Dashboards and Reporting | Fully implemented | 3 | 3 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
-| 13 | Notifications, Tasks and Reminders | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
+| 13 | Notifications, Tasks and Reminders | Fully implemented | 6 | 6 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
 | 14 | Audit and Compliance Management | Fully implemented (external items blocked) | 4 | 3 | 0 | 0 | 1 | 80.0 % | 80.0 % | 20.0 % |
 | 15 | Platform Administration and System Monitoring | Fully implemented (external items blocked) | 4 | 3 | 0 | 0 | 1 | 72.7 % | 72.7 % | 27.3 % |
 | 16 | Administrative Scheduling and Availability | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
@@ -149,6 +149,10 @@ How the percentages are calculated: every approved requirement is broken into ac
 | M12-3 | Management Dashboards and Reporting | Command and reporting dashboards for the command chain (Part 8) | 3 | Not developed | Implemented and tested | command panel on every office holder's dashboard; `/app/command` overview; browser |
 | M13-1 | Notifications, Tasks and Reminders | In-application notifications, preferences, tasks; 16 reminder jobs | 3 | Implemented and tested | Implemented and tested | `notifications`, `automation-platform` |
 | M13-2 | Notifications, Tasks and Reminders | Directive and report notifications and reminders (Part 12) | 2 | Not developed | Implemented and tested | notifications on issue, receipt, return, forward, closure and conflicts; three reminder jobs; Tests C, H, J |
+| M13-3 | Notifications, Tasks and Reminders | Email and SMS channels: unified engine, outbox, independent channels, retries, delivery receipts, owner-only configuration (DEC-107) | 3 | Not developed | Implemented and tested | `notification-engine` 14 tests (mocked providers); channels disabled until configured; real delivery untested (no credentials) |
+| M13-4 | Notifications, Tasks and Reminders | Daily Incident Report from the grassroots to the IG: submission, routing, review actions, accountability, reminders (DEC-108) | 3 | Not developed | Implemented and tested | `daily-reports` 14 tests; `e2e/daily-reports.spec.ts`; format and deadline pending the Service |
+| M13-5 | Notifications, Tasks and Reminders | Deployment notifications: types, calendar-month durations, recall, revised dates, reminders (DEC-109) | 2 | Not developed | Implemented and tested | `deployments` 7 tests |
+| M13-6 | Notifications, Tasks and Reminders | Smartfore Lending Bulk SMS gateway, OTP, encrypted credentials, bulk SMS, configurable templates (DEC-110) | 3 | Not developed | Implemented and tested | `smartfore` 11 tests (mocked provider); real SMS/OTP untested pending provider verification, sender ID and credits; production activation blocked pending approvals |
 | M14-1 | Audit and Compliance Management | Hash-chained append-only audit; verification | 3 | Implemented and tested | Implemented and tested | `audit-chain`; `npm run verify:audit` |
 | M14-2 | Audit and Compliance Management | Before/after values, approval references, refused access audited | 3 | Implemented and tested | Implemented and tested | `transactions` |
 | M14-3 | Audit and Compliance Management | Audit explorer, record history, security events (paged) | 2 | Implemented and tested | Implemented and tested | `paging` |
@@ -255,12 +259,12 @@ Checks per role (weight): dashboard (3), sidebar (2), figures (2), quick actions
 
 | # | Role | Tier | Scope | Nav entries | Figures | Accounts audited | Rendered / refused / 404 / errors | Baseline impl. · verif. | Current impl. · verif. | Remaining |
 |--:|---|:-:|---|--:|--:|--:|---|---|---|---|
-| 01 | Superadmin | 1 | National Headquarters (platform-wide) | 13 | 6 | 2 | 86 / 124 / 50 / 0 | 100.0 % · 100.0 % | 100.0 % · 100.0 % | — |
+| 01 | Superadmin | 1 | National Headquarters (platform-wide) | 14 | 6 | 2 | 86 / 124 / 50 / 0 | 100.0 % · 100.0 % | 100.0 % · 100.0 % | — |
 | 02 | Inspector General of Police (IG) | 1 | National Headquarters | 12 | 6 | 2 | 109 / 110 / 41 / 0 | 81.3 % · 81.3 % | 100.0 % · 100.0 % | — |
 | 03 | Deputy Inspector General of Police - Operations (DIG Operations) | 1 | Office of the DIG Operations, National Headquarters | 21 | 6 | 1 | 90 / 35 / 5 / 0 | 81.3 % · 81.3 % | 100.0 % · 100.0 % | — |
 | 04 | Commissioner – Operations HQ | 1 | Operations Headquarters | 22 | 6 | 2 | 196 / 60 / 4 / 0 | 81.3 % · 81.3 % | 100.0 % · 100.0 % | — |
 | 05 | Deputy Commissioner – Operations HQ | 1 | Operations Headquarters | 16 | 6 | 3 | 222 / 114 / 54 / 0 | 81.3 % · 81.3 % | 100.0 % · 100.0 % | — |
-| 06 | System Administrator – HQ Tech | 1 | National Headquarters (technical) | 8 | 6 | 1 | 38 / 67 / 25 / 0 | 100.0 % · 100.0 % | 100.0 % · 100.0 % | — |
+| 06 | System Administrator – HQ Tech | 1 | National Headquarters (technical) | 9 | 6 | 1 | 38 / 67 / 25 / 0 | 100.0 % · 100.0 % | 100.0 % · 100.0 % | — |
 | 07 | National Police Intelligence Officer | 1 | National Headquarters (intelligence liaison administration) | 12 | 6 | 1 | 33 / 71 / 26 / 0 | 100.0 % · 100.0 % | 100.0 % · 100.0 % | — |
 | 08 | Divisional/Unit System Administrator (Tech) | 2 | Assigned Provincial Division or Unit/Formation only | 5 | 4 | 2 | 66 / 142 / 52 / 0 | 100.0 % · 100.0 % | 100.0 % · 100.0 % | — |
 | 09 | Formation Commanding Officer | 2 | Provincial Division or Unit/Formation (commanding officer) | 19 | 6 | 4 | 268 / 161 / 91 / 0 | 81.3 % · 81.3 % | 100.0 % · 100.0 % | — |

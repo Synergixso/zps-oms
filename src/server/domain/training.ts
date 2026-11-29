@@ -18,6 +18,7 @@ import { audit } from "./audit";
 import { addDays, conflict, forbidden, invalid, newId, nextReference, notFound, notify, nowIso, today } from "./core";
 import { type Actor, can, hasPermission, requirePermission, scopeFor } from "./policy";
 import { officesHeld, screen } from "./command";
+import { externalNotice } from "./notifications";
 
 export const TRAINING_CATEGORY = {
   INDUCTION: "Induction", PUBLIC_ORDER: "Public order", LEADERSHIP: "Leadership and command", ADMINISTRATION: "Administration and HR",
@@ -263,6 +264,7 @@ export async function decideNomination(db: DB, actor: Actor, id: string, approve
   }
   await moveNomination(db, actor, n, approve ? "APPROVED" : "REJECTED", { decided_by: actor.userId, decision_note: note?.trim() || null }, "decide");
   await notify(db, n.nominated_by, `Nomination ${n.reference} ${approve ? "approved" : "rejected"}`, note ?? "", "/app/training?tab=nominations");
+  await externalNotice(db, n.nominated_by, "ADMIN_TRAINING", { reference: n.reference }, `training-nom:${n.reference}:${approve ? "A" : "R"}`, "/app/training?tab=nominations");
 }
 
 export async function withdrawNomination(db: DB, actor: Actor, id: string, note: string) {

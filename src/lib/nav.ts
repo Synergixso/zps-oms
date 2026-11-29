@@ -91,6 +91,7 @@ export const NAV: NavGroup[] = [
     // or by the office held, and every page and domain function re-checks on the server.
     label: "Portfolios",
     items: [
+      { href: "/app/communications/bulk", label: "Bulk SMS", icon: "send", any: ["comms.bulk.send"] },
       { href: "/app/training", label: "Training and development", icon: "star", any: ["training.view"], alsoOffices: ["DIG_ADMINISTRATION"] },
       { href: "/app/operations", label: "Operations administration", icon: "flow", any: ["opsadmin.view"] },
       { href: "/app/operations/security-services", label: "Mining security services", icon: "handshake", any: ["secservice.view"] },

@@ -1,5 +1,7 @@
 # SMS providers
 
+Smartfore Lending Bulk SMS is the first configured gateway: see [SMARTFORE_BULK_SMS.md](SMARTFORE_BULK_SMS.md). The adapters below are available as alternatives or as the fallback provider.
+
 Code: `src/server/integrations/sms.ts`. Both adapters were written to the providers' official documentation, read on
 29 Nov 2026. Nothing beyond these documents is assumed. Re-check the documents before going live, as providers change
 their APIs.

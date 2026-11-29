@@ -70,6 +70,7 @@ export const PAGE_HELP: Record<string, string> = {
   "/app/security": "Security events, sessions, authentication history and lockouts.",
   "/app/workflows": "Versioned approval chains and workflow definitions.",
   "/app/platform": "System health, automation jobs, backups and restore drills.",
+  "/app/communications/bulk": "Controlled administrative bulk SMS to officers in your scope: compose, preview the recipients and credit estimate, confirm, and follow each batch's provider status.",
   "/app/dir": "Your Daily Incident Report: submit today's report (with incidents, or no reportable incident), see where it goes, and follow its progress up to the office of the Inspector General.",
   "/app/dir/inbox": "Daily Incident Reports received by your offices: acknowledge, comment, return for correction, forward or escalate, or record the decision that completes the cycle.",
   "/app/dir/coverage": "Daily reporting accountability for your office's scope: expected, reported, outstanding and explained reports; record explanations for officers who report to you.",
