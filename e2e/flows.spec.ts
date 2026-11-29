@@ -117,6 +117,9 @@ test("roster: accept a contribution, build the roster from registry records, pri
   await page.waitForURL(/\/app\/rosters\/rv_/);
   await expect(page.getByText("6 officers")).toBeVisible();
   await expect(page.getByText("valid").first()).toBeVisible();
+  // Let the client-side navigation started by the build action settle; otherwise page.goto below races it and one of
+  // the two navigations is aborted (net::ERR_ABORTED; the server logs the cut-off stream).
+  await page.waitForLoadState("networkidle");
   const rosterUrl = page.url();
   await page.goto(`${rosterUrl}/print`);
   await expect(page.getByText(/Synthetic demonstration data — not an official record/i)).toBeVisible();
