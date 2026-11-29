@@ -29,8 +29,8 @@ export default async function DirCoverage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader eyebrow="Daily reporting" title="Daily reporting coverage" description={`${office.title}${office.national ? " · Service-wide view" : ""} · ${fmtDate(c.date)}`} />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2 text-sm">
-        <label className="flex flex-col"><span className="text-[12px] font-semibold">Office</span>
-          <select name="office" defaultValue={office.positionId} className="rounded border border-line-2 px-2 py-1">{offices.map((o) => <option key={o.positionId} value={o.positionId}>{o.title}</option>)}</select></label>
+        <label className="flex min-w-0 max-w-full flex-col"><span className="text-[12px] font-semibold">Office</span>
+          <select name="office" defaultValue={office.positionId} className="w-full max-w-full truncate rounded border border-line-2 px-2 py-1">{offices.map((o) => <option key={o.positionId} value={o.positionId}>{o.title}</option>)}</select></label>
         <label className="flex flex-col"><span className="text-[12px] font-semibold">Date</span><input type="date" name="date" defaultValue={c.date} className="rounded border border-line-2 px-2 py-1" /></label>
         <button className="rounded border border-line-2 px-3 py-1 font-semibold">Show</button>
       </form>

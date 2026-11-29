@@ -72,7 +72,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         <Card title="Secrets (environment variables)" subtitle="Values are never shown or stored in the database">
           <DL items={Object.entries(cfg.secrets).map(([k, v]) => [k, <Badge key={k} status={v ? "ACTIVE" : "PENDING"} label={yesNo(v)} />])} />
           <p className="mt-3 text-[12.5px] text-ink-2">Set these in <code>.env.local</code> (development) or the server environment, then restart the application. The Africa&apos;s Talking delivery-report URL is
-            <code className="mx-1">{(cfg.appBaseUrl || "https://<server>")}/api/notifications/sms/africastalking/&lt;ZPS_SMS_CALLBACK_TOKEN&gt;</code> (at least 32 random characters).</p>
+            <code className="mx-1 break-all">{(cfg.appBaseUrl || "https://<server>")}/api/notifications/sms/africastalking/&lt;ZPS_SMS_CALLBACK_TOKEN&gt;</code> (at least 32 random characters).</p>
         </Card>
         <Card title="Readiness">
           {cfg.smtpProblems.length === 0 && cfg.smsProblems.length === 0 ? <Notice tone="ok">Both channels are configured.</Notice> : (
