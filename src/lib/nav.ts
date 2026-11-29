@@ -10,6 +10,8 @@ export interface NavItem {
   officeTypes?: string[];
   /** Also shown to holders of these office types even without the permissions (executive appointments, DEC-088). */
   alsoOffices?: string[];
+  /** Shown only to users who hold at least one command office (any type). */
+  requiresOffice?: true;
 }
 export interface NavGroup {
   label: string;
@@ -71,6 +73,17 @@ export const NAV: NavGroup[] = [
       { href: "/app/command/acting", label: "Acting appointments", icon: "userCircle", any: [] },
       { href: "/app/command/conflicts", label: "Command conflicts", icon: "scale", any: [] },
       { href: "/app/command/structure", label: "Command structure", icon: "sitemap", any: ["command.structure.view"] },
+    ],
+  },
+  {
+    // Daily Incident Reports (DEC-108). Appended by the layout for officers who may report and for office holders;
+    // eligibility, routing and office authority are re-checked by every page and domain function.
+    label: "Daily Incident Reports",
+    items: [
+      { href: "/app/dir", label: "My daily reports", icon: "fileEdit", any: [] },
+      { href: "/app/dir/inbox", label: "Reports received", icon: "inbox", any: [], requiresOffice: true },
+      { href: "/app/dir/coverage", label: "Reporting coverage", icon: "chart", any: [], requiresOffice: true },
+      { href: "/app/dir/settings", label: "Reporting settings", icon: "wrench", any: ["platform.configure", "command.structure.manage"] },
     ],
   },
   {

@@ -62,7 +62,7 @@ const routes = [
   "/app/reports", "/app/reports/REQ_STATUS_BY_ORG", "/app/reports/FLEET_MAINTENANCE", "/app/reports/ASSET_ACCOUNTABILITY",
   "/app/org", "/app/org/org_taz", "/app/org/changes",
   "/app/admin/users", `/app/admin/users/${R.firstUser}`, "/app/admin/roles", "/app/admin/reviews",
-  "/app/audit", "/app/security", "/app/workflows", "/app/platform", "/app/platform/notifications",
+  "/app/audit", "/app/security", "/app/workflows", "/app/platform", "/app/platform/notifications", "/app/dir", "/app/dir/inbox", "/app/dir/coverage", "/app/dir/settings",
   "/app/messages", "/app/notifications", "/app/profile", "/app/help",
   "/app/personnel", "/app/personnel/new", `/app/personnel/${R.perKit}`, `/app/personnel/${R.perLsk}`, "/app/personnel/export",
   "/app/manpower", "/app/manpower/new", `/app/manpower/${R.mprCb}`, `/app/manpower/${R.mprHq}`, "/app/manpower/contributions", `/app/manpower/contributions/${R.contrib}`,

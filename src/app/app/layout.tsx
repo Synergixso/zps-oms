@@ -7,6 +7,7 @@ import { signOut, switchContext } from "@/server/actions/auth";
 import { NAV, NAV_ITEMS, type NavItem } from "@/lib/nav";
 import { workspaceFor } from "@/server/domain/workspaces";
 import { officesHeld } from "@/server/domain/command";
+import { reporterOf } from "@/server/domain/daily-reports";
 import { Breadcrumbs, SideNav, UserMenu } from "@/components/shell";
 import { Crest } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -29,11 +30,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const held = await officesHeld(getDb(), actor);
   const holdsOffice = held.length > 0;
   const heldTypes = new Set(held.map((h) => h.positionType));
-  const allowed = (i: NavItem) => ((i.any.length === 0 || i.any.some((p) => hasPermission(actor, p))) && (!i.officeTypes || i.officeTypes.some((t) => heldTypes.has(t))))
-    || Boolean(i.alsoOffices?.some((t) => heldTypes.has(t)));
+  const allowed = (i: NavItem) => (((i.any.length === 0 || i.any.some((p) => hasPermission(actor, p))) && (!i.officeTypes || i.officeTypes.some((t) => heldTypes.has(t))))
+    || Boolean(i.alsoOffices?.some((t) => heldTypes.has(t)))) && (!i.requiresOffice || holdsOffice);
   const commandGroup = NAV.find((g) => g.label === "Command and reporting")!;
   const portfolioGroup = NAV.find((g) => g.label === "Portfolios")!;
-  const withCommand = [...source.filter((g) => g.label !== "Command and reporting" && g.label !== "Portfolios"), portfolioGroup, ...(holdsOffice ? [commandGroup] : [])];
+  // Daily Incident Reports: officers who may report see "My daily reports"; office holders also see what they receive.
+  const dirGroup = NAV.find((g) => g.label === "Daily Incident Reports")!;
+  const mayReport = (await reporterOf(getDb(), actor)).ok;
+  const dirItems = { ...dirGroup, items: dirGroup.items.filter((i) => i.href !== "/app/dir" || mayReport) };
+  const withCommand = [...source.filter((g) => g.label !== "Command and reporting" && g.label !== "Portfolios" && g.label !== "Daily Incident Reports"), portfolioGroup, ...(holdsOffice ? [commandGroup] : []), dirItems];
   const groups = withCommand.map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length);
   const role = primaryRole(actor);
   const pa = primaryAssignment(actor);

@@ -492,6 +492,24 @@ export const JOBS: JobDef[] = [
     },
   },
   {
+    name: "dir.reminders",
+    title: "Daily Incident Report deadline reminders",
+    description: "Before and after the configured daily deadline (Africa/Lusaka), reminds officers who have not reported and tells receiving offices how many reports are outstanding. Exempted officers are not reminded. Does nothing while no deadline is configured (DEC-108).",
+    run: async (db) => {
+      const { runDeadlineReminders } = await import("../domain/daily-reports");
+      return { processed: await runDeadlineReminders(db) };
+    },
+  },
+  {
+    name: "dir.acknowledgement-reminders",
+    title: "Daily Incident Report acknowledgement reminders",
+    description: "Reminds receiving offices of Daily Incident Reports not acknowledged within dir.ack_reminder_hours (once per office, report and day).",
+    run: async (db) => {
+      const { runAcknowledgementReminders } = await import("../domain/daily-reports");
+      return { processed: await runAcknowledgementReminders(db) };
+    },
+  },
+  {
     name: "system.housekeeping",
     title: "Session and log housekeeping",
     description: "Removes expired sessions and sign-in attempt records older than 90 days.",
