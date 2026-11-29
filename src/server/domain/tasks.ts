@@ -2,6 +2,7 @@
  * M13 — Notifications, tasks and administrative reminders (in-application only).
  * Every function acts only on the signed-in user's own notifications, tasks and preferences.
  */
+import crypto from "node:crypto";
 import type { DB } from "../db/connection";
 import { all, one, run } from "../db/connection";
 import { audit } from "./audit";
@@ -65,4 +66,15 @@ export async function savePreferences(db: DB, actor: Actor, enabled: string[]) {
     await run(db, "INSERT INTO notification_preferences (user_id, category, enabled) VALUES (?,?,?) ON DUPLICATE KEY UPDATE enabled = VALUES(enabled)", actor.userId, c, on);
   }
   await audit(db, { actorId: actor.userId, action: "notification.preferences.update", category: "CONFIG", details: { enabled } });
+}
+
+/**
+ * Creates a system-raised task once (idempotent on `sourceKey`, which must therefore identify the recipient too).
+ * Used by domain services that route follow-up work to an administrator, e.g. a missing contact detail. Returns true
+ * when a new task was created.
+ */
+export async function createTaskOnce(db: DB, t: { userId: string; title: string; body?: string; link?: string; category?: NotificationCategory; dueDate?: string | null; sourceKey: string }) {
+  const r = await run(db, `INSERT IGNORE INTO administrative_tasks (id, user_id, title, body, link, category, due_date, status, source_key, created_by, created_at) VALUES (?,?,?,?,?,?,?, 'OPEN', ?, NULL, ?)`,
+    `tsk_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`, t.userId, t.title.slice(0, 200), t.body?.slice(0, 500) ?? null, t.link ?? null, t.category ?? "GENERAL", t.dueDate ?? null, t.sourceKey.slice(0, 160), nowIso());
+  return r.changes > 0;
 }

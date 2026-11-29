@@ -70,6 +70,7 @@ export const PAGE_HELP: Record<string, string> = {
   "/app/security": "Security events, sessions, authentication history and lockouts.",
   "/app/workflows": "Versioned approval chains and workflow definitions.",
   "/app/platform": "System health, automation jobs, backups and restore drills.",
+  "/app/platform/notifications": "Email and SMS notification channels: configuration by the platform owner (secrets stay in the server environment), test messages, and the delivery log with retries and failures.",
 };
 
 const DOMAIN_LABEL: Record<string, string> = {

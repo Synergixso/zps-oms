@@ -473,6 +473,25 @@ export const JOBS: JobDef[] = [
     },
   },
   {
+    name: "notifications.dispatch",
+    title: "Email and SMS dispatch",
+    description: "Sends queued email and SMS deliveries through the configured providers, retries failed ones with exponential back-off, marks deliveries permanently failed after the maximum attempts and recovers deliveries left in progress by a stopped process (DEC-107). Does nothing while both channels are disabled.",
+    run: async (db) => {
+      const { dispatchDue } = await import("../domain/notifications");
+      const r = await dispatchDue(db, 100);
+      return { processed: r.sent + r.retry + r.failed, message: `sent ${r.sent}, retry ${r.retry}, permanently failed ${r.failed}, recovered ${r.recovered}` };
+    },
+  },
+  {
+    name: "notifications.delivery-status",
+    title: "SMS delivery status",
+    description: "Polls Beem for the delivery status of SMS accepted at least 5 minutes earlier (Africa's Talking reports arrive on the callback route instead).",
+    run: async (db) => {
+      const { pollDeliveryStatus } = await import("../domain/notifications");
+      return { processed: await pollDeliveryStatus(db) };
+    },
+  },
+  {
     name: "system.housekeeping",
     title: "Session and log housekeeping",
     description: "Removes expired sessions and sign-in attempt records older than 90 days.",

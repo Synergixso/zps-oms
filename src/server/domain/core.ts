@@ -70,6 +70,7 @@ export const NOTIFICATION_CATEGORIES = {
   FLEET: "Fleet maintenance",
   ASSET: "Asset inspections and returns",
   ACCOUNT: "My account and access",
+  DAILY_REPORT: "Daily Incident Reports",
   SYSTEM: "Platform and backups",
 } as const;
 export type NotificationCategory = keyof typeof NOTIFICATION_CATEGORIES;

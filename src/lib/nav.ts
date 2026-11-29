@@ -128,6 +128,7 @@ export const NAV: NavGroup[] = [
       { href: "/app/security", label: "Security events", icon: "shield", any: ["security.view"] },
       { href: "/app/workflows", label: "Workflow definitions", icon: "flow", any: ["workflow.view"] },
       { href: "/app/platform", label: "System health", icon: "server", any: ["platform.view"] },
+      { href: "/app/platform/notifications", label: "Email and SMS", icon: "server", any: ["platform.view"] },
     ],
   },
 ];
