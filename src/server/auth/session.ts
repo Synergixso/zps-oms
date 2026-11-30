@@ -1,3 +1,9 @@
+/**
+ * Request-level authentication for pages and actions. `getActor` resolves the session cookie to an Actor (roles,
+ * scope, offices) and applies due effective-dated changes; `requireActor` additionally redirects to sign-in, enforces
+ * the forced password change at first sign-in and maintenance mode. Authorisation of what the actor may do is NOT
+ * decided here: it is enforced by the domain layer on every call.
+ */
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";

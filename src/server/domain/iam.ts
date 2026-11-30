@@ -70,6 +70,7 @@ async function requireSupport(db: DB, actor: Actor, userId: string) {
   }
 }
 import { hashPassword, temporaryPassword } from "./auth";
+import { externalNotice } from "./notifications";
 
 export interface UserRow {
   id: string;
@@ -269,6 +270,7 @@ export async function assignRole(db: DB, actor: Actor, input: z.input<typeof ass
     await audit(db, { actorId: actor.userId, action: "iam.grant.assign", category: "IAM", entityType: "user", entityId: d.userId, orgUnitId: d.orgUnitId,
       details: { role: d.roleCode, validTo: d.validTo || null, privileged: PRIVILEGED_ROLES.includes(d.roleCode as RoleCode), resolvedReassignment: flags.map((f) => f.role_code) } });
     await notify(db, d.userId, "Access granted", `${role.name} access has been assigned to your account.`, "/app/profile");
+    await externalNotice(db, d.userId, "AUTH_ACCESS_GRANTED", { note: role.name }, `iam:grant:${id}`, "/app/profile", "ACCOUNT");
   });
   return id;
 }
@@ -284,6 +286,7 @@ export async function revokeAssignment(db: DB, actor: Actor, assignmentId: strin
   await tx(db, async (db) => {
     await run(db, "UPDATE role_assignments SET revoked_at = ?, revoked_by = ?, revoke_reason = ? WHERE id = ?", nowIso(), actor.userId, reason.trim(), assignmentId);
     await audit(db, { actorId: actor.userId, action: "iam.grant.revoke", category: "IAM", entityType: "user", entityId: a.user_id, orgUnitId: a.org_unit_id, details: { role: a.role_code, reason } });
+    await externalNotice(db, a.user_id, "AUTH_ACCESS_REVOKED", {}, `iam:revoke:${assignmentId}`, "/app/profile", "ACCOUNT");
   });
 }
 
@@ -350,6 +353,7 @@ export async function setUserStatus(db: DB, actor: Actor, rawUserId: string, sta
       await run(db, "UPDATE delegations SET revoked_at = ?, revoked_by = ? WHERE user_id = ? AND revoked_at IS NULL", nowIso(), actor.userId, userId);
     }
     await audit(db, { actorId: actor.userId, action: `iam.user.${status.toLowerCase()}`, category: "IAM", entityType: "user", entityId: userId, details: { from: u.status, to: status, reason } });
+    if (status === "SUSPENDED") await externalNotice(db, userId, "AUTH_ACCOUNT_SUSPENDED", {}, `iam:suspended:${userId}:${Date.now()}`, null, "ACCOUNT");
   });
 }
 
@@ -415,6 +419,7 @@ export async function decideReviewItem(db: DB, actor: Actor, itemId: string, dec
     if (decision === "REVOKE") {
       await run(db, "UPDATE role_assignments SET revoked_at = ?, revoked_by = ?, revoke_reason = ? WHERE id = ? AND revoked_at IS NULL", t, actor.userId, `Access review: ${note.trim()}`, item.assignment_id);
       await notify(db, item.user_id, "Access removed following review", "One of your role assignments was revoked during access recertification.", "/app/profile");
+      await externalNotice(db, item.user_id, "AUTH_ACCESS_REVOKED", { note: "access recertification" }, `iam:review-revoke:${itemId}`, "/app/profile", "ACCOUNT");
     }
     await audit(db, { actorId: actor.userId, action: `iam.review.${decision.toLowerCase()}`, category: "IAM", entityType: "access_review", entityId: item.review_id, details: { assignment: item.assignment_id } });
     const open = await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM access_review_items WHERE review_id = ? AND decision IS NULL", item.review_id);
@@ -465,6 +470,7 @@ export async function issueTemporaryPassword(db: DB, actor: Actor, rawUserId: st
       details: { privileged: Boolean(operational.length || holdsOffice) } });
     // The officer is told, so a reset they did not ask for is noticed and reported.
     await notify(db, userId, "Temporary password issued", "An administrator issued a temporary password for your account. You must change it at your next sign-in. If you did not ask for this, report it to Technical Services.", "/app/profile", { category: "ACCOUNT" });
+    await externalNotice(db, userId, "AUTH_PASSWORD_RESET", {}, `iam:temp-password:${userId}:${Date.now()}`, "/app/profile", "ACCOUNT");
   });
   return pw;
 }
@@ -491,5 +497,6 @@ export async function endUserSessions(db: DB, actor: Actor, rawUserId: string) {
   const n = await run(db, "DELETE FROM sessions WHERE user_id = ?", userId);
   await audit(db, { actorId: actor.userId, action: "iam.sessions.end", category: "SECURITY", entityType: "user", entityId: userId, details: { sessions: n.changes } });
   await notify(db, userId, "Your sessions were ended", "A security administrator signed you out of all devices. Sign in again to continue.", "/login", { category: "ACCOUNT" });
+  await externalNotice(db, userId, "AUTH_SECURITY_NOTICE", { note: "all sessions were ended" }, `iam:sessions-ended:${userId}:${Date.now()}`, "/app/profile", "ACCOUNT");
   return n.changes;
 }

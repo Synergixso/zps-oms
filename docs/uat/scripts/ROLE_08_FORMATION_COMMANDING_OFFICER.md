@@ -8,7 +8,7 @@
 | Back office | Formation Command Headquarters |
 | Organisational context | Provincial Division or Unit/Formation (commanding officer) |
 | Category | BUSINESS |
-| Synthetic account(s) | `demo.cb.commander` (Copperbelt Division); `demo.cen.commander` (Central Division); `demo.lsk.commander` (Lusaka Division); `demo.mu.commander` (Mobile Unit Division / SPOM, Kamfinsa) |
+| Synthetic account(s) | `demo.cb.commander` (Copperbelt Division); `demo.cen.commander` (Central Division); `demo.lsk.commander` (Lusaka Division); `demo.mu.commander` (Kamfinsa Mobile Unit Division) |
 
 **Purpose:** Command oversight of your Division or Formation and everything under it.
 

@@ -4,10 +4,10 @@
 
 | Measure | Baseline | Current | Change |
 |---|--:|--:|--:|
-| Implementation (all approved criteria, weighted) | 55.7 % | 90.9 % | 35.2 % |
-| Verification (all approved criteria, weighted) | 55.2 % | 90.7 % | 35.5 % |
-| Implementation excluding externally blocked criteria | 61.5 % | 99.7 % | 38.3 % |
-| Remaining (all approved criteria) | 44.3 % | 9.1 % | |
+| Implementation (all approved criteria, weighted) | 54.2 % | 91.2 % | 37.0 % |
+| Verification (all approved criteria, weighted) | 53.7 % | 90.9 % | 37.3 % |
+| Implementation excluding externally blocked criteria | 59.6 % | 99.7 % | 40.1 % |
+| Remaining (all approved criteria) | 45.8 % | 8.8 % | |
 | Modules fully implemented (of 17) | 8 | 17 | |
 | Role back offices fully implemented and verified (of 31) | 16 | 31 | |
 
@@ -27,7 +27,7 @@
 | 10 | Fleet and Transport Administration | Fully implemented (external items blocked) | 3 | 2 | 0 | 0 | 1 | 83.3 % | 83.3 % | 16.7 % |
 | 11 | General Asset and Equipment Accountability | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
 | 12 | Management Dashboards and Reporting | Fully implemented | 3 | 3 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
-| 13 | Notifications, Tasks and Reminders | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
+| 13 | Notifications, Tasks and Reminders | Fully implemented | 6 | 6 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |
 | 14 | Audit and Compliance Management | Fully implemented (external items blocked) | 4 | 3 | 0 | 0 | 1 | 80.0 % | 80.0 % | 20.0 % |
 | 15 | Platform Administration and System Monitoring | Fully implemented (external items blocked) | 4 | 3 | 0 | 0 | 1 | 72.7 % | 72.7 % | 27.3 % |
 | 16 | Administrative Scheduling and Availability | Fully implemented | 2 | 2 | 0 | 0 | 0 | 100.0 % | 100.0 % | 0.0 % |

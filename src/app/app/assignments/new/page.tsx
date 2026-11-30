@@ -10,6 +10,8 @@ import { proposeAssignmentAction } from "@/server/actions/personnel";
 import { AccessDenied, Card, Notice, PageHeader } from "@/components/ui";
 import { ActionForm, Select, Submit, TextArea, TextField } from "@/components/forms";
 
+import { DEPLOYMENT_TYPES } from "@/server/domain/deployments";
+
 export const metadata = { title: "Propose assignment" };
 
 export default async function NewAssignment({ searchParams }: { searchParams: Promise<{ personnel?: string; q?: string }> }) {
@@ -39,7 +41,10 @@ export default async function NewAssignment({ searchParams }: { searchParams: Pr
               options={available.map((p) => ({ value: p.id, label: `${p.rank_name} ${p.surname}, ${p.first_names} — ${p.service_number} (${p.home_unit_name})` }))} />
             <Select label="Operational area" name="areaId" required placeholder="Select area" options={myAreas.map((a) => ({ value: a.id, label: `${a.name} — ${a.unit_name}` }))} />
             <TextField label="Commencement date" name="commencementDate" type="date" required defaultValue={today()} hint={`The review date is set ${policy.minimumDays} days after commencement.`} />
-            <TextArea label="Administrative notes" name="notes" rows={3} maxLength={500} />
+            <Select label="Deployment type" name="deploymentType" placeholder="Not classified" options={Object.entries(DEPLOYMENT_TYPES).map(([value, label]) => ({ value, label }))}
+              hint="Sets the default duration in calendar months: Platoon movement 3, other operational assignments 6, extended 12 or more (configurable)." />
+            <TextField label="Duration in calendar months (optional override)" name="durationMonths" type="number" hint="Leave empty to use the default for the type. Changes for unforeseen circumstances are recorded later as revised dates." />
+            <TextArea label="Administrative notes" name="notes" rows={3} maxLength={500} hint="Administrative only: no plans, routes, positions, schedules or protective details." />
             <Submit>Submit for approval</Submit>
           </ActionForm>
         </Card>

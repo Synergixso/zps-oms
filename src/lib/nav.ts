@@ -10,6 +10,8 @@ export interface NavItem {
   officeTypes?: string[];
   /** Also shown to holders of these office types even without the permissions (executive appointments, DEC-088). */
   alsoOffices?: string[];
+  /** Shown only to users who hold at least one command office (any type). */
+  requiresOffice?: true;
 }
 export interface NavGroup {
   label: string;
@@ -74,10 +76,22 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
+    // Daily Incident Reports (DEC-108). Appended by the layout for officers who may report and for office holders;
+    // eligibility, routing and office authority are re-checked by every page and domain function.
+    label: "Daily Incident Reports",
+    items: [
+      { href: "/app/dir", label: "My daily reports", icon: "fileEdit", any: [] },
+      { href: "/app/dir/inbox", label: "Reports received", icon: "inbox", any: [], requiresOffice: true },
+      { href: "/app/dir/coverage", label: "Reporting coverage", icon: "chart", any: [], requiresOffice: true },
+      { href: "/app/dir/settings", label: "Reporting settings", icon: "wrench", any: ["platform.configure", "command.structure.manage"] },
+    ],
+  },
+  {
     // Executive portfolios (DEC-086 … DEC-088). Appended by the layout for every user; each item is filtered by permission
     // or by the office held, and every page and domain function re-checks on the server.
     label: "Portfolios",
     items: [
+      { href: "/app/communications/bulk", label: "Bulk SMS", icon: "send", any: ["comms.bulk.send"] },
       { href: "/app/training", label: "Training and development", icon: "star", any: ["training.view"], alsoOffices: ["DIG_ADMINISTRATION"] },
       { href: "/app/operations", label: "Operations administration", icon: "flow", any: ["opsadmin.view"] },
       { href: "/app/operations/security-services", label: "Mining security services", icon: "handshake", any: ["secservice.view"] },
@@ -128,6 +142,7 @@ export const NAV: NavGroup[] = [
       { href: "/app/security", label: "Security events", icon: "shield", any: ["security.view"] },
       { href: "/app/workflows", label: "Workflow definitions", icon: "flow", any: ["workflow.view"] },
       { href: "/app/platform", label: "System health", icon: "server", any: ["platform.view"] },
+      { href: "/app/platform/notifications", label: "Email and SMS", icon: "server", any: ["platform.view"] },
     ],
   },
 ];

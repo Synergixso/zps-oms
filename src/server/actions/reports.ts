@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server actions for saved reports and scheduled report deliveries. Thin adapters only: they read the form, call the domain layer (`domain/reports.ts`, `domain/report-schedules.ts`), translate errors
+ * with `toState` and revalidate pages. Every permission, scope and audit rule is enforced in the domain layer, never
+ * here: the browser never supplies an organisation, role, user or tenant id that is trusted without a domain check.
+ */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "../db/connection";

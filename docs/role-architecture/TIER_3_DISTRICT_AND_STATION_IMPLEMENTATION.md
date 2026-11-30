@@ -30,7 +30,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Headline figures:** `orgUnits`, `personnel`, `activeAssignments`, `contributionsDue`, `storesAwaitingDecision`, `pendingDecisions`
 - **Quick actions:** Review approvals, Stores and stock, Open reports
 - **Working panels:** dashboard kind `DISTRICT_COMMAND`
-- **Permissions (24):** `dashboard.district.view` (U), `org.view` (N), `asset.view` (S), `report.view` (S), `personnel.view` (S), `personnel.verify` (S), `manpower.view` (S), `manpower.contribute` (S), `roster.view` (S), `area.view` (S), `assignment.view` (S), `stores.view` (S), `stores.approve` (S), `schedule.view` (S), `correspondence.view` (S), `correspondence.manage` (S), `training.view` (S), `training.need.submit` (S), `training.nominate` (S), `training.recommend` (S), `opsadmin.view` (S), `opsadmin.manage` (S), `secservice.view` (S), `command.structure.view` (S)
+- **Permissions (25):** `dashboard.district.view` (U), `org.view` (N), `asset.view` (S), `report.view` (S), `personnel.view` (S), `personnel.verify` (S), `manpower.view` (S), `manpower.contribute` (S), `roster.view` (S), `area.view` (S), `assignment.view` (S), `stores.view` (S), `stores.approve` (S), `schedule.view` (S), `correspondence.view` (S), `correspondence.manage` (S), `training.view` (S), `training.need.submit` (S), `training.nominate` (S), `training.recommend` (S), `opsadmin.view` (S), `opsadmin.manage` (S), `secservice.view` (S), `command.structure.view` (S), `comms.bulk.send` (S)
 
 ### Role 22 — Deputy OC — District
 

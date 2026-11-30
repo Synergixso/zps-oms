@@ -115,6 +115,10 @@ export const CRITERIA: Criterion[] = [
   // ── 13 Notifications ──
   c("M13-1", m13, "In-application notifications, preferences, tasks; 16 reminder jobs", 3, "V", "V", "`notifications`, `automation-platform`"),
   c("M13-2", m13, "Directive and report notifications and reminders (Part 12)", 2, "N", "V", "notifications on issue, receipt, return, forward, closure and conflicts; three reminder jobs; Tests C, H, J"),
+  c("M13-3", m13, "Email and SMS channels: unified engine, outbox, independent channels, retries, delivery receipts, owner-only configuration (DEC-107)", 3, "N", "V", "`notification-engine` 14 tests (mocked providers); channels disabled until configured; real delivery untested (no credentials)"),
+  c("M13-4", m13, "Daily Incident Report from the grassroots to the IG: submission, routing, review actions, accountability, reminders (DEC-108)", 3, "N", "V", "`daily-reports` 14 tests; `e2e/daily-reports.spec.ts`; format and deadline pending the Service"),
+  c("M13-5", m13, "Deployment notifications: types, calendar-month durations, recall, revised dates, reminders (DEC-109)", 2, "N", "V", "`deployments` 7 tests"),
+  c("M13-6", m13, "Smartfore Lending Bulk SMS gateway, OTP, encrypted credentials, bulk SMS, configurable templates (DEC-110)", 3, "N", "V", "`smartfore` 11 tests (mocked provider); real SMS/OTP untested pending provider verification, sender ID and credits; production activation blocked pending approvals"),
   // ── 14 Audit ──
   c("M14-1", m14, "Hash-chained append-only audit; verification", 3, "V", "V", "`audit-chain`; `npm run verify:audit`"),
   c("M14-2", m14, "Before/after values, approval references, refused access audited", 3, "V", "V", "`transactions`"),

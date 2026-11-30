@@ -1,6 +1,6 @@
 {
   "name": "zps-oms",
-  "version": "0.18.2",
+  "version": "0.20.0",
   "private": true,
   "description": "ZPS-OMS local synthetic-data prototype. Not an authorised production police system.",
   "scripts": {
@@ -33,6 +33,7 @@
   "dependencies": {
     "mysql2": "^3.24.6",
     "next": "^16.4.6",
+    "nodemailer": "10.3.1",
     "pdfkit": "^0.15.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

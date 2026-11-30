@@ -8,7 +8,7 @@
 | Back office | Division and Unit Technical Administration |
 | Organisational context | Assigned Provincial Division or Unit/Formation only |
 | Category | TECHNICAL |
-| Synthetic account(s) | `demo.cb.tech` (Copperbelt Division); `demo.mu.tech` (Mobile Unit Division / SPOM, Kamfinsa) |
+| Synthetic account(s) | `demo.cb.tech` (Copperbelt Division); `demo.mu.tech` (Kamfinsa Mobile Unit Division) |
 
 **Purpose:** Technical account support within your Division or Formation. Higher-level issues go to HQ Tech.
 

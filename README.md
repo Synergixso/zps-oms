@@ -77,6 +77,9 @@ An *assignment* is an administrative duty-area record. It is never a location. T
 | **Platform & security** | Automation engine and run log, verified database backups, migration history, error log, maintenance mode, settings; security events, sessions, authentication history, lockouts. | Delivered |
 | **Notifications & tasks** | In-app notifications by category with preferences, automated reminders, My tasks with automatic closure. | Delivered |
 | **Workflow configuration** | Versioned, multi-level approval chains for manpower requests, assignment approval and transfer release; configurable administrative-request workflows; delegations. | Delivered |
+| **Daily Incident Reports (DIR)** | Daily report from every eligible serving officer to the immediate supervisory office, forwarded upward through the authorised command hierarchy to the Inspector General (final destination). One record per officer per day, one acknowledgement per receiving office; acknowledge, comment, return, resubmit, forward, escalate (urgent), close; accountability and explanations per office; configurable deadline and reminders (Africa/Lusaka). | Delivered (format and deadline pending, DEC-108) |
+| **Email and SMS notifications** | One engine for in-application, email (SMTP) and SMS (Beem Africa, Africa's Talking): transactional outbox, independent channels, retries, delivery receipts, masked delivery log, owner-only configuration; secrets in the environment only. Channels ship disabled. | Delivered (disabled until configured, DEC-107) |
+| **Deployment notifications** | Deployment types with calendar-month default durations (3 / 6 / 12+), expected completion, recall, revised dates with history, pre-commencement and completion reminders, and notices to the officer on every authorised transition. | Delivered (DEC-109) |
 
 The detailed specifications are in `docs/MODULE_SPECIFICATIONS.md` and `docs/WORKFLOW_SPECIFICATIONS.md`. The order in which modules are delivered is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -185,7 +188,12 @@ On first start the server applies any pending migrations and then loads the synt
 | `npm run docs:permissions` | Regenerate the role catalogue, permission matrix, dashboard configuration and tier documents from the enforced configuration |
 
 ## 10. Synthetic accounts and review walkthrough
-Every account is synthetic: `demo.*` usernames and "Demo" names. The development password for all of them is shown on the local sign-in page (development builds only) and defined in `src/server/db/constants.ts`. It is a published test value for local review only. There are 65 synthetic accounts covering all 31 roles, plus two appointment-only accounts (Sergeant, Constable); the per-role list is in `docs/development/ROLE_BACKOFFICE_DEVELOPMENT_STATUS.md` and the user acceptance scripts in `docs/uat/`.
+There are two kinds of synthetic environment, and their accounts differ:
+
+- **Seeded test databases** (`zps_oms_test`, `zps_oms_e2e`, and a freshly created development database): the seed creates the `demo.*` accounts below, covering all 31 roles plus appointment-only accounts. They share the published development password defined in `src/server/db/constants.ts` (test value for local review only). Automated tests, the route audit and the security probes use these databases.
+- **The beta environment** (the local development database after the beta reset, DEC-100): it has its own provisioned accounts, each with a unique temporary password held only in the private, git-ignored manifest, and changed at first sign-in. On the owner's instruction (DEC-106) most of them were deleted; new beta accounts are provisioned on the owner's instruction. The sign-in page lists no accounts (the list was removed from the code).
+
+In a seeded test database, try:
 
 | Sign in as | Try |
 |---|---|

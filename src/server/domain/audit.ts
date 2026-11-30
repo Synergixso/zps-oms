@@ -1,3 +1,13 @@
+/**
+ * Tamper-evident audit trail.
+ *
+ * Every security-relevant or business action appends one row to `audit_events`. Each row stores the SHA-256 of the
+ * previous row's hash plus its own canonical fields (`computeHash`), starting from a zero genesis hash, so any edit,
+ * deletion or reordering breaks `verifyAuditChain` from that row onward. Appends are serialised through the single
+ * `audit_chain_head` row so the chain cannot fork under concurrency. Values whose keys look like secrets (password,
+ * token, cookie, session, credential) are redacted before hashing and storage. Rows are never updated or deleted by
+ * the application; the audit trail is append-only by design.
+ */
 import crypto from "node:crypto";
 import type { DB } from "../db/connection";
 import { all, one, run, tx } from "../db/connection";

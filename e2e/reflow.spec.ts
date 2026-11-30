@@ -109,7 +109,8 @@ test("Reflow: public pages", async ({ page }) => {
 
 for (const [tier, expected] of [[1, 7], [2, 12], [3, 11], [4, 1]] as const) {
   test(`Reflow: back-office pages reached by the Tier ${tier} roles`, async ({ page }) => {
-    test.setTimeout(900_000);
+    // More pages per role since v0.19 (DIR, notifications, bulk SMS); development-mode compilation is slow.
+    test.setTimeout(1_800_000);
     const rows = await rolesOfTier(tier);
     expect(rows).toHaveLength(expected);
     roleCount += rows.length;

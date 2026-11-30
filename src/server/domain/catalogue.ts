@@ -146,6 +146,9 @@ export const PERMISSIONS = {
   // Public Contact page inbox
   "contact.view": "View messages submitted through the public Contact page",
   "contact.manage": "Mark public contact messages as handled",
+  // Controlled administrative bulk SMS (DEC-110): approved purposes only, officers within scope, preview and confirmation,
+  // audited. Granted to command-level administration roles pending the Service's confirmation.
+  "comms.bulk.send": "Send controlled administrative bulk SMS to officers within scope (approved purposes only; audited)",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -267,7 +270,7 @@ export const ROLES: RoleDef[] = [
     category: "BUSINESS", dashboard: "NATIONAL_COORDINATION", dashboardTitle: "Commissioner Operations Headquarters Dashboard",
     description: "Senior administration and coordination of Operations Headquarters business processes. Approval authority only through configured delegations.",
     assignableTo: HQ,
-    permissions: { "training.view": N, "training.need.submit": N, "training.nominate": N, "opsadmin.view": N, "opsadmin.manage": N, "secservice.view": N, "secservice.manage": N, "command.structure.view": N, "command.structure.manage": N, "schedule.view": N, "schedule.manage": N, "correspondence.view": N, "correspondence.register": N, "correspondence.manage": N,
+    permissions: { "comms.bulk.send": N, "training.view": N, "training.need.submit": N, "training.nominate": N, "opsadmin.view": N, "opsadmin.manage": N, "secservice.view": N, "secservice.manage": N, "command.structure.view": N, "command.structure.manage": N, "schedule.view": N, "schedule.manage": N, "correspondence.view": N, "correspondence.register": N, "correspondence.manage": N,
       "dashboard.national.view": N, "org.view": N, ...P.requests(U), "request.view": N, "request.assign": N, "request.progress": U, "request.close": N,
       "fleet.view": N, "maintenance.view": N, "asset.view": N, "stores.view": N, "report.view": N, "report.export": N, "workflow.view": U, "workflow.configure": N, "contact.view": N, "contact.manage": N,
       ...P.oversight(N), "personnel.export": N, "manpower.create": U, "manpower.review": N, "roster.build": N, "roster.review": N, "roster.export": N,
@@ -318,7 +321,7 @@ export const ROLES: RoleDef[] = [
     category: "BUSINESS", dashboard: "FORMATION_COMMAND", dashboardTitle: "Formation Command Headquarters",
     description: "Oversight of the assigned Division or Formation and everything under it. Approves only within configured delegations; no access to unrelated formations or Provinces.",
     assignableTo: DIV_OR_FORMATION,
-    permissions: { "training.view": S, "training.need.submit": S, "training.nominate": S, "training.recommend": S, "training.deliver": S, "opsadmin.view": S, "opsadmin.manage": S, "secservice.view": S, "secservice.manage": S, "command.structure.view": S, "schedule.view": S, "correspondence.view": S, "correspondence.manage": S,
+    permissions: { "comms.bulk.send": S, "training.view": S, "training.need.submit": S, "training.nominate": S, "training.recommend": S, "training.deliver": S, "opsadmin.view": S, "opsadmin.manage": S, "secservice.view": S, "secservice.manage": S, "command.structure.view": S, "schedule.view": S, "correspondence.view": S, "correspondence.manage": S,
       "dashboard.division.view": U, "dashboard.formation.view": U, "org.view": N, "request.view": U, "request.assign": U, "request.close": U, "request.reopen": U,
       "fleet.view": U, "maintenance.view": U, "asset.view": S, "stores.view": S, "stores.approve": S, "report.view": S, "report.export": S,
       ...P.oversight(S), "roster.review": S,
@@ -429,7 +432,7 @@ export const ROLES: RoleDef[] = [
     category: "BUSINESS", dashboard: "DISTRICT_COMMAND", dashboardTitle: "District Command Dashboard",
     description: "District oversight: stations and posts, personnel, contributions, assignments and stores. Approves only within configured delegations; no access to other Districts.",
     assignableTo: ["DISTRICT"],
-    permissions: { "training.view": S, "training.need.submit": S, "training.nominate": S, "training.recommend": S, "opsadmin.view": S, "opsadmin.manage": S, "secservice.view": S, "command.structure.view": S, "schedule.view": S, "correspondence.view": S, "correspondence.manage": S, "dashboard.district.view": U, "org.view": N, ...P.oversight(S), ...P.contributor(S), "personnel.verify": S, "report.view": S, "stores.view": S, "stores.approve": S, "asset.view": S },
+    permissions: { "comms.bulk.send": S, "training.view": S, "training.need.submit": S, "training.nominate": S, "training.recommend": S, "opsadmin.view": S, "opsadmin.manage": S, "secservice.view": S, "command.structure.view": S, "schedule.view": S, "correspondence.view": S, "correspondence.manage": S, "dashboard.district.view": U, "org.view": N, ...P.oversight(S), ...P.contributor(S), "personnel.verify": S, "report.view": S, "stores.view": S, "stores.approve": S, "asset.view": S },
   },
   {
     code: "DEPUTY_OC_DISTRICT", no: 22, tier: 3, level: "DISTRICT_STATION",

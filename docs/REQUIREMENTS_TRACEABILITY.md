@@ -87,3 +87,36 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | M09-CHAIN | Configurable chains for assignment approval and transfer release | `decision-chains.ts`, migration 009 | decision-chains tests | Implemented |
 | M12-SCHED | Scheduled report delivery; native Excel export | `report-schedules.ts`, `lib/xlsx.ts` | report-schedules, xlsx tests | Implemented |
 | OPS | Restore drills, health endpoint, strict SQL mode, CI, audit-chain integrity under concurrency | `platform.ts`, `/api/health`, `sql-mode.ts`, `.github/workflows/ci.yml`, `audit.ts` | automation-platform, audit-chain tests; route audit; verify:audit | Implemented (CI not yet observed on GitHub) |
+
+## Audit, communications and daily reporting directive (29 Nov 2026)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| AUD-01 | Directive Part I | Comprehensive codebase audit with evidence | `docs/audit/CODEBASE_AUDIT_v0.19.md`, `scripts/code-audit.mjs` | static audit (0 cycles, 0 unguarded), npm audit, schema checks | Implemented |
+| DOC-01 | Directive Parts I §4, VII | Code documentation, conventions, troubleshooting | File headers; `docs/development/CONVENTIONS.md`; `docs/TROUBLESHOOTING.md`; integration and workflow guides | review | Implemented |
+| COM-01 | Part III §11 | SMTP configuration, connection test, test email, delivery tracking, retries | `integrations/email.ts`, `domain/notifications.ts`, `/app/platform/notifications` | notification-engine tests 3–5, 12–13 | Implemented (real delivery untested: no credentials) |
+| COM-02 | Part III §12 | Provider-independent SMS (Beem, Africa's Talking), receipts, retries | `integrations/sms.ts`, callback route | notification-engine tests 8–11; security-communications 1–2 | Implemented (real delivery untested: no credentials) |
+| COM-03 | Part III §13, Part VI §26 | Unified engine: linked email and SMS per event, independent channels, idempotency, outbox, statuses | `domain/notifications.ts`, migration 025 | notification-engine tests 2–7, 14 | Implemented |
+| DIR-01 | Part IV §14–15 | Daily submission (incidents / no reportable incident), fields, reference, status | `domain/daily-reports.ts`, migration 026, `/app/dir` | daily-reports 1–4 | Implemented (official format pending) |
+| DIR-02 | Part IV §16 | Upward workflow by appointment and relationships, parallel recipients, one record, IG final | routing, recipients | daily-reports 5, 9, 10 | Implemented |
+| DIR-03 | Part IV §17 | Acknowledge, comment, return, resubmit, forward, escalate, decide; audited | recipient actions | daily-reports 5–8 | Implemented |
+| DIR-04 | Part IV §18 | Accountability dashboards; IG Service-level view; exemptions; no misconduct inference | coverage, exemptions, `/app/dir/coverage` | daily-reports 11–12 | Implemented |
+| DIR-05 | Part IV §19, Part VI §27 | Configurable deadline and reminders, Africa/Lusaka, no duplicates | reminder jobs | daily-reports 13–14 | Implemented (deadline pending) |
+| DIR-06 | Part IV §20 | Email/SMS templates without sensitive content | `notification-templates.ts` | notification-engine 1 | Implemented |
+| DEP-01 | Part V §21–23 | Deployment types, calendar-month defaults, no automatic termination | `domain/deployments.ts`, migration 027 | deployments 1–3 | Implemented |
+| DEP-02 | Part V §22, §24 | Notices: created, approved, reminders, commencement, extension, completion, recall, redeployment, cancellation | assignment hooks | deployments 3–7 | Implemented |
+| SEC-COM | Part VIII §30 | Unauthorised DIR, forwarding, deployment, cross-organisation, secret exposure, notification manipulation, escalation | domain guards | daily-reports 8–10; security-communications 1–5; notification-engine 12–14 | Implemented |
+
+## Smartfore Lending Bulk SMS and OTP integration (29 Nov 2026)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| SMF-01 | §2–3 | Endpoints per published API behind a replaceable adapter, with fallback | `integrations/sms.ts` | smartfore 2–5 | Implemented (real calls untested: no account) |
+| SMF-02 | §4 | Owner configuration, masked encrypted key, connection test, balance, last success/error, rate limit, statistics, history | `lib/secrets.ts`, `/app/platform/notifications` | smartfore 1–2 | Implemented |
+| SMF-03 | §5 | Approved sender ID enforced | `providerProblems` | smartfore 2 | Implemented |
+| SMF-04 | §6–7 | Templates A–D, short, no sensitive content, configurable | `notification-templates.ts`, overrides | smartfore 10–11; notification-engine 1 | Implemented |
+| SMF-05 | §8 | Controlled bulk SMS: scope, preview, count, credit estimate, confirmation, send ids, status | `domain/bulk-sms.ts`, `/app/communications/bulk` | smartfore 7 | Implemented (roles pending confirmation) |
+| SMF-06 | §9 | OTP send/verify, reasons, throttling, no stored code, phone verification without authority | `domain/otp.ts`, profile | smartfore 8–9 | Implemented |
+| SMF-07 | §10 | Network-acceptance statuses; never DELIVERED | engine, migration 029 | smartfore 3 | Implemented |
+| SMF-08 | §11–14 | Channel independence, idempotency, limits, error classes, alerts, low credit | engine, jobs | smartfore 4–6; notification-engine 2–7 | Implemented |
+| SMF-09 | §15, §19.16 | Production activation blocked pending approvals | activation checklist | review | Implemented |

@@ -6,6 +6,7 @@ import { can } from "@/server/domain/policy";
 import { today } from "@/server/domain/core";
 import { ASSIGNMENT_STATUS_LABEL, assignmentDetail, exceptionCategories, selectableAreas } from "@/server/domain/assignments";
 import { DISPOSITIONS } from "@/server/domain/personnel";
+import { DEPLOYMENT_TYPES, dateRevisions } from "@/server/domain/deployments";
 import { assignmentWorkflowAction, initiateTransferAction } from "@/server/actions/personnel";
 import { AccessDenied, Badge, Card, DL, Notice, PageHeader, Table, Timeline, td, fmtDate, fmtDateTime } from "@/components/ui";
 import { ActionForm, Hidden, Select, Submit, TextArea, TextField } from "@/components/forms";
@@ -28,6 +29,7 @@ export default async function AssignmentDetail({ params }: { params: Promise<{ i
   const approvedEarly = d.exceptions.filter((e) => e.purpose === "EARLY_RELEASE" && e.status === "APPROVED");
   const [cats, areas] = (proposer || transferer) && current ? await Promise.all([exceptionCategories(db), selectableAreas(db)]) : [[], []];
   const pct = Math.min(100, Math.round((t.elapsedDays / t.minimumDays) * 100));
+  const revisions = await dateRevisions(db, a.id);
   return (
     <>
       <p className="mb-2 text-sm"><Link href="/app/assignments" className="text-zp-blue hover:underline">← Assignment register</Link></p>
@@ -59,6 +61,9 @@ export default async function AssignmentDetail({ params }: { params: Promise<{ i
               ["Home unit", a.home_unit_name], ["Responsible unit", a.responsible_unit_name], ["Operational area", `${a.area_name} (${a.area_code})`],
               ["Related manpower request", a.request_id ? <Link key="r" href={`/app/manpower/${a.request_id}`} className="text-zp-blue hover:underline">{a.request_ref}</Link> : "—"],
               ["Commencement date", fmtDate(a.commencement_date)], ["Expected review date", fmtDate(a.review_date)],
+              ["Deployment type", a.deployment_type ? DEPLOYMENT_TYPES[a.deployment_type as keyof typeof DEPLOYMENT_TYPES] : "Not classified"],
+              ["Duration", a.duration_months ? `${a.duration_months} calendar month${a.duration_months === 1 ? "" : "s"}` : "—"],
+              ["Expected completion", a.expected_end_date ? `${fmtDate(a.expected_end_date)} (completion, extension or recall is an authorised decision)` : "—"],
               ["Authorising officer", a.authorised_by_name ?? "Pending"], ["Authorising unit", a.authorised_unit_name ?? "—"], ["Authorised at", a.authorised_at ? fmtDateTime(a.authorised_at) : "—"],
               ["Ended", a.ended_on ? `${fmtDate(a.ended_on)} (${a.close_reason?.toLowerCase()})` : "—"], ["Notes", a.notes ?? "—"],
             ]} />
@@ -145,8 +150,23 @@ export default async function AssignmentDetail({ params }: { params: Promise<{ i
                 <TextField label="Effective date" name="effectiveDate" type="date" defaultValue={today()} required />
                 {approvedEarly.length > 0 && <Select label="Exception" name="exceptionId" placeholder="None" options={approvedEarly.map((e) => ({ value: e.id, label: `${e.reference} (${e.category_name})` }))} />}
                 <TextField label="Reason" name="comment" required />
-                <div className="flex flex-wrap gap-2"><Submit name="action" value="RELEASE" variant="danger" confirm="Release the officer back to the home unit?">Release</Submit>{t.minimumMet && <Submit name="action" value="COMPLETE" variant="secondary">Complete</Submit>}</div>
+                <div className="flex flex-wrap gap-2"><Submit name="action" value="RELEASE" variant="danger" confirm="Release the officer back to the home unit?">Release</Submit><Submit name="action" value="RECALL" variant="danger" confirm="Recall the officer from this assignment?">Recall</Submit>{t.minimumMet && <Submit name="action" value="COMPLETE" variant="secondary">Complete</Submit>}</div>
               </ActionForm>
+            </Card>
+          )}
+          {["APPROVED", "ACTIVE"].includes(a.status) && d.canApprove && (
+            <Card title="Revise expected completion" subtitle="For unforeseen circumstances. The assignment stays as it is; completion, extension or recall is decided separately.">
+              <ActionForm action={assignmentWorkflowAction}>
+                <Hidden name="id" value={a.id} />
+                <TextField label="Revised expected completion date" name="expectedEndDate" type="date" required defaultValue={a.expected_end_date ?? undefined} />
+                <TextField label="Reason" name="comment" required />
+                <Submit name="action" value="REVISE_END" variant="secondary">Record revised date</Submit>
+              </ActionForm>
+            </Card>
+          )}
+          {revisions.length > 0 && (
+            <Card title="Expected completion revisions" bodyClass="p-0">
+              <Table head={["Previous", "Revised", "Reason", "By"]}>{revisions.map((r, i) => <tr key={i}><td className={td}>{r.previous_end_date ? fmtDate(r.previous_end_date) : "—"}</td><td className={td}>{fmtDate(r.new_end_date)}</td><td className={td}>{r.reason}</td><td className={td}>{r.decided_name}<span className="block text-xs text-muted">{fmtDateTime(r.decided_at)}</span></td></tr>)}</Table>
             </Card>
           )}
           {a.status === "ACTIVE" && transferer && (

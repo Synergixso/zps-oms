@@ -115,6 +115,13 @@ export async function resetBetaEnvironment(db: DB, opts: { ownerLogin: string })
   if (oldIds.length) {
     const inList = oldIds.map(() => "?").join(",");
     report.sessionsEnded = (await run(db, `DELETE FROM sessions WHERE user_id IN (${inList})`, ...oldIds)).changes;
+    // Notification events of removed accounts carry their contact addresses: delete attempts, deliveries and events (DEC-107).
+    const oldPersonnel = old.map((u) => u.personnel_id).filter((p): p is string => Boolean(p));
+    const pList = oldPersonnel.length ? oldPersonnel.map(() => "?").join(",") : "NULL";
+    const events = `SELECT id FROM notification_events WHERE user_id IN (${inList}) OR personnel_id IN (${pList})`;
+    await run(db, `DELETE FROM notification_delivery_attempts WHERE delivery_id IN (SELECT id FROM notification_deliveries WHERE event_id IN (${events}))`, ...oldIds, ...oldPersonnel);
+    await run(db, `DELETE FROM notification_deliveries WHERE event_id IN (${events})`, ...oldIds, ...oldPersonnel);
+    await run(db, `DELETE FROM notification_events WHERE user_id IN (${inList}) OR personnel_id IN (${pList})`, ...oldIds, ...oldPersonnel);
     for (const [table, col] of PERSONAL_TABLES) await run(db, `DELETE FROM \`${table}\` WHERE \`${col}\` IN (${inList})`, ...oldIds);
     await run(db, `UPDATE role_assignments SET revoked_at = ?, revoke_reason = ? WHERE user_id IN (${inList}) AND revoked_at IS NULL`, t, RESET_REASON, ...oldIds);
     await run(db, `UPDATE delegations SET revoked_at = ? WHERE user_id IN (${inList}) AND revoked_at IS NULL`, t, ...oldIds);

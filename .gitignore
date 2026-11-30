@@ -8,7 +8,7 @@ data/*.db-*
 next-env.d.ts
 *.tsbuildinfo
 .env*
-coverage/
+/coverage/
 
 !.env.example
 backups/

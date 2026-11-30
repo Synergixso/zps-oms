@@ -1,3 +1,9 @@
+/**
+ * Server-side sessions. A session is identified by the SHA-256 of a random token held only in the user's cookie, so
+ * a database leak does not yield usable sessions. Sessions end after 30 minutes idle or 8 hours absolute; expiry is
+ * audited. A session may select one of the user's role assignments as its organisational context; the selection is
+ * re-validated on every request (`policy.loadActor`).
+ */
 import crypto from "node:crypto";
 import type { DB } from "../db/connection";
 import { one, run } from "../db/connection";

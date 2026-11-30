@@ -38,6 +38,15 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
     }
   }
 
+  // Email and SMS secrets (DEC-107): presence and shape only, never the values.
+  if (env.ZPS_SMTP_USERNAME && !env.ZPS_SMTP_PASSWORD) add("WARN", "SMTP_SECRET", "ZPS_SMTP_USERNAME is set without ZPS_SMTP_PASSWORD.");
+  if (Boolean(env.ZPS_BEEM_API_KEY) !== Boolean(env.ZPS_BEEM_SECRET_KEY)) add("WARN", "BEEM_SECRET", "Set both ZPS_BEEM_API_KEY and ZPS_BEEM_SECRET_KEY, or neither.");
+  if (env.ZPS_SMS_CALLBACK_TOKEN !== undefined && env.ZPS_SMS_CALLBACK_TOKEN.length < 32) add(prod ? "ERROR" : "WARN", "SMS_CALLBACK_TOKEN", "ZPS_SMS_CALLBACK_TOKEN must be at least 32 random characters; shorter values are refused by the callback route.");
+  if (env.ZPS_SECRETS_KEY !== undefined) {
+    const raw = env.ZPS_SECRETS_KEY.trim();
+    const len = /^[0-9a-fA-F]{64}$/.test(raw) ? 32 : Buffer.from(raw, "base64").length;
+    if (len !== 32) add("ERROR", "SECRETS_KEY", "ZPS_SECRETS_KEY must be exactly 32 bytes (base64 or 64 hex characters); encrypted secrets cannot be read or stored.");
+  }
   // Sessions and development conveniences
   if (prod && env.ZPS_INSECURE_COOKIE === "1") add("ERROR", "INSECURE_COOKIE", "ZPS_INSECURE_COOKIE=1 disables the Secure cookie flag; never set it in production (TLS is required).");
   if (env.ZPS_SHOW_DEMO_ACCOUNTS !== undefined) add("WARN", "DEMO_ACCOUNTS", "ZPS_SHOW_DEMO_ACCOUNTS is obsolete: the synthetic account list was removed from the sign-in page (DEC-106); remove the variable.");

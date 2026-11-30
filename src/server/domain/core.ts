@@ -1,3 +1,9 @@
+/**
+ * Shared domain primitives: identifiers, the injectable clock (tests fix time with `setClock`), domain errors (mapped
+ * to HTTP behaviour by the page and action layers: NOT_FOUND/FORBIDDEN become a 404 so out-of-scope records are not
+ * disclosed), date arithmetic (`addMonths` uses calendar months), yearly references, and `notify` — the single entry
+ * point through which every module raises a notification for a user.
+ */
 import crypto from "node:crypto";
 import type { DB } from "../db/connection";
 import { one, run } from "../db/connection";
@@ -64,6 +70,7 @@ export const NOTIFICATION_CATEGORIES = {
   FLEET: "Fleet maintenance",
   ASSET: "Asset inspections and returns",
   ACCOUNT: "My account and access",
+  DAILY_REPORT: "Daily Incident Reports",
   SYSTEM: "Platform and backups",
 } as const;
 export type NotificationCategory = keyof typeof NOTIFICATION_CATEGORIES;

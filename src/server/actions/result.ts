@@ -1,3 +1,8 @@
+/**
+ * Shared server-action helpers. `toState` turns a DomainError or validation error into a user-safe message; any
+ * other error is logged by name and message only (never the form payload) and reported generically, so internal
+ * details and personal data never reach the browser. Next.js redirects are re-thrown.
+ */
 import "server-only";
 import { ZodError } from "zod";
 import { DomainError } from "../domain/core";

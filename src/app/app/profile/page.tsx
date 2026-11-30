@@ -9,6 +9,9 @@ import { Card, DL, Notice, PageHeader, Table, td, fmtDate } from "@/components/u
 import { ActionForm, Submit, TextField } from "@/components/forms";
 import { changePasswordAction } from "@/server/actions/auth";
 import { PASSWORD_MIN_LENGTH } from "@/server/domain/auth";
+import { listOtpRequests, phoneVerification } from "@/server/domain/otp";
+import { requestPhoneCodeAction, verifyPhoneCodeAction } from "@/server/actions/otp";
+import { Hidden } from "@/components/forms";
 
 export const metadata = { title: "My profile and access" };
 
@@ -24,11 +27,30 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   );
   const effective = (Object.keys(PERMISSIONS) as Permission[]).map((p) => [p, scopeFor(actor, p)] as const).filter(([, s]) => s.national || s.units.length);
   const orgName = Object.fromEntries(actor.assignments.map((a) => [a.orgUnitId, a.orgUnitName]));
+  const phone = await phoneVerification(getDb(), actor);
+  const pending = phone ? (await listOtpRequests(getDb(), actor)).find((o) => o.purpose === "PHONE_VERIFICATION" && o.status === "SENT") : undefined;
   return (
     <>
       <PageHeader eyebrow="My account" title={actor.displayName} description="Your identity, active role assignments, delegations and effective permissions as evaluated by the server right now." />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Identity"><DL items={[["Display name", actor.displayName], ["Position title", actor.positionTitle], ["Account type", synthetic ? "Synthetic demonstration account" : "Service account"], ["Authentication", "Username and password (scrypt)"]]} /></Card>
+        <Card title="Identity"><DL items={[["Display name", actor.displayName], ["Position title", actor.positionTitle], ["Account type", synthetic ? "Synthetic demonstration account" : "Service account"], ["Authentication", "Service Number and password (scrypt)"]]} /></Card>
+        {phone && (
+          <Card title="Mobile number verification" subtitle="Confirms that the number on your officer record is yours, for official SMS notifications. It grants no access or authority.">
+            <DL items={[["Number on record", phone.phoneHint ?? "None — ask personnel administration to add it"], ["Status", phone.verified ? `Verified${phone.verifiedAt ? ` (${fmtDate(phone.verifiedAt)})` : ""}` : "Not verified"]]} />
+            {!phone.available.ok ? <p className="mt-3 text-[12.5px] text-muted">{phone.available.reason}</p> : phone.hasPhone && !phone.verified && (
+              <div className="mt-3 space-y-3">
+                <ActionForm action={requestPhoneCodeAction}><Submit variant="secondary">{pending ? "Send a new code" : "Send a verification code"}</Submit></ActionForm>
+                {pending && (
+                  <ActionForm action={verifyPhoneCodeAction} resetOnSuccess>
+                    <Hidden name="otpId" value={pending.id} />
+                    <TextField label="Code received by SMS" name="code" required maxLength={8} />
+                    <Submit>Verify</Submit>
+                  </ActionForm>
+                )}
+              </div>
+            )}
+          </Card>
+        )}
         <Card title="Change password" subtitle={`At least ${PASSWORD_MIN_LENGTH} characters, using three of: lower-case, upper-case, digits, symbols`}>
           {reason === "change-password" && <div className="mb-3"><Notice tone="warn" title="Password change required">You signed in with a temporary password. Choose a new password now.</Notice></div>}
           <ActionForm action={changePasswordAction} resetOnSuccess>

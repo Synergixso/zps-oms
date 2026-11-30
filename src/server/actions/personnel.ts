@@ -13,6 +13,7 @@ import {
   addContributionEntries, addRosterEntry, amendRoster, buildRoster, contributionAction, createManpowerRequest, manpowerAction, removeContributionEntry,
   publishManpowerWorkflow, removeRequirement, removeRosterEntry, reuseRosterList, revalidateRoster, rosterAction, setRequirement, updateManpowerRequest, type MprAction, type RosterAction,
 } from "../domain/manpower";
+import { reviseExpectedEnd } from "../domain/deployments";
 import { str, toState, type ActionState } from "./result";
 
 const done = (message: string, ...paths: string[]): ActionState => {
@@ -289,7 +290,8 @@ export async function proposeAssignmentAction(_: ActionState, fd: FormData): Pro
   const actor = await requireActor();
   let id: string;
   try {
-    id = await proposeAssignment(getDb(), actor, { personnelId: str(fd, "personnelId"), areaId: str(fd, "areaId"), commencementDate: str(fd, "commencementDate"), notes: str(fd, "notes") });
+    id = await proposeAssignment(getDb(), actor, { personnelId: str(fd, "personnelId"), areaId: str(fd, "areaId"), commencementDate: str(fd, "commencementDate"), notes: str(fd, "notes"),
+      deploymentType: str(fd, "deploymentType") as "", durationMonths: str(fd, "durationMonths") as unknown as number });
   } catch (e) {
     return toState(e);
   }
@@ -312,7 +314,11 @@ export async function assignmentWorkflowAction(_: ActionState, fd: FormData): Pr
         break;
       case "RELEASE":
       case "COMPLETE":
-        await releaseAssignment(db, actor, id, { outcome: str(fd, "action") === "COMPLETE" ? "COMPLETED" : "RELEASED", reason: str(fd, "comment"), effectiveDate: str(fd, "effectiveDate"), exceptionId: str(fd, "exceptionId") || undefined });
+      case "RECALL":
+        await releaseAssignment(db, actor, id, { outcome: str(fd, "action") === "COMPLETE" ? "COMPLETED" : str(fd, "action") === "RECALL" ? "RECALLED" : "RELEASED", reason: str(fd, "comment"), effectiveDate: str(fd, "effectiveDate"), exceptionId: str(fd, "exceptionId") || undefined });
+        break;
+      case "REVISE_END":
+        await reviseExpectedEnd(db, actor, id, { expectedEndDate: str(fd, "expectedEndDate"), reason: str(fd, "comment") });
         break;
       case "RENEWAL_PENDING":
         await markRenewalPending(db, actor, id, str(fd, "comment"));

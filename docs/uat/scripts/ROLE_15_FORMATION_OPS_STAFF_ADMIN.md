@@ -8,7 +8,7 @@
 | Back office | Formation Operations Staff Administration |
 | Organisational context | Unit/Formation |
 | Category | BUSINESS |
-| Synthetic account(s) | `demo.ap.admin` (Airport Division); `demo.mu.admin` (Mobile Unit Division / SPOM, Kamfinsa) |
+| Synthetic account(s) | `demo.ap.admin` (Airport Division); `demo.mu.admin` (Kamfinsa Mobile Unit Division) |
 
 **Purpose:** Formation-level Operations administration and subordinate submissions.
 

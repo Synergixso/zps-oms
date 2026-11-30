@@ -1,4 +1,4 @@
-# Known Limitations — ZPS-OMS v0.9.0 (local synthetic build)
+# Known Limitations — ZPS-OMS v0.19.0 (local synthetic build)
 
 Reviewed 26 November 2026 against the code, the test evidence in `docs/evidence/` and `docs/development/KNOWN_ISSUES.md`. Items are grouped by who can close them. "Resolved since v0.1" at the end records the earlier limitations that no longer apply, so readers of older copies can see what changed.
 
@@ -24,6 +24,20 @@ Reviewed 26 November 2026 against the code, the test evidence in `docs/evidence/
 - No central logging/SIEM, host time synchronisation (NTP) or monitoring stack locally; the `/api/health` endpoint (readiness and liveness) is ready for one.
 - The GitHub Actions workflow has not yet been observed running on GitHub (KNOWN_ISSUES 11).
 - Penetration test and DPIA are outstanding (NFR-005).
+
+## 2a. Communications and daily reporting (v0.19)
+- **Email and SMS are disabled** until the platform owner configures a provider and enables each channel (DEC-107). Real delivery has not been tested: there are no provider credentials. Automated tests use mocked providers.
+- **Sending costs money.** The code is free, but SMS and some SMTP services need a funded account (ZMW 0 rule: the owner's decision).
+- **Africa's Talking coverage.** Its published network list has no Zambian network. Confirm coverage with the provider before choosing it.
+- **At-least-once delivery.** If the process stops between a provider accepting a message and the acceptance being recorded, that message may be sent twice after recovery.
+- **DIR format and deadline.** The official DIR format and submission time were not supplied. No mandatory categories were invented, and the deadline is empty, so no deadline reminders are sent until it is set.
+- **DIR attachments.** Not available until an approved malware-scanning solution exists (#12); supporting reference numbers are allowed instead.
+- **DIR routing for officers without an office.** These reports go to the configured receiving office, or else the head office of the nearest unit with offices. Where the Service wants a different office, configure it per unit.
+- **Smartfore (DEC-110).** No provider account, approved sender ID or credits are available yet, so real SMS and OTP have not been tested; automated tests use a mocked provider. Smartfore confirms network acceptance only, never handset delivery. Production activation is blocked until provider verification, sender-ID approval and institutional approval are recorded.
+- **Bulk SMS roles.** `comms.bulk.send` is granted to Commissioner – Operations HQ, Formation Commanding Officer and OC District pending the Service's confirmation.
+- **Privileged MFA.** SMS OTP is not an approved factor on its own for privileged roles. Multi-factor authentication for privileged accounts (authenticator app or hardware key) is not implemented and awaits an institutional decision.
+- **One sender ID.** A single sender ID setting serves the primary and fallback providers.
+- **Domain functions without a page.** `technical.endTechnical` (ending a technical post appointment) and `training.trainingHistory` exist in the domain layer but are not yet exposed in the interface (audit finding A-6).
 
 ## 3. Quality and testing gaps
 - Accessibility: automated WCAG 2.2 A/AA rules pass (axe-core, `docs/evidence/accessibility.md`) and pages reflow at 320 px and 200 % zoom (`docs/evidence/reflow.md`). A manual audit with keyboard-only use and a screen reader, and user testing with representative roles (NFR-007), are still required.
