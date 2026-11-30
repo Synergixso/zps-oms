@@ -37,7 +37,7 @@ test.describe.configure({ mode: "serial" });
 
 test("WCAG 2.2 AA: public pages, sign-in, and every role's dashboard and Help page", async ({ page }) => {
   test.setTimeout(900_000);
-  for (const path of ["/", "/about", "/features", "/technical-team", "/how-it-works", "/contact", "/login"]) {
+  for (const path of ["/", "/about", "/features", "/technical-team", "/how-it-works", "/contact", "/login", "/register"]) {
     await page.goto(path);
     await scan(page, path, "public");
   }

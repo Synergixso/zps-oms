@@ -141,7 +141,7 @@ export async function resetBetaEnvironment(db: DB, opts: { ownerLogin: string })
     }
     // Synthetic officer records that existed only to carry an account identity.
     const perRefs = await fkReferences(db, "personnel_records");
-    const own = new Set(["personnel_memberships", "disposition_history", "personnel_history", "service_number_history"]);
+    const own = new Set(["personnel_memberships", "personnel_formation_memberships", "disposition_history", "personnel_history", "service_number_history"]);
     for (const u of old) {
       if (!u.personnel_id) continue;
       if (await referenced(db, perRefs, u.personnel_id, (tb) => own.has(tb))) { report.unlinkedPersonnel++; continue; }

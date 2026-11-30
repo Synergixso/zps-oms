@@ -134,3 +134,16 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | DFD-07 | §7 | Sender, recipient, number and classification checks; explicit, audited channel restriction | `withheldFor`, `dirSendCheck`, DIR settings | dir-delivery policy, integrity, 13 | Implemented (labels and policy pending confirmation) |
 | DFD-08 | §8 | Separate channel status on the DIR page, provider reference, last attempt, retry of one channel | `/app/dir/[id]` | dir-delivery 9; `e2e/daily-reports.spec.ts` | Implemented |
 | DFD-09 | Considerations 1–2 | Cost estimate and confirmation before sending; classification policy for external transmission | `submissionEstimate`, DIR settings | dir-delivery cost, policy | Implemented |
+
+## Officer self-registration and organisational membership (30 Nov 2026, DEC-112)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| REG-01 | §1, §6 | Service Headquarters root; Division, District, Station chain as enforced relationships; no orphans or cycles | `membershipPath`, `membershipIntegrity`, org tree | registration 5, 1–4 | Implemented |
+| REG-02 | §1.1 | Formation membership separate from the geographical posting | `personnel_formation_memberships` | registration 7 | Implemented |
+| REG-03 | §2 | Ten fields in order; conditional, dependent location selectors; no free-text units | `/register`, `resolvePosting` | registration 6; e2e registration | Implemented |
+| REG-04 | §3 | Lifecycle, uniqueness, register comparison, manual verification, approval with reason, no self-approval, audit | `domain/registration.ts` | registration 8–9, 13–15, 23, 25 | Implemented |
+| REG-05 | §3, §9 | Cellphone verification through provider OTP with expiry and limits | `requestRegistrationOtp`, `verifyRegistrationOtp` | registration 12 | Implemented (live provider untested) |
+| REG-06 | §4, §7 | Service Number sign-in; no role from rank or position; dashboard from the role; deny by default | auth, `approveRegistration`, `workspaceFor` | registration 14, 16–17 | Implemented |
+| REG-07 | §5 | Technical officers: rank and posting separate from technical role; scoped support; no command or Superadmin | catalogue, `assignRole` | registration 18–22 | Implemented |
+| REG-08 | §8 | Review dashboard, applicant confirmation, officer profile, correction requests | pages | registration 24 and corrections; e2e registration | Implemented |

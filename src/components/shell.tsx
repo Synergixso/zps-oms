@@ -149,7 +149,7 @@ export function SideNav({ groups, crest, user, version, environment }: { groups:
 }
 
 const LABELS: Record<string, string> = {
-  app: "Dashboard", approvals: "Approvals", personnel: "Personnel", manpower: "Manpower", contributions: "Contributions", rosters: "Rosters", assignments: "Assignments",
+  app: "Dashboard", approvals: "Approvals", personnel: "Personnel", registrations: "Officer registrations", manpower: "Manpower", contributions: "Contributions", rosters: "Rosters", assignments: "Assignments",
   transfers: "Transfers", areas: "Operational areas", requests: "Requests", fleet: "Fleet", maintenance: "Maintenance", assets: "Assets", reconciliation: "Reconciliation",
   reports: "Reports", org: "Organisation", changes: "Structure changes", tenants: "Tenants", admin: "Administration", users: "Users", roles: "Roles", reviews: "Access reviews",
   audit: "Audit", history: "Record history", security: "Security", workflows: "Workflows", platform: "Platform", notifications: "Notifications", tasks: "My tasks",

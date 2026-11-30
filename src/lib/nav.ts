@@ -33,6 +33,7 @@ export const NAV: NavGroup[] = [
     label: "Personnel & manpower",
     items: [
       { href: "/app/personnel", label: "Personnel register", icon: "users", any: ["personnel.view"] },
+      { href: "/app/personnel/registrations", label: "Officer registrations", icon: "userPlus", any: ["personnel.verify", "personnel.edit"] },
       { href: "/app/manpower", label: "Manpower requests", icon: "clipboardCheck", any: ["manpower.view"] },
       { href: "/app/manpower/contributions", label: "Unit contributions", icon: "handshake", any: ["manpower.contribute"] },
       { href: "/app/rosters", label: "Rosters", icon: "list", any: ["roster.view"] },

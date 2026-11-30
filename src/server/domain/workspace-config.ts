@@ -21,8 +21,8 @@ export interface Workspace {
 
 // Reusable navigation sections (hrefs resolve to NAV_ITEMS in src/lib/nav.ts).
 const OVERVIEW = { label: "Overview", items: ["/app", "/app/tasks", "/app/approvals"] };
-const PERSONNEL_OPS = { label: "Personnel and manpower", items: ["/app/personnel", "/app/manpower", "/app/manpower/contributions", "/app/rosters", "/app/assignments", "/app/transfers", "/app/areas", "/app/import"] };
-const CONTRIBUTIONS = { label: "Personnel and contributions", items: ["/app/personnel", "/app/manpower/contributions", "/app/manpower", "/app/rosters", "/app/assignments", "/app/import"] };
+const PERSONNEL_OPS = { label: "Personnel and manpower", items: ["/app/personnel", "/app/personnel/registrations", "/app/manpower", "/app/manpower/contributions", "/app/rosters", "/app/assignments", "/app/transfers", "/app/areas", "/app/import"] };
+const CONTRIBUTIONS = { label: "Personnel and contributions", items: ["/app/personnel", "/app/personnel/registrations", "/app/manpower/contributions", "/app/manpower", "/app/rosters", "/app/assignments", "/app/import"] };
 const ADMIN = { label: "Administration", items: ["/app/requests", "/app/fleet", "/app/fleet/maintenance", "/app/assets", "/app/stores", "/app/stores/requisitions"] };
 const REPORTS = { label: "Reports", items: ["/app/reports"] };
 const ORG = { label: "Organisation", items: ["/app/org", "/app/org/changes", "/app/import"] };
