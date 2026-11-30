@@ -37,6 +37,7 @@ import { type Actor, hasPermission, requirePermission } from "./policy";
 import { authorityFor, designatedRecipients, holdersOf, officesHeld, screen, type CommandAction, type Held } from "./command";
 import { LIAISON_ROLES } from "./liaison";
 import { raise } from "./notifications";
+import { CLASSIFICATIONS, channelPolicy, estimateDelivery, smsMaxParts, smsRequiresVerifiedPhone, sendDirMessage, type Classification, type DeliveryEstimate, type MessageKind, type Sender } from "./dir-delivery";
 
 // ── Time (Africa/Lusaka) ──────────────────────────────────────────────────────────────────────────────────────────
 
@@ -130,7 +131,7 @@ export async function routingFor(db: DB, actor: Actor, reporter: Reporter): Prom
 
 export interface DailyReport {
   id: string; reference: string; reporter_user_id: string; reporter_name: string; reporter_personnel_id: string; reporter_position_id: string | null; origin_unit_id: string; origin_name: string;
-  reporting_date: string; outcome: keyof typeof OUTCOME; incident_summary: string | null; matters_attention: string | null; supervisory_action: string | null; supporting_refs: string | null;
+  reporting_date: string; outcome: keyof typeof OUTCOME; classification: Classification; incident_summary: string | null; matters_attention: string | null; supervisory_action: string | null; supporting_refs: string | null;
   priority: "ROUTINE" | "URGENT"; status: string; service_number: string | null; rank_name: string | null; appointment: string | null; supervisor_title: string | null;
   submissions: number; version: number; submitted_at: string | null; created_at: string; updated_at: string;
 }
@@ -140,6 +141,8 @@ const text = (max: number) => z.string().trim().max(max).optional().transform((v
 export const reportSchema = z.object({
   reportingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Reporting date: YYYY-MM-DD").optional(),
   outcome: z.enum(["INCIDENTS", "NO_REPORTABLE_INCIDENT"]),
+  /** Decides, through the channel policy, whether the report may leave ZPS-OMS by email or SMS (DEC-111). */
+  classification: z.enum(CLASSIFICATIONS as [Classification, ...Classification[]], { message: "Select the classification of the report." }).default("RESTRICTED"),
   incidentSummary: text(3000), mattersAttention: text(1500), supervisoryAction: text(1500),
   supportingRefs: text(200).refine((v) => v === undefined || /^[A-Za-z0-9/.\-, ]+$/.test(v), { message: "Supporting references: reference numbers only, separated by commas." }),
 });
@@ -179,31 +182,27 @@ export async function saveReport(db: DB, actor: Actor, input: z.input<typeof rep
   const t = nowIso();
   if (existing) {
     if (existing.status !== "DRAFT" && existing.status !== "RETURNED") throw conflict("Your report for this date has already been submitted.");
-    await guarded(db, `UPDATE daily_reports SET outcome = ?, incident_summary = ?, matters_attention = ?, supervisory_action = ?, supporting_refs = ?, version = version + 1, updated_at = ? WHERE id = ? AND version = ?`,
-      d.outcome, d.incidentSummary ?? null, d.mattersAttention ?? null, d.supervisoryAction ?? null, d.supportingRefs ?? null, t, existing.id, existing.version);
+    await guarded(db, `UPDATE daily_reports SET outcome = ?, classification = ?, incident_summary = ?, matters_attention = ?, supervisory_action = ?, supporting_refs = ?, version = version + 1, updated_at = ? WHERE id = ? AND version = ?`,
+      d.outcome, d.classification, d.incidentSummary ?? null, d.mattersAttention ?? null, d.supervisoryAction ?? null, d.supportingRefs ?? null, t, existing.id, existing.version);
     await audit(db, { actorId: actor.userId, action: "dir.update", category: "BUSINESS", entityType: "daily_report", entityId: existing.id });
     return getReport(db, actor, existing.id);
   }
   const id = newId("dyr");
   await tx(db, async (c) => {
     const reference = await nextReference(c, "DIR", "daily_reports");
-    await run(c, `INSERT INTO daily_reports (id, tenant_id, reference, reporter_user_id, reporter_personnel_id, origin_unit_id, reporting_date, outcome, incident_summary, matters_attention, supervisory_action, supporting_refs, created_at, updated_at)
-                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, id, elig.reporter.tenantId, reference, actor.userId, elig.reporter.personnelId, elig.reporter.homeUnitId, date, d.outcome,
+    await run(c, `INSERT INTO daily_reports (id, tenant_id, reference, reporter_user_id, reporter_personnel_id, origin_unit_id, reporting_date, outcome, classification, incident_summary, matters_attention, supervisory_action, supporting_refs, created_at, updated_at)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, id, elig.reporter.tenantId, reference, actor.userId, elig.reporter.personnelId, elig.reporter.homeUnitId, date, d.outcome, d.classification,
       d.incidentSummary ?? null, d.mattersAttention ?? null, d.supervisoryAction ?? null, d.supportingRefs ?? null, t, t);
     await event(c, id, "CREATE", { userId: actor.userId, positionId: null, authority: null });
-    await audit(c, { actorId: actor.userId, action: "dir.create", category: "BUSINESS", entityType: "daily_report", entityId: id, orgUnitId: elig.reporter.homeUnitId, details: { reference, date, outcome: d.outcome } });
+    await audit(c, { actorId: actor.userId, action: "dir.create", category: "BUSINESS", entityType: "daily_report", entityId: id, orgUnitId: elig.reporter.homeUnitId, details: { reference, date, outcome: d.outcome, classification: d.classification } });
   });
   return getReport(db, actor, id);
 }
 
-/** Notifies every holder of an office (except the actor) with a template, idempotently per event key. */
-async function notifyOffice(db: DB, positionId: string, actorId: string, template: string, r: DailyReport, keySuffix: string, sender?: string) {
-  const recipientTitle = await title(db, positionId);
-  for (const u of await holdersOf(db, positionId, "ACKNOWLEDGE")) {
-    if (u === actorId) continue;
-    await raise(db, { template, data: { reference: r.reference, reportingDate: r.reporting_date, senderDesignation: sender ?? r.appointment ?? r.reporter_name, recipientDesignation: recipientTitle },
-      eventKey: `dir:${r.id}:${keySuffix}:${positionId}:${u}`, userId: u, link: `/app/dir/${r.id}`, category: "DAILY_REPORT", sourceType: "daily_report", sourceId: r.id });
-  }
+/** The sender of a DIR send, as the message names them: the reporting officer, or the forwarding office. */
+async function senderOf(db: DB, userId: string, designation: string): Promise<Sender> {
+  const name = (await one<{ display_name: string }>(db, "SELECT display_name FROM users WHERE id = ?", userId))?.display_name ?? userId;
+  return { userId, name, designation: designation || "Reporting officer" };
 }
 async function notifyReporter(db: DB, r: DailyReport, template: string, keySuffix: string, sender?: string) {
   await raise(db, { template, data: { reference: r.reference, reportingDate: r.reporting_date, senderDesignation: sender },
@@ -218,7 +217,7 @@ async function receiptNotices(db: DB, r: DailyReport, positionId: string) {
 }
 
 /** Submits (or resubmits after correction) to the resolved receiving offices: one report, one row per office. */
-export async function submitReport(db: DB, actor: Actor, id: string): Promise<DailyReport> {
+export async function submitReport(db: DB, actor: Actor, id: string, opts: { confirmedCredits?: number } = {}): Promise<DailyReport> {
   const r = await getReport(db, actor, id);
   if (r.reporter_user_id !== actor.userId) throw forbidden("Only the reporting officer submits a report.");
   if (r.status !== "DRAFT" && r.status !== "RETURNED") throw conflict("Only a draft or a returned report can be submitted.");
@@ -227,6 +226,10 @@ export async function submitReport(db: DB, actor: Actor, id: string): Promise<Da
   const routing = await routingFor(db, actor, elig.reporter);
   if (!routing || !routing.primary.length) throw invalid("No receiving office can be determined for your report. Ask for the Daily Incident Report receiving office of your unit to be configured.");
   const resubmit = r.status === "RETURNED";
+  // SMS costs credits: when the report would go by SMS, the sender must have seen and confirmed the estimate (DEC-111).
+  const est = await estimateFor(db, actor, r, elig.reporter, routing);
+  if (est.sms.credits > 0 && opts.confirmedCredits !== est.sms.credits)
+    throw invalid(`This report will go by SMS to ${est.sms.recipients} recipient${est.sms.recipients === 1 ? "" : "s"} in ${est.sms.parts} part${est.sms.parts === 1 ? "" : "s"} each: about ${est.sms.credits} SMS credit${est.sms.credits === 1 ? "" : "s"}. Review the delivery estimate and confirm it.`);
   const t = nowIso();
   await tx(db, async (c) => {
     await guarded(c, `UPDATE daily_reports SET status = 'SUBMITTED', submissions = submissions + 1, submitted_at = ?, reporter_position_id = ?, service_number = ?, rank_name = ?, appointment = ?, supervisor_title = ?,
@@ -246,12 +249,29 @@ export async function submitReport(db: DB, actor: Actor, id: string): Promise<Da
       details: { reference: r.reference, via: routing.via, primary: routing.primary.map((p) => p.positionId), parallel: routing.parallel.map((p) => p.positionId) } });
     const fresh = (await one<DailyReport>(c, `${SELECT} WHERE d.id = ?`, id))!;
     if (!resubmit) await notifyReporter(c, fresh, "DIR_SUBMISSION_CONFIRMED", `submitted:${fresh.submissions}`);
-    for (const p of [...routing.primary, ...routing.parallel]) {
-      await notifyOffice(c, p.positionId, actor.userId, resubmit ? "DIR_RESUBMITTED" : "DIR_SUBMITTED", fresh, `${resubmit ? "resubmit" : "submit"}:${fresh.submissions}`);
-      await receiptNotices(c, fresh, p.positionId);
-    }
+    const offices = [...routing.primary, ...routing.parallel].map((p) => p.positionId);
+    await sendDirMessage(c, { reportId: id, report: fresh, kind: resubmit ? "RESUBMIT" : "SUBMIT", template: resubmit ? "DIR_RESUBMITTED" : "DIR_SUBMITTED",
+      sender: await senderOf(c, actor.userId, fresh.appointment ?? ""), positionIds: offices, keySuffix: `${resubmit ? "resubmit" : "submit"}:${fresh.submissions}` });
+    for (const p of offices) await receiptNotices(c, fresh, p);
   });
   return getReport(db, actor, id);
+}
+
+async function estimateFor(db: DB, actor: Actor, r: DailyReport, reporter: Reporter, routing: Routing): Promise<DeliveryEstimate> {
+  return estimateDelivery(db, { ...r, appointment: routing.appointment.slice(0, 200) || null, rank_name: reporter.rankName }, r.status === "RETURNED" ? "RESUBMIT" : "SUBMIT",
+    await senderOf(db, actor.userId, routing.appointment.slice(0, 200)), [...routing.primary, ...routing.parallel].map((p) => p.positionId));
+}
+/**
+ * Delivery estimate before submission (DEC-111): the exact message, SMS parts and credits, and each recipient's
+ * channels. For the reporting officer, while the report is a draft or returned; otherwise null.
+ */
+export async function submissionEstimate(db: DB, actor: Actor, id: string): Promise<DeliveryEstimate | null> {
+  const r = await getReport(db, actor, id);
+  if (r.reporter_user_id !== actor.userId || (r.status !== "DRAFT" && r.status !== "RETURNED")) return null;
+  const elig = await reporterOf(db, actor);
+  if (!elig.ok) return null;
+  const routing = await routingFor(db, actor, elig.reporter);
+  return routing && routing.primary.length ? estimateFor(db, actor, r, elig.reporter, routing) : null;
 }
 
 /** Visibility: the reporting officer, and holders of an office that has received the report. Others get not-found. */
@@ -361,10 +381,11 @@ async function sendUp(db: DB, actor: Actor, recipientId: string, mode: "FORWARD"
       if (existing) await run(c, "UPDATE daily_report_recipients SET status = 'PENDING', acknowledged_at = NULL, acknowledged_by = NULL, decided_at = NULL, decided_by = NULL, decision_note = NULL, forwarded_from_id = ?, updated_at = ? WHERE id = ?", rc.id, t, existing.id);
       else await run(c, "INSERT INTO daily_report_recipients (id, report_id, position_id, relationship_id, recipient_kind, forwarded_from_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
         newId("drr"), r.id, rel.superior_position_id, rel.id, mode === "ESCALATE" ? "ESCALATED" : "FORWARDED", rc.id, t, t);
-      const template = mode === "FORWARD" ? "DIR_FORWARDED" : urgent ? "DIR_URGENT" : "DIR_ESCALATED";
-      await notifyOffice(c, rel.superior_position_id, actor.userId, template, fresh, `${mode.toLowerCase()}:${rc.position_id}:${fresh.submissions}`, rc.title);
       await receiptNotices(c, fresh, rel.superior_position_id);
     }
+    const kind: MessageKind = mode === "FORWARD" ? "FORWARD" : urgent ? "URGENT" : "ESCALATE";
+    await sendDirMessage(c, { reportId: r.id, report: fresh, kind, template: mode === "FORWARD" ? "DIR_FORWARDED" : urgent ? "DIR_URGENT" : "DIR_ESCALATED",
+      sender: await senderOf(c, actor.userId, rc.title), note: n, positionIds: primary.map((p) => p.superior_position_id), keySuffix: `${mode.toLowerCase()}:${rc.position_id}:${fresh.submissions}` });
     await event(c, r.id, mode, { userId: actor.userId, positionId: rc.position_id, authority: auth.authority }, rc.id, [urgent ? "URGENT" : null, n].filter(Boolean).join(": ") || null);
     await audit(c, { actorId: actor.userId, action: mode === "FORWARD" ? "dir.forward" : "dir.escalate", category: "BUSINESS", entityType: "daily_report", entityId: r.id,
       details: { reference: r.reference, from: rc.position_id, to: primary.map((p) => p.superior_position_id), urgent, authority: auth.authority } });
@@ -558,18 +579,27 @@ export const settingsSchema = z.object({
   deadline: z.string().trim().refine((v) => v === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(v), "Deadline: HH:MM (24-hour) or empty"),
   reminderMinutesBefore: z.coerce.number().int().min(0).max(720), supervisorAlertMinutesAfter: z.coerce.number().int().min(0).max(1440),
   ackReminderHours: z.coerce.number().int().min(1).max(168), backdateDays: z.coerce.number().int().min(0).max(31),
+  /** DEC-111: external channels permitted per classification; omitted = unchanged. */
+  policy: z.record(z.enum(CLASSIFICATIONS as [Classification, ...Classification[]]), z.array(z.enum(["EMAIL", "SMS"]))).optional(),
+  smsMaxParts: z.coerce.number().int().min(0).max(100).optional(),
+  smsRequireVerifiedPhone: z.boolean().optional(),
 });
 const SETTING_KEYS = { deadline: "dir.deadline_time", reminderMinutesBefore: "dir.reminder_minutes_before", supervisorAlertMinutesAfter: "dir.supervisor_alert_minutes_after", ackReminderHours: "dir.ack_reminder_hours", backdateDays: "dir.backdate_days" } as const;
 export async function dirSettings(db: DB) {
   const v = Object.fromEntries((await all<{ key: string; value: string }>(db, `SELECT \`key\`, value FROM app_settings WHERE \`key\` LIKE 'dir.%'`)).map((r) => [r.key, r.value]));
   return { deadline: v["dir.deadline_time"] ?? "", reminderMinutesBefore: Number(v["dir.reminder_minutes_before"] ?? 60), supervisorAlertMinutesAfter: Number(v["dir.supervisor_alert_minutes_after"] ?? 60),
-    ackReminderHours: Number(v["dir.ack_reminder_hours"] ?? 24), backdateDays: Number(v["dir.backdate_days"] ?? 7) };
+    ackReminderHours: Number(v["dir.ack_reminder_hours"] ?? 24), backdateDays: Number(v["dir.backdate_days"] ?? 7),
+    policy: await channelPolicy(db), smsMaxParts: await smsMaxParts(db), smsRequireVerifiedPhone: await smsRequiresVerifiedPhone(db) };
 }
 /** Saves the reporting settings (platform owner, recording the Service's decision). */
 export async function saveDirSettings(db: DB, actor: Actor, input: z.input<typeof settingsSchema>) {
   await requirePermission(db, actor, "platform.configure", undefined, { type: "dir_settings" });
   const d = settingsSchema.parse(input);
-  for (const [k, key] of Object.entries(SETTING_KEYS)) await run(db, "INSERT INTO app_settings (`key`, value, description) VALUES (?,?,'') ON DUPLICATE KEY UPDATE value = VALUES(value)", key, String(d[k as keyof typeof d]));
+  const put = (key: string, value: string) => run(db, "INSERT INTO app_settings (`key`, value, description) VALUES (?,?,'') ON DUPLICATE KEY UPDATE value = VALUES(value)", key, value);
+  for (const [k, key] of Object.entries(SETTING_KEYS)) await put(key, String(d[k as keyof typeof SETTING_KEYS]));
+  if (d.policy) for (const c of CLASSIFICATIONS) await put(`dir.channel_policy.${c}`, [...new Set(d.policy[c] ?? [])].join(","));
+  if (d.smsMaxParts !== undefined) await put("dir.sms_max_parts", String(d.smsMaxParts));
+  if (d.smsRequireVerifiedPhone !== undefined) await put("dir.sms_require_verified_phone", d.smsRequireVerifiedPhone ? "1" : "0");
   await audit(db, { actorId: actor.userId, action: "dir.settings.save", category: "CONFIG", details: d });
 }
 export const canConfigureDir = (actor: Actor) => hasPermission(actor, "platform.configure");

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireActor } from "@/server/auth/session";
 import { getDb } from "@/server/db/connection";
 import { DIR_STATUS, OUTCOME, lusakaNow, myReports, reporterOf, routingFor } from "@/server/domain/daily-reports";
+import { CLASSIFICATION, CLASSIFICATIONS, channelPolicy } from "@/server/domain/dir-delivery";
 import { saveDailyReportAction } from "@/server/actions/daily-reports";
 import { Badge, Card, Notice, PageHeader, Table, td, fmtDate, fmtDateTime } from "@/components/ui";
 import { ActionForm, Hidden, Select, Submit, TextArea, TextField } from "@/components/forms";
@@ -18,6 +19,7 @@ export default async function DailyReportsPage() {
   const mine = elig.ok ? await myReports(db, actor) : [];
   const todays = mine.find((r) => r.reporting_date === today);
   const routing = elig.ok ? await routingFor(db, actor, elig.reporter) : null;
+  const policy = await channelPolicy(db);
   return (
     <>
       <PageHeader eyebrow="Daily reporting" title="Daily Incident Reports"
@@ -34,6 +36,9 @@ export default async function DailyReportsPage() {
                 <ActionForm action={saveDailyReportAction} className="space-y-4">
                   <Hidden name="reportingDate" value={today} />
                   <Select label="Outcome" name="outcome" required defaultValue={todays?.outcome ?? "NO_REPORTABLE_INCIDENT"} options={Object.entries(OUTCOME).map(([value, label]) => ({ value, label }))} />
+                  <Select label="Classification" name="classification" required placeholder="Select the classification" defaultValue={todays?.classification ?? ""}
+                    options={Object.entries(CLASSIFICATION).map(([value, label]) => ({ value, label }))}
+                    hint={`The complete report always reaches your receiving office in ZPS-OMS. ${CLASSIFICATIONS.map((c) => `${CLASSIFICATION[c]}: ${policy[c].length ? `also by ${policy[c].map((x) => (x === "SMS" ? "SMS" : "email")).join(" and ")}` : "ZPS-OMS only"}`).join("; ")}.`} />
                   <TextArea label="Daily incident summary" name="incidentSummary" rows={5} maxLength={3000} defaultValue={todays?.incident_summary ?? ""} hint="Required when incidents are reported; leave empty for a no-reportable-incident report." />
                   <TextArea label="Administrative or operational matters requiring attention" name="mattersAttention" rows={3} maxLength={1500} defaultValue={todays?.matters_attention ?? ""} />
                   <TextArea label="Matters requiring supervisory action" name="supervisoryAction" rows={3} maxLength={1500} defaultValue={todays?.supervisory_action ?? ""} />

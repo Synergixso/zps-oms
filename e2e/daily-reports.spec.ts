@@ -39,12 +39,16 @@ test("Constable submits a Daily Incident Report to the Sergeant's office", async
   await expect(page.getByText("Sergeant, 1 Section", { exact: false }).first()).toBeVisible();
   await scan(page, "Constable");
   await page.getByLabel("Outcome").selectOption("INCIDENTS");
+  await page.getByLabel("Classification").selectOption("UNCLASSIFIED");
   await page.getByLabel("Daily incident summary").fill("Demo administrative summary of the day (synthetic).");
   await page.getByRole("button", { name: "Submit report" }).click();
   await page.waitForURL(/\/app\/dir\/dyr_/);
   reportPath = new URL(page.url()).pathname;
   await expect(page.getByText("Submitted").first()).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Sergeant, 1 Section" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Sergeant, 1 Section" }).first()).toBeVisible();
+  // DEC-111: the send is tracked per channel; the DIR inbox delivery is recorded at once.
+  await expect(page.getByRole("heading", { name: "Delivery by channel" })).toBeVisible();
+  await expect(page.getByText("In the recipient's DIR inbox").first()).toBeVisible();
   await scan(page, "Constable");
 });
 
@@ -65,7 +69,7 @@ test("Sergeant acknowledges, sees coverage, and forwards to the Inspector's offi
   await page.getByRole("button", { name: "Forward upward" }).click();
   // Once the office has acted, its action card (and the confirmation inside it) is replaced by the recorded state.
   await expect(page.getByText("Forwarded upward").first()).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Inspector, 1 Section" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Inspector, 1 Section" }).first()).toBeVisible();
   await page.goto("/app/dir/coverage");
   await expect(page.getByRole("heading", { name: "Daily reporting coverage" })).toBeVisible();
   await expect(page.getByText("Reported").first()).toBeVisible();

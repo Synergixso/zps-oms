@@ -36,7 +36,7 @@ import { isProduction } from "../lib/environment";
 export type Channel = "EMAIL" | "SMS";
 export const DELIVERY_STATUS: Record<string, string> = {
   QUEUED: "Queued", PROCESSING: "Processing", SUBMITTED: "Submitted to provider", PROVIDER_ACCEPTED: "Provider / network accepted", DELIVERED: "Delivered (handset receipt)",
-  FAILED: "Failed (not delivered)", RETRY_PENDING: "Retry pending", PERMANENTLY_FAILED: "Permanently failed", SKIPPED: "Not sent", CANCELLED: "Cancelled", UNKNOWN: "Outcome unknown",
+  FAILED: "Failed (not delivered)", RETRY_PENDING: "Retry pending", PERMANENTLY_FAILED: "Permanently failed", SKIPPED: "Not sent", CANCELLED: "Cancelled", UNKNOWN: "Outcome unknown", WITHHELD: "Withheld by policy",
 };
 const STALE_CLAIM_MS = 10 * 60_000;
 
@@ -54,6 +54,15 @@ export interface RaiseInput {
   category?: NotificationCategory; sourceType?: string; sourceId?: string;
   /** In-application title and body (may say more than email/SMS, because the application enforces access). */
   inApp?: { title: string; body: string } | null;
+  /**
+   * Full-content message (DEC-111, Daily Incident Reports only): email and SMS carry exactly this text instead of a
+   * rendered template, and its SHA-256 is stored so the dispatcher can prove that what it sends is what was composed.
+   */
+  content?: { subject: string; text: string; sha256: string };
+  /** Channels refused by policy for this event, with the reason: recorded as WITHHELD, never sent, never replaced. */
+  withhold?: Partial<Record<Channel, string>>;
+  /** Also record the in-application delivery as its own channel row (IN_APP), for per-channel tracking. */
+  trackInApp?: boolean;
 }
 
 /** Users holding `perm` over `unitId` (directly or through SUBTREE/NATIONAL coverage) — for routing contact-detail fixes. */
@@ -79,7 +88,9 @@ export async function raise(db: DB, input: RaiseInput): Promise<boolean> {
   if (await one(db, "SELECT id FROM notification_events WHERE event_key = ?", key)) return false;
 
   const baseUrl = await settingValue(db, "notify.app_base_url");
-  const r = await renderWithOverrides(db, input.template, input.data, input.link ?? null, baseUrl);
+  const r = input.content
+    ? { subject: input.content.subject.slice(0, 200), email: input.content.text, sms: input.content.text }
+    : await renderWithOverrides(db, input.template, input.data, input.link ?? null, baseUrl);
   let notificationId: string | null = null;
   if (userId && input.inApp !== null) {
     const inApp = input.inApp ?? { title: r.subject, body: r.sms };
@@ -87,9 +98,14 @@ export async function raise(db: DB, input: RaiseInput): Promise<boolean> {
     notificationId = (await one<{ id: string }>(db, "SELECT id FROM notifications WHERE dedupe_key = ?", `${key}|${userId}`.slice(0, 160)))?.id ?? null;
   }
   const eventId = newId("nev");
-  const ins = await run(db, `INSERT IGNORE INTO notification_events (id, event_key, template_code, user_id, personnel_id, notification_id, subject, email_text, sms_text, link, source_type, source_id, created_at)
-                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`, eventId, key, input.template, userId, personnelId, notificationId, r.subject, r.email, r.sms, input.link ?? null, input.sourceType ?? null, input.sourceId ?? null, t);
+  const ins = await run(db, `INSERT IGNORE INTO notification_events (id, event_key, template_code, user_id, personnel_id, notification_id, subject, email_text, sms_text, content_sha256, link, source_type, source_id, created_at)
+                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, eventId, key, input.template, userId, personnelId, notificationId, r.subject, r.email, r.sms, input.content?.sha256 ?? null,
+    input.link ?? null, input.sourceType ?? null, input.sourceId ?? null, t);
   if (!ins.changes) return false;
+  if (input.trackInApp && userId) {
+    await run(db, `INSERT INTO notification_deliveries (id, event_id, channel, address, status, attempts, next_attempt_at, provider, submitted_at, delivered_at, created_at, updated_at)
+                   VALUES (?,?,'IN_APP',NULL,'DELIVERED',0,?,'ZPS-OMS',?,?,?,?)`, newId("ndl"), eventId, t, t, t, t, t);
+  }
 
   const contact = personnelId ? await one<{ email: string | null; phone: string | null; home_unit_id: string }>(db, "SELECT email, phone, home_unit_id FROM personnel_records WHERE id = ?", personnelId) : null;
   const country = (await smsConfig(db)).countryCode;
@@ -99,6 +115,7 @@ export async function raise(db: DB, input: RaiseInput): Promise<boolean> {
     const address = ch === "EMAIL" ? (raw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.trim()) && !raw.trim().endsWith(".invalid") ? raw.trim() : null) : normalisePhone(raw, country);
     let status = "QUEUED", error: string | null = null;
     if (!enabled) { status = "SKIPPED"; error = "Channel disabled."; }
+    else if (input.withhold?.[ch]) { status = "WITHHELD"; error = input.withhold[ch]!.slice(0, 300); }
     else if (!contact) { status = "SKIPPED"; error = "The recipient has no personnel record."; }
     else if (!address) {
       status = "SKIPPED"; error = raw ? `The ${ch === "EMAIL" ? "email address" : "phone number"} on the personnel record is not valid.` : `No ${ch === "EMAIL" ? "email address" : "phone number"} on the personnel record.`;
@@ -125,7 +142,17 @@ export async function externalNotice(db: DB, userId: string, template: string, d
 
 // ── Dispatch ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-interface DeliveryRow { id: string; event_id: string; channel: Channel; address: string | null; attempts: number; subject: string; email_text: string; sms_text: string }
+interface DeliveryRow { id: string; event_id: string; channel: Channel; address: string | null; attempts: number; subject: string; email_text: string; sms_text: string; source_type: string | null; content_sha256: string | null }
+
+/** Result of a send-time check by the module that owns an event (DEC-111): send (to this address), or withhold. */
+export type SendCheck = { ok: true; address: string } | { ok: false; status: "WITHHELD" | "SKIPPED" | "PERMANENTLY_FAILED"; reason: string };
+
+/** Send-time checks for full-content events: authorisation, policy and integrity are re-verified just before sending. */
+async function sendTimeCheck(db: DB, d: DeliveryRow): Promise<SendCheck | null> {
+  if (d.source_type !== "dir_message") return null;
+  const { dirSendCheck } = await import("./dir-delivery");
+  return dirSendCheck(db, d.event_id, d.channel, d.channel === "EMAIL" ? d.email_text : d.sms_text, d.content_sha256);
+}
 
 /** SMS provider limits from settings (Smartfore documents 120 requests/minute; new accounts 500 messages/day). */
 async function smsLimits(db: DB) {
@@ -166,7 +193,7 @@ export async function dispatchDue(db: DB, limit = 50): Promise<{ sent: number; r
   const claim = newId("clm");
   await run(db, `UPDATE notification_deliveries SET status = 'PROCESSING', claim_token = ?, claimed_at = ?, updated_at = ?
                   WHERE status IN ('QUEUED','RETRY_PENDING') AND next_attempt_at <= ? ORDER BY next_attempt_at LIMIT ${Math.max(1, Math.min(500, limit))}`, claim, t, t, t);
-  const rows = await all<DeliveryRow>(db, `SELECT d.id, d.event_id, d.channel, d.address, d.attempts, e.subject, e.email_text, e.sms_text
+  const rows = await all<DeliveryRow>(db, `SELECT d.id, d.event_id, d.channel, d.address, d.attempts, e.subject, e.email_text, e.sms_text, e.source_type, e.content_sha256
       FROM notification_deliveries d JOIN notification_events e ON e.id = d.event_id WHERE d.claim_token = ?`, claim);
   const max = await maxAttempts(db);
   const limits = await smsLimits(db);
@@ -187,10 +214,20 @@ export async function dispatchDue(db: DB, limit = 50): Promise<{ sent: number; r
         continue;
       }
     }
+    const check = await sendTimeCheck(db, d);
+    if (check && !check.ok) {
+      await run(db, "UPDATE notification_deliveries SET status = ?, last_error = ?, claim_token = NULL, updated_at = ? WHERE id = ?", check.status, check.reason.slice(0, 300), nowIso(), d.id);
+      await audit(db, { actorId: null, action: "notify.delivery.withheld", category: "SECURITY", entityType: "notification_delivery", entityId: d.id, details: { channel: d.channel, status: check.status, reason: check.reason.slice(0, 300) } });
+      failed++;
+      continue;
+    }
+    const address = check?.ok ? check.address : d.address!;
+    if (address !== d.address) await run(db, "UPDATE notification_deliveries SET address = ? WHERE id = ?", address, d.id);
     try {
       const res = d.channel === "EMAIL"
-        ? await sendEmail(db, { to: d.address!, subject: d.subject, text: d.email_text }).then((r) => ({ provider: "SMTP", reference: r.messageId, response: r.response }))
-        : await sendSms(db, d.address!, d.sms_text, d.id);
+        ? await sendEmail(db, { to: address, subject: d.subject, text: d.email_text }).then((r) => ({ provider: "SMTP", reference: r.messageId, response: r.response }))
+        // The provider reference names the delivery and the attempt (unique per attempt, at most 60 characters).
+        : await sendSms(db, address, d.sms_text, `${d.id}.${attempt}`);
       // Smartfore only queues the message (SUBMITTED); network acceptance is confirmed later by the send-status job.
       const state = "state" in res && res.state === "SUBMITTED" ? "SUBMITTED" : "PROVIDER_ACCEPTED";
       await tx(db, async (c) => {

@@ -9,7 +9,8 @@ import { hasPermission } from "@/server/domain/policy";
 import { canConfigureDir, dirSettings } from "@/server/domain/daily-reports";
 import { saveDirSettingsAction, setReceivingOfficeAction } from "@/server/actions/daily-reports";
 import { AccessDenied, Card, Notice, PageHeader, Table, td, fmtDateTime } from "@/components/ui";
-import { ActionForm, Select, Submit, TextField } from "@/components/forms";
+import { ActionForm, Hidden, Select, Submit, TextField } from "@/components/forms";
+import { CLASSIFICATION, CLASSIFICATIONS } from "@/server/domain/dir-delivery";
 
 export const metadata = { title: "Daily Incident Report settings" };
 export const dynamic = "force-dynamic";
@@ -37,6 +38,23 @@ export default async function DirSettings() {
             <TextField label="Alert receiving offices (minutes after)" name="supervisorAlertMinutesAfter" type="number" defaultValue={String(s.supervisorAlertMinutesAfter)} />
             <TextField label="Acknowledgement reminder (hours)" name="ackReminderHours" type="number" defaultValue={String(s.ackReminderHours)} />
             <TextField label="Late submission allowed (days)" name="backdateDays" type="number" defaultValue={String(s.backdateDays)} />
+            <fieldset className="md:col-span-3 rounded border border-line-2 p-3">
+              <legend className="px-1 text-[13px] font-bold">Full-content delivery by email and SMS (classification policy)</legend>
+              <Hidden name="policyForm" value="1" />
+              <p className="mb-2 text-[12px] text-ink-2">The complete report always reaches the receiving office in ZPS-OMS. Tick the external channels each classification may also use: the text then passes through the mail server or the SMS provider, outside ZPS-OMS. A channel not ticked is recorded as withheld, never replaced by a shorter notice. The classification labels and this policy are pending confirmation by the Service.</p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {CLASSIFICATIONS.map((c) => (
+                  <div key={c} className="rounded border border-line-2 p-2 text-sm">
+                    <div className="font-semibold">{CLASSIFICATION[c]}</div>
+                    {(["EMAIL", "SMS"] as const).map((ch) => <label key={ch} className="mt-1 flex items-center gap-2"><input type="checkbox" name={`policy_${c}`} value={ch} defaultChecked={s.policy[c].includes(ch)} /> {ch === "SMS" ? "SMS (Smartfore)" : "Email"}</label>)}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <TextField label="Largest DIR SMS, in parts (0 = no limit)" name="smsMaxParts" type="number" defaultValue={String(s.smsMaxParts)} hint="A longer report is withheld from SMS (and still sent by email where permitted), never shortened." />
+                <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="smsRequireVerifiedPhone" value="1" defaultChecked={s.smsRequireVerifiedPhone} /> Send DIR SMS only to mobile numbers verified by OTP</label>
+              </div>
+            </fieldset>
             <div className="md:col-span-3"><Submit>Save settings</Submit></div>
           </ActionForm>
         </Card>

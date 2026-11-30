@@ -120,3 +120,17 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | SMF-07 | §10 | Network-acceptance statuses; never DELIVERED | engine, migration 029 | smartfore 3 | Implemented |
 | SMF-08 | §11–14 | Channel independence, idempotency, limits, error classes, alerts, low credit | engine, jobs | smartfore 4–6; notification-engine 2–7 | Implemented |
 | SMF-09 | §15, §19.16 | Production activation blocked pending approvals | activation checklist | review | Implemented |
+
+## Full-content DIR delivery by email and Smartfore SMS (30 Nov 2026, DEC-111)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| DFD-01 | §1 | One authoritative message; the same text on every channel | `daily_report_messages`, `composeDirMessage` | dir-delivery 1–2 | Implemented |
+| DFD-02 | §2 | Independent IN_APP, EMAIL and SMS tasks per message and recipient, automatic | `sendDirMessage`, engine | dir-delivery 1, 6, 11 | Implemented |
+| DFD-03 | §3 | Smartfore `POST /sms`, Bearer key server-side, approved sender ID, number from the personnel record, unique reference | `integrations/sms.ts`, `dirSendCheck` | dir-delivery 1; smartfore 2–3 | Implemented (real calls untested: no account) |
+| DFD-04 | §4 | Multipart, no truncation, GSM-7/UCS-2, credits, balance, limits, invalid numbers, timeouts | `lib/sms-segments.ts`, engine | dir-delivery 3–8 | Implemented |
+| DFD-05 | §5 | Per-channel status, attempts, provider reference and response, no false "delivered", no duplicates | engine, `dirDeliveries` | dir-delivery 9, Smartfore status test | Implemented (at-least-once residual, DEC-107) |
+| DFD-06 | §6 | Extends `raise` and the job engine; no competing scheduler | `notifications.ts` | full suite | Implemented |
+| DFD-07 | §7 | Sender, recipient, number and classification checks; explicit, audited channel restriction | `withheldFor`, `dirSendCheck`, DIR settings | dir-delivery policy, integrity, 13 | Implemented (labels and policy pending confirmation) |
+| DFD-08 | §8 | Separate channel status on the DIR page, provider reference, last attempt, retry of one channel | `/app/dir/[id]` | dir-delivery 9; `e2e/daily-reports.spec.ts` | Implemented |
+| DFD-09 | Considerations 1–2 | Cost estimate and confirmation before sending; classification policy for external transmission | `submissionEstimate`, DIR settings | dir-delivery cost, policy | Implemented |

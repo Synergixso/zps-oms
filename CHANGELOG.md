@@ -2,6 +2,15 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.21.0] — 2026-11-30 — Full-content Daily Incident Report delivery by DIR inbox, email and SMS (DEC-111)
+- **One message, three channels.** A DIR sent to an office is composed once (`daily_report_messages`, SHA-256) and the same complete text reaches each office holder in the DIR inbox (with a full-text notice), by email and by Smartfore SMS. SMS is multipart and never shortened or replaced by a sign-in notice. Each channel has its own delivery row (new `IN_APP` channel), attempts, retry and audit; one failing never stops another.
+- **Classification policy.** Reports carry a classification (Unclassified, Restricted, Confidential; existing reports Restricted). The platform owner decides on the DIR settings page which classifications may use email or SMS; a refused channel is recorded as `WITHHELD` with the reason and audited. Optional maximum SMS parts and OTP-verified numbers only. Labels and default policy pending confirmation.
+- **Cost before sending.** The report page shows recipients and channels, characters, encoding, SMS parts and credits, the last known balance and the exact message; the sender confirms the credits before submitting.
+- **Send-time check.** Before each email or SMS: recipient still active and holding the office, policy still permitting, text unchanged (hash), address read again from the personnel record. SMS provider reference `<delivery>.<attempt>`.
+- **Status and retry.** "Delivery by channel" on the report page (inbox, email, SMS; provider reference, attempts, last attempt, reason). Smartfore acceptance shown as "accepted by the network (no handset receipt)". The sender or the platform owner retries one failed channel only.
+- **Fixes.** SMS part counting now uses 153/67 characters per part once a message is split (bulk SMS estimates were low for long messages); `notification_events.sms_text` widened to MEDIUMTEXT so long SMS are never cut by the column. CI: the callback test now points the application pool at the test database (87a23e7).
+- **Records.** Migration 030; `domain/dir-delivery.ts`, `lib/sms-segments.ts`; tests `dir-delivery` (16); browser spec updated; docs: DIR workflow section 8, notification engine, Smartfore section 8a.
+
 ## [0.20.0] — 2026-11-29 — Smartfore Lending Bulk SMS and OTP (DEC-110)
 - **Gateway.** Smartfore adapter written to the published API (send, balance, send status, cancel, OTP send/verify/status); provider-independent gateway with a fallback provider on account- or service-level failure. Statuses are network acceptance only (SUBMITTED, PROVIDER_ACCEPTED, FAILED, CANCELLED, UNKNOWN), never DELIVERED.
 - **Credentials.** Encrypted secrets store (AES-256-GCM, master key in `ZPS_SECRETS_KEY`); API key entry with masked hint; approved sender IDs enforced from the provider's list; connection and balance test; last success and error; rate-limit headers; delivery statistics; configuration history; production activation checklist.
