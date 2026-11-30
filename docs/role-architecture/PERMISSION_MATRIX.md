@@ -51,6 +51,8 @@ Approval authority is never a role permission: it needs an active delegation (do
 | `accessreview.manage` | N |  |  |  |  | N |  |
 | `user.support` | N |  |  |  |  | N |  |
 | `support.handle` | N |  |  |  |  | N |  |
+| `account.registration.review` | N |  |  |  |  | N |  |
+| `account.create` | N |  |  |  |  | N |  |
 | `request.view` |  |  | U | N |  |  |  |
 | `request.create` |  |  |  | U |  |  |  |
 | `request.edit` |  |  |  | U |  |  |  |
@@ -132,6 +134,8 @@ R01 Superadmin · R02 Inspector General of Police (IG) · R03 Deputy Inspector G
 | `user.view` | S |  |  |  |  |  |  |  |  |  |  |  |
 | `user.support` | S |  |  |  |  |  |  |  |  |  |  |  |
 | `support.handle` | S |  |  |  |  |  |  |  |  |  |  |  |
+| `account.registration.review` | S |  |  |  |  |  |  |  |  |  |  |  |
+| `account.create` | S |  |  |  |  |  |  |  |  |  |  |  |
 | `request.view` |  | U | U | U |  |  |  | U |  | U |  |  |
 | `request.create` |  |  |  | U |  |  |  | U |  | U |  |  |
 | `request.edit` |  |  |  | U |  |  |  | U |  | U |  |  |
@@ -217,6 +221,8 @@ R08 Divisional/Unit System Administrator (Tech) · R09 Formation Commanding Offi
 | `user.view` | S |  |  |  |  |  | S |  |  |  |  |
 | `user.support` | S |  |  |  |  |  | S |  |  |  |  |
 | `support.handle` | S |  |  |  |  |  | S |  |  |  |  |
+| `account.registration.review` | S |  |  |  |  |  | S |  |  |  |  |
+| `account.create` | S |  |  |  |  |  | S |  |  |  |  |
 | `request.view` |  |  |  |  |  |  |  |  |  | U |  |
 | `request.create` |  |  |  |  |  |  |  |  |  | U |  |
 | `request.edit` |  |  |  |  |  |  |  |  |  | U |  |

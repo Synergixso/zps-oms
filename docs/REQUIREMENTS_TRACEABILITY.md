@@ -147,3 +147,17 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | REG-06 | §4, §7 | Service Number sign-in; no role from rank or position; dashboard from the role; deny by default | auth, `approveRegistration`, `workspaceFor` | registration 14, 16–17 | Implemented |
 | REG-07 | §5 | Technical officers: rank and posting separate from technical role; scoped support; no command or Superadmin | catalogue, `assignRole` | registration 18–22 | Implemented |
 | REG-08 | §8 | Review dashboard, applicant confirmation, officer profile, correction requests | pages | registration 24 and corrections; e2e registration | Implemented |
+
+## Officer account management and official structure (30 Nov 2026, DEC-113)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| ACM-01 | §2, §11 | Only Superadmin and System Administrators review, approve, activate, create; server-side | catalogue, `domain/registration.ts` | registration: authority (2 tests) | Implemented |
+| ACM-02 | §3 | Self-registration lifecycle; Approved and Activated separate; Rejected; Suspended | `submitRegistration`, `approveRegistration`, `activateRegistration` | registration: lifecycle, rejection | Implemented |
+| ACM-03 | §3, §12 | Create Officer Account: verification recorded, terms not attributed, temporary password once | `createOfficerAccount`, `/app/admin/registrations/new` | registration: Method 2 (2 tests) | Implemented |
+| ACM-04 | §4, §14, §15 | Registration page per reference, 12 fields in order, searchable and hierarchical choices, consent, responsive | `/register`, `registration-form.tsx` | e2e registration; manual check | Implemented |
+| ACM-05 | §5 | Ten Provincial Divisions with their published districts, grades and commanding appointments; no duplicates | `db/official-structure.ts` | registration: official structure | Implemented |
+| ACM-06 | §6, §7 | Specialised formations independent; postings validated in the tree | `registrationCatalogue`, `resolvePosting` | registration: formation, Station tests | Implemented (formation sub-units beyond existing records pending) |
+| ACM-07 | §8 | Existing rank records only; discrepancies flagged | ranks table, OFFICIAL_STRUCTURE.md | registration: ranks | Implemented |
+| ACM-08 | §9 | Rank, position and role separate; role never automatic | `checkRequestedRole`, `assignRole` | registration: requested role | Implemented |
+| ACM-09 | §10 | Dashboard: overview, queue, create, account management, audit | `/app/admin/registrations`, Users & access | registration: overview; audit tests | Implemented |

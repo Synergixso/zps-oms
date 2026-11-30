@@ -42,12 +42,12 @@ This is the only active role configuration (DEC-049). Roles are not added, remov
 
 ### Tier 1 — National Headquarters
 
-- **01 Superadmin** — Overall technical platform administration and national tenant configuration. No access to personnel records, sensitive operational information or business approval authority.
+- **01 Superadmin** — Overall technical platform administration and national tenant configuration, and officer account management (registration review, activation and administrator-assisted accounts, DEC-113). No access to the personnel register, sensitive operational information or business approval authority.
 - **02 Inspector General of Police (IG)** — National executive oversight of authorised ZPS-OMS management information. Consolidated summaries, not individual personnel records; decisions only where a delegation is configured.
 - **03 Deputy Inspector General of Police - Operations (DIG Operations)** — National Operations administration, coordination and oversight; approves within configured delegations. No platform technical configuration.
 - **04 Commissioner – Operations HQ** — Senior administration and coordination of Operations Headquarters business processes. Approval authority only through configured delegations.
 - **05 Deputy Commissioner – Operations HQ** — Day-to-day administrative coordination and processing within Operations Headquarters; recommends or approves only where delegated.
-- **06 System Administrator – HQ Tech** — Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring and account support. No personnel access, approvals or tenant provisioning.
+- **06 System Administrator – HQ Tech** — Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring, account support and officer account management (DEC-113). No access to the personnel register, business approvals or tenant provisioning.
 - **07 National Police Intelligence Officer** — Authorised national-level intelligence liaison administration within the permitted ZPS-OMS information boundary. Administrative metadata only (references, units, dates, status and routing). No intelligence content, sources, informants, surveillance, targets, collection or tasking exist in ZPS-OMS, and no access to personnel, manpower, roster or assignment registers.
 
 ### Tier 2 — Provincial Divisions and Unit Formations

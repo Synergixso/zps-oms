@@ -1,178 +1,159 @@
-# Officer self-registration, organisational membership and technical officers (DEC-112)
+# Officer registration and account management (DEC-112, revised by DEC-113)
 
-Owner directive of 30 Nov 2026. Synthetic data only in development.
+Owner directives of 30 Nov 2026. Synthetic data only in development. The official organisational data is described in
+[OFFICIAL_STRUCTURE.md](OFFICIAL_STRUCTURE.md).
 
-## 1. Organisational membership rooted at Service Headquarters
+## 1. Who manages officer accounts
 
-The organisation tree is stored as real relationships, not labels:
+**Only the Superadmin and System Administrators** review, verify, approve, activate and create officer accounts.
 
-| Table | Role |
+There are two permissions:
+
+- `account.registration.review`: review, correct, approve, activate and reject;
+- `account.create`: administrator-assisted creation.
+
+| Role | Scope |
 |---|---|
-| `org_units` | Units with a type (`SERVICE_HQ`, `PROVINCIAL_DIVISION`, `DISTRICT`, `STATION`, `POST`, `FORMATION`, …) |
-| `org_relationships` | Dated parent links (`REPORTS_TO`, or `ADMINISTERED_BY` for formations); the history is kept |
-| `org_type_rules` | Which unit type may sit under which. A district is under a division, a station under a district, and a division under Service Headquarters |
-| `org_unit_closure` | Ancestor and descendant pairs, used for scope (`UNIT`, `SUBTREE`, `NATIONAL`) |
+| Superadmin | National |
+| System Administrator – HQ Tech | National |
+| Divisional/Unit System Administrator | Their Division or formation, and the units under it |
+| District System Administrator | Their District and its stations |
+| Police Station System Administrator | Their station |
 
-The geographical chain is **Service Headquarters → Division → District Command → Police Station**.
+**Command and personnel roles hold neither permission**, whatever the rank or office. This covers the IG, the DIGs,
+Divisional Commanders and staff, Officers Commanding, Officers in Charge and every other officer. Every protected
+operation checks the permission over the officer's posting on the server.
 
-- **Primary membership.** An officer's primary membership is the personnel record's home unit, with its history in
-  `personnel_memberships`. `membershipPath()` walks the parent links. A path that does not end at Service Headquarters
-  (an orphan or a cycle) is reported, not looped over. `membershipIntegrity()` checks every active unit and every active
-  account. The tests assert that both lists of violations are empty in the seeded data.
-- **Effective scope.** Scope comes only from role assignments. Having Service Headquarters as the root grants nothing:
-  a station officer's scope is the station.
-- **Formation membership** is a separate association in `personnel_formation_memberships`, with history. It is never
-  made the parent of a district or station, and no reporting relationship is invented from it. The approved choices
-  are the active `FORMATION` units that are not part of another formation.
-- **Kept separate:** substantive rank (`personnel_records.rank_code`), position (`users.position_title`), command
-  offices (`position_appointments`), technical posts (`technical_post_holders`), application roles (`role_assignments`)
-  and delegations.
-- **Postings.** A change of posting closes the current membership and opens a new one, with the reason and the officer
-  who recorded it. Nothing is overwritten.
+**Limits on administrators:**
 
-## 2. Self-registration
+- Nobody decides, activates or creates an account for themselves.
+- System Administrators cannot grant themselves Superadmin.
+- The Superadmin role cannot be assigned through the application (DEC-099).
+- A technical account never holds an operational role (DEC-094).
 
-The sign-in page links to **Create an account (Officer Registration)** at `/register`. The form has the ten prescribed
-fields, in this order:
+## 2. Method 1: self-registration (`/register`)
+
+The page is **"Create ZPS-OMS Account"**, linked from the sign-in page. It has:
+
+- a hero with officers in the official uniform: plain black beret, three stars and "ZP" on black epaulettes, plain
+  collar and the national flag patch;
+- the registration card;
+- four feature blocks;
+- the public footer.
+
+The **twelve fields**, in this order:
 
 1. Service Number
-2. Rank
+2. Rank: searchable; the existing rank records only
 3. Full Names
-4. Position
-5. Division
-6. Formation
-7. Cellphone Number
-8. Employee Number
-9. Password
-10. Confirm Password
+4. Employee Number: unique, and different from the Service Number
+5. Position: the appointment; not a rank, grants nothing
+6. Division: Service Headquarters, the ten Provincial Divisions, or a specialised Division or formation
+7. Phone Number: a Zambian mobile number
+8. Station: searchable and hierarchical; only the chosen Division's headquarters, Police Districts, Stations, Posts or
+   units
+9. Email Address
+10. Role: restricted; only roles that exist at the chosen Station's level, or "no additional system role". Superadmin,
+    HQ Tech and the liaison roles are never offered
+11. Create Password, with a visibility toggle
+12. Confirm Password, with a visibility toggle
 
-"Where you work" (Service Headquarters, Division Headquarters, Police District Command or Police Station) decides which
-location selectors appear:
+The officer must tick the consent box: *"I confirm that the information provided is accurate and I agree to the ZPS-OMS
+Terms of Use and Data Policy"*. It links to `/terms` and `/data-policy`, both pending the Service's approval.
 
-| Where you work | Selectors shown |
-|---|---|
-| Service Headquarters | None. The membership is shown |
-| Division Headquarters | Division |
-| Police District Command | Division, then District Command (only those of that Division) |
-| Police Station | Division, then District Command, then Police Station (only those of that District) |
-
-The lists come from the organisation tree, so no organisational name can be typed or created. The server checks every
-link again (`resolvePosting`) and refuses an invalid combination on the field concerned.
-
-**Validation, on the server:**
-
-- **Identifiers.** The Service Number and Employee Number use the configured formats (`ZPS_FORMAT_SERVICE_NUMBER`,
-  `ZPS_FORMAT_EMPLOYEE_NUMBER` in production; `SYN-` patterns in development). They must differ.
-- **Uniqueness.** Both numbers are unique across accounts, personnel records and open requests. Generated unique
-  columns close the race between two simultaneous submissions.
-- **Rank** must be in the rank catalogue.
-- **Full names** must be names only. In development they must be clearly synthetic.
-- **Position** must be 3–120 characters and is screened.
-- **Cellphone number** must be a Zambian mobile number, normalised to `260` followed by 9 digits beginning with 7 or 9.
-- **Password** follows the existing policy: at least 12 characters, three character classes, and not the Service
-  Number. The confirmation must match and is never stored.
-- **Acknowledgement.** The privacy and acceptable-use acknowledgement is required.
-- **Throttling.** At most 10 attempts per device per hour (`registration_attempts`).
-
-The request stores:
-
-- the password as a scrypt hash only, removed when the request is decided;
-- a status token, of which only the SHA-256 is stored. The token itself is in an httpOnly cookie scoped to `/register`;
-- a comparison with the personnel register: `MATCHED`, `DIFFERENCES` or `NOT_FOUND`. Only reviewers see it.
-
-**No account is created at submission.**
-
-## 3. Verification and approval
+**Lifecycle:**
 
 | Status | Meaning |
 |---|---|
-| `PENDING_VERIFICATION` | The cellphone must be confirmed by an SMS code. This applies when OTP is available (Smartfore OTP configured) and `registration.require_phone_otp = 1` |
-| `PENDING_APPROVAL` | With the reviewers. They also get a task |
-| `APPROVED` | The account exists and is `ACTIVE` |
-| `REJECTED` | Not approved. The applicant sees the reason on the status page |
+| Submitted → `PENDING_VERIFICATION` | The phone is verified by an SMS code, when OTP is available and required |
+| `PENDING_APPROVAL` | Waiting for a System Administrator. Each one in scope gets a task |
+| `APPROVED` | Identity and posting verified, and the personnel record created or confirmed. No account yet |
+| `ACTIVATED` | The account is created `ACTIVE`, with the officer's own password and no role |
+| `REJECTED` | A recorded reason, which the applicant sees on the status page |
 | `WITHDRAWN` | Withdrawn |
 
-Accounts are then `ACTIVE` or `SUSPENDED` as before.
+A **suspended** account is `users.status = SUSPENDED`, managed in Users & access. Submitting a form never gives
+access; an account exists only after activation.
 
-**SMS codes** use the provider-managed OTP (`POST /otp/send`, `POST /otp/verify`). The code is never stored or logged.
-Throttling is the same as for signed-in OTP: one code every 30 seconds, at most 3 in 10 minutes, a daily cap, and a
-lock after 5 wrong attempts. Expiry is enforced.
+## 3. Method 2: administrator-assisted registration ("Create Officer Account")
 
-**Reviewers** are officers holding `personnel.verify` covering the posting unit, at `/app/personnel/registrations`.
-They can search by Service Number, Employee Number or reference. Reviewers:
+The page is `/app/admin/registrations/new`, for the Superadmin and System Administrators within scope. It is for
+senior and superior officers, officers who cannot use the portal, and officers who need assistance.
 
-- see the organisational path, the formation, the phone verification and the register comparison;
-- can **correct** an open application (rank, names, position, Employee Number, posting, formation), with a recorded
-  reason. A wrong Service Number is a different officer, so it is rejected instead;
-- **approve** or **reject**, with a recorded reason.
+- **Fields.** The same ten officer fields (no password fields), with the same checks as self-registration: formats,
+  duplicates, the Division and Station from the tree, the requested role, and the personnel register.
+- **Verification record.** The administrator records how the identity was verified (in person with documents,
+  personnel file, written confirmation by the command, ZPS-OMS register, or other) with a note, and acknowledges
+  registering on the officer's behalf.
+- **Terms.** The officer is **not** recorded as having accepted the terms: `terms_accepted_at` stays empty, and the
+  administrator's acknowledgement is recorded instead.
+- **What is recorded.** The registration is created, approved and activated in one step. The record shows who created
+  it (`submitted_by`), when, the verification method, the approval and the activation.
+- **Credential delivery.** A one-time **temporary password** is shown once to the administrator, to give to the
+  officer through the approved channel. It is stored only as a scrypt hash, and the officer must change it at first
+  sign-in. It never appears in audit records or administration pages.
+- **No duplicates.** No self-registration is needed, and a pending self-registration for the same numbers blocks a
+  duplicate.
 
-**Approval rules:**
+## 4. The account-management dashboard (`/app/admin/registrations`)
 
-- Nobody decides a registration that carries their own Service Number or Employee Number.
-- Differences in rank, names, Employee Number or employment status block approval until they are corrected.
-- A posting that differs from the register is recorded as a **transfer** with history. It needs `personnel.edit`
-  over both units.
-- An officer not in the register needs `personnel.register` in scope. The record is created as `VERIFIED` by the
-  reviewer.
-- The account is created `ACTIVE`, with the officer's own password, **no application role** and `provisioned_by` set to
-  the reviewer.
+- **Overview:**
+  - total requests;
+  - pending verification;
+  - pending approval;
+  - approved and awaiting activation;
+  - activated;
+  - rejected;
+  - suspended accounts;
+  - accounts created by administrators.
+- **Review queue:** filter by status and method; search by Service Number, Employee Number, name or reference.
+- **Each application shows:**
+  - the full details and the organisational path;
+  - phone verification;
+  - the comparison with the personnel register;
+  - the history;
+  - the account state.
+- **Actions on an application:** correct (with a reason), approve, approve and activate, activate, or reject (with a
+  reason).
+- **Grant the requested role.** This goes through the standard grant with four-eyes, so an administrator who created
+  the account cannot also grant it operational access.
+- **Managing activated accounts.** Done in Users & access, unchanged: credential reset, unlock, suspend or reactivate,
+  roles, history.
+- **Audit:**
+  - `registration.submit`, `registration.admin_create`, `registration.correct`, `registration.approve`,
+    `registration.activate` and `registration.reject`, plus the OTP events;
+  - denials are recorded as security events;
+  - the request history is kept in `officer_registration_events`.
 
-**Roles** are granted afterwards through the existing access workflow: `grant.assign`, separation of duties, and
-four-eyes. Because of four-eyes, the approver cannot also grant the account an operational role. Rank and position
-never grant access.
+## 5. Organisational assignment rules
 
-**Sign-in** stays Service Number + password, with the existing lockout, throttling and sessions. After sign-in, the
-dashboard follows the officer's active role assignment (`workspaceFor`). An account without a role sees the general
-dashboard and its profile.
+- **Primary membership.** The officer's primary membership is the posting unit (the personnel home unit, with
+  history). Its path must reach Service Headquarters; `membershipIntegrity` checks every unit and account.
+- **Posting changes.** When a posting differs from the register, approval records a transfer: the previous membership
+  is closed and the new one opened. Approving it needs scope over both units.
+- **Specialised formations.** An officer of a specialised Division is placed in that formation's own structure and
+  recorded with a formation membership. They never get a General Duties district.
+- **Rank, position and role stay separate.** Rank comes from the existing records, position is free text, and the
+  system role is granted only through access administration.
 
-**Audit:**
+## 6. Officers' profile and corrections
 
-- `registration.submit`, `registration.otp.request`, `registration.otp.verify`, `registration.correct`,
-  `registration.approve` and `registration.reject`, with denials recorded as security events;
-- the request history is kept in `officer_registration_events`;
-- the officer receives the `AUTH_ACCOUNT_APPROVED` notice (in the application, and by email or SMS when configured).
+`/app/profile` shows the verified service identity and organisational path. To change a verified detail, the officer
+sends a correction request. Personnel administration of the home unit decides it at `/app/personnel/corrections`.
 
-## 4. The officer's profile
-
-`/app/profile` shows the verified service identity: Service Number, Employee Number, rank, names, position, the
-organisational membership path, formation, command offices, technical appointments and posting history.
-
-Verified details are not edited by the officer. The officer sends a **correction request**, and personnel
-administration of the home unit (`personnel.edit`) records the outcome. The change itself is made through personnel
-administration, with its history.
-
-## 5. Technical officers
-
-Technical officers are serving Police officers. They register like every officer: substantive rank, Service Number,
-Employee Number and posting. Their technical responsibility is a **role** and, where confirmed, a **technical post**
-(DEC-094). It is never a rank. There is no "ICT Officer" or "Technical Officer" rank.
-
-| Assignment | Support scope (`user.view`, `user.support`, `support.handle`, `health.view`) |
-|---|---|
-| `UNIT_TECH_ADMIN` at a Division | That Division and its districts and stations |
-| `DISTRICT_TECH_ADMIN` at a District Command | That District and its stations |
-| `STATION_TECH_ADMIN` at a Police Station | That station |
-
-- Support elsewhere needs an explicit additional assignment. It never changes the officer's primary membership.
-- Technical roles carry no command authority, no personnel, DIR or intelligence access, and never Superadmin.
-- A technical account cannot also hold an operational role or a command office (separation of duties, DEC-094).
-- Tests 18–22 check all of this for officers registered at Division, District and Station.
-
-## 6. Settings
+## 7. Settings
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `registration.enabled` | `1` | The registration page is open |
 | `registration.require_phone_otp` | `1` | Require SMS verification when OTP is available |
 
-## 7. Pending institutional confirmation
+## 8. Pending institutional confirmation
 
-- The official Employee Number format, for production (`ZPS_FORMAT_EMPLOYEE_NUMBER`).
-- Whether reviewers other than personnel verifiers in scope should approve registrations: for example, a dedicated
-  registration officer per unit.
-- An approved catalogue of position titles. Today the position is free text, screened and confirmed by the reviewer;
-  none was available in the repository.
-- Whether officers at Police Posts register at Post level. Today they choose their station; the Post can be recorded by
-  personnel administration.
-- How formation members whose duty location is not geographical choose "Where you work". Today the reviewer confirms
-  the posting.
+- **Employee Number format.** The production format (`ZPS_FORMAT_EMPLOYEE_NUMBER`).
+- **Approved wording.** The Terms of Use and Data Policy text.
+- **Position titles.** Whether a catalogue of position titles should replace free text.
+- **Official structure.** The station lists per district, the reporting lines of the specialised formations, and the
+  discrepancies in [OFFICIAL_STRUCTURE.md](OFFICIAL_STRUCTURE.md).
+- **Hero photograph.** A full-resolution original of the officers photograph. The page uses the image from the
+  approved reference, which is 512 px wide.

@@ -33,7 +33,7 @@ export const NAV: NavGroup[] = [
     label: "Personnel & manpower",
     items: [
       { href: "/app/personnel", label: "Personnel register", icon: "users", any: ["personnel.view"] },
-      { href: "/app/personnel/registrations", label: "Officer registrations", icon: "userPlus", any: ["personnel.verify", "personnel.edit"] },
+      { href: "/app/personnel/corrections", label: "Profile corrections", icon: "fileEdit", any: ["personnel.edit"] },
       { href: "/app/manpower", label: "Manpower requests", icon: "clipboardCheck", any: ["manpower.view"] },
       { href: "/app/manpower/contributions", label: "Unit contributions", icon: "handshake", any: ["manpower.contribute"] },
       { href: "/app/rosters", label: "Rosters", icon: "list", any: ["roster.view"] },
@@ -135,6 +135,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Governance",
     items: [
+      { href: "/app/admin/registrations", label: "Officer accounts and registrations", icon: "userPlus", any: ["account.registration.review"] },
       { href: "/app/admin/users", label: "Users & access", icon: "users", any: ["user.view"] },
       { href: "/app/admin/roles", label: "Roles & permissions", icon: "key", any: ["user.view", "audit.view", "platform.view"] },
       { href: "/app/admin/reviews", label: "Access reviews", icon: "check", any: ["accessreview.manage"] },

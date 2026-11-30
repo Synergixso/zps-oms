@@ -14,10 +14,11 @@ export const metadata = { title: "Registration status" };
 export const dynamic = "force-dynamic";
 
 const NEXT: Record<string, string> = {
-  PENDING_VERIFICATION: "Verify your cellphone number below. Your registration goes to the reviewing officer once the number is confirmed.",
-  PENDING_APPROVAL: "An authorised officer will confirm your identity, rank, posting and position. You will be able to sign in once it is approved; if your number is set up for notices, you will also receive an SMS or email.",
-  APPROVED: "Your account is active. Sign in with your Service Number and the password you chose. Access to modules is granted separately by your access administrator.",
-  REJECTED: "Your registration was not approved. If you believe this is wrong, contact your personnel office; you may register again with corrected details.",
+  PENDING_VERIFICATION: "Verify your phone number below. Your registration goes to the System Administrators once the number is confirmed.",
+  PENDING_APPROVAL: "A System Administrator will verify your identity, rank, posting and position. Your account stays inactive until it is approved and activated.",
+  APPROVED: "Your identity has been verified. A System Administrator will activate your account shortly.",
+  ACTIVATED: "Your account is active. Sign in with your Service Number and the password you chose. System roles are granted separately according to your duties.",
+  REJECTED: "Your registration was not approved. If you believe this is wrong, contact your System Administrator; you may register again with corrected details.",
   WITHDRAWN: "This registration was withdrawn.",
 };
 
@@ -33,7 +34,7 @@ export default async function RegistrationStatusPage() {
         </div>
         <div className="mt-6 rounded-2xl border border-line-2 bg-white p-5 shadow-sm sm:p-8">
           {!s ? (
-            <p className="text-sm text-ink">No registration is linked to this browser. Status is shown on the device used to register. <Link href="/register" className="font-semibold text-zp-blue hover:underline">Register</Link> or contact your personnel office with your registration reference.</p>
+            <p className="text-sm text-ink">No registration is linked to this browser. Status is shown on the device used to register. <Link href="/register" className="font-semibold text-zp-blue hover:underline">Register</Link> or contact your System Administrator with your registration reference.</p>
           ) : (
             <>
               <div role="status" className="rounded-lg border border-ok/30 bg-ok-bg px-4 py-3 text-sm text-ok">Your registration has been received.</div>
@@ -41,13 +42,13 @@ export default async function RegistrationStatusPage() {
                 <dt className="font-semibold text-ink-2">Reference</dt><dd className="font-mono text-ink">{s.reference}</dd>
                 <dt className="font-semibold text-ink-2">Status</dt><dd className="text-ink">{s.label}</dd>
                 <dt className="font-semibold text-ink-2">Submitted</dt><dd className="text-ink">{fmtDateTime(s.submittedAt)}</dd>
-                <dt className="font-semibold text-ink-2">Cellphone</dt><dd className="text-ink">{s.phoneHint} · {s.phoneVerified ? "verified" : "not verified by SMS code"}</dd>
+                <dt className="font-semibold text-ink-2">Phone</dt><dd className="text-ink">{s.phoneHint} · {s.phoneVerified ? "verified" : "not verified by SMS code"}</dd>
                 {s.reason && <><dt className="font-semibold text-ink-2">Reason</dt><dd className="text-ink">{s.reason}</dd></>}
               </dl>
               <p className="mt-4 text-[13.5px] leading-relaxed text-ink">{NEXT[s.status]}</p>
               {s.status === "PENDING_VERIFICATION" && (
                 <div className="mt-4 space-y-3 rounded-lg border border-line-2 p-4">
-                  {!s.otp ? <p className="text-sm text-ink-2">SMS codes are not available at the moment. Try again later or contact your personnel office.</p> : (
+                  {!s.otp ? <p className="text-sm text-ink-2">SMS codes are not available at the moment. Try again later or contact your System Administrator.</p> : (
                     <>
                       <ActionForm action={requestRegistrationCodeAction}><Submit variant="secondary">Send a code to {s.phoneHint}</Submit></ActionForm>
                       <ActionForm action={verifyRegistrationCodeAction} className="flex flex-wrap items-end gap-2">
@@ -58,7 +59,7 @@ export default async function RegistrationStatusPage() {
                   )}
                 </div>
               )}
-              {s.status === "APPROVED" && <p className="mt-4"><Link href="/login" className="font-semibold text-zp-blue hover:underline">Go to sign in</Link></p>}
+              {s.status === "ACTIVATED" && <p className="mt-4"><Link href="/login" className="font-semibold text-zp-blue hover:underline">Go to sign in</Link></p>}
               <p className="mt-4 text-[12px] text-muted">Keep the reference. ZPS-OMS staff will never ask for your password or an SMS code.</p>
             </>
           )}
