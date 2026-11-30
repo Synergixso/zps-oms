@@ -39,7 +39,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Office of the DIG Operations, National Headquarters — assignable at: service hq
 - **Purpose:** National Operations administration, coordination and oversight; approves within configured delegations. No platform technical configuration.
 - **Workspace purpose line:** National Operations administration, coordination and oversight; decisions within configured delegations.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/assets`, `/app/stores`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Oversight (`/app/audit`, `/app/audit/history`, `/app/workflows`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/assets`, `/app/stores`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Oversight (`/app/audit`, `/app/audit/history`, `/app/workflows`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `divisions`, `personnel`, `activeAssignments`, `openManpower`, `reviewsDue`, `pendingDecisions`
 - **Quick actions:** Review approvals, Open reports, Transfers, Audit explorer
 - **Working panels:** dashboard kind `NATIONAL_EXECUTIVE`
@@ -52,7 +52,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Operations Headquarters — assignable at: service hq
 - **Purpose:** Senior administration and coordination of Operations Headquarters business processes. Approval authority only through configured delegations.
 - **Workspace purpose line:** Senior coordination of Operations Headquarters business processes.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Configuration (`/app/workflows`, `/app/messages`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Configuration (`/app/workflows`, `/app/messages`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `divisions`, `personnel`, `activeAssignments`, `openManpower`, `contributionsToReview`, `pendingDecisions`
 - **Quick actions:** New manpower request, Review approvals, New administrative request, Open reports
 - **Working panels:** dashboard kind `NATIONAL_COORDINATION`
@@ -65,7 +65,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Operations Headquarters — assignable at: service hq
 - **Purpose:** Day-to-day administrative coordination and processing within Operations Headquarters; recommends or approves only where delegated.
 - **Workspace purpose line:** Day-to-day coordination and processing within Operations Headquarters.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `openManpower`, `contributionsToReview`, `rostersApproved`, `personnel`, `unverified`, `pendingDecisions`
 - **Quick actions:** New manpower request, Register personnel, Review approvals, Open reports
 - **Working panels:** dashboard kind `OPS_STAFF_WORKSPACE`

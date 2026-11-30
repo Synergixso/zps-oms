@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getActor } from "@/server/auth/session";
 import { signIn } from "@/server/actions/auth";
@@ -87,6 +88,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </button>
             <p id="sso-note" className="mt-1.5 text-center text-[12px] text-muted">
               Not yet available. Single sign-on will be enabled once the Service approves an identity provider.
+            </p>
+
+            <p className="mt-4 text-center text-[14px] text-ink">
+              Serving officer without an account?{" "}
+              <Link href="/register" className="font-semibold text-zp-blue hover:underline">Create an account (Officer Registration)</Link>
             </p>
 
             <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/70 p-4">

@@ -141,3 +141,6 @@ export function Select({ label, name, options, hint, required, defaultValue, pla
 export function Hidden({ name, value }: { name: string; value: string }) {
   return <input type="hidden" name={name} value={value} />;
 }
+
+/** Building blocks for forms with their own controlled fields (e.g. dependent selectors), with the same look and errors. */
+export { Wrap as FieldWrap, inputCls as fieldClass, useErr as useFieldError };

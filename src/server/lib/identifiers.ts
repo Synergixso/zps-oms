@@ -10,10 +10,11 @@
 import { z } from "zod";
 import { environment } from "./environment";
 
-export type IdentifierKind = "serviceNumber" | "assetTag" | "fleetRef" | "registration" | "storeCode" | "username";
+export type IdentifierKind = "serviceNumber" | "employeeNumber" | "assetTag" | "fleetRef" | "registration" | "storeCode" | "username";
 
 const SYNTHETIC: Record<IdentifierKind, { pattern: RegExp; message: string }> = {
   serviceNumber: { pattern: /^SYN-\d{6}$/, message: "Development records must use a synthetic service number: SYN- followed by 6 digits." },
+  employeeNumber: { pattern: /^SYN-EMP-\d{6}$/, message: "Development records must use a synthetic employee number: SYN-EMP- followed by 6 digits." },
   assetTag: { pattern: /^SYN-AST-\d{5}$/, message: "Asset tag must follow the synthetic pattern SYN-AST-00000." },
   fleetRef: { pattern: /^SYN-FLT-\d{4}$/, message: "Fleet reference must follow the synthetic pattern SYN-FLT-0000." },
   registration: { pattern: /^SYN-REG-[A-Z0-9]{3,8}$/, message: "Registration reference must be a synthetic placeholder (SYN-REG-…). Real registrations are not permitted outside production." },
@@ -22,15 +23,15 @@ const SYNTHETIC: Record<IdentifierKind, { pattern: RegExp; message: string }> = 
 };
 
 const SAMPLE_SYNTHETIC: Record<IdentifierKind, string> = {
-  serviceNumber: "SYN-000001", assetTag: "SYN-AST-00001", fleetRef: "SYN-FLT-0001", registration: "SYN-REG-ABC123", storeCode: "SYN-STO-0001", username: "demo.account",
+  serviceNumber: "SYN-000001", employeeNumber: "SYN-EMP-000001", assetTag: "SYN-AST-00001", fleetRef: "SYN-FLT-0001", registration: "SYN-REG-ABC123", storeCode: "SYN-STO-0001", username: "demo.account",
 };
 
 const ENV_VAR: Record<IdentifierKind, string> = {
-  serviceNumber: "ZPS_FORMAT_SERVICE_NUMBER", assetTag: "ZPS_FORMAT_ASSET_TAG", fleetRef: "ZPS_FORMAT_FLEET_REF",
+  serviceNumber: "ZPS_FORMAT_SERVICE_NUMBER", employeeNumber: "ZPS_FORMAT_EMPLOYEE_NUMBER", assetTag: "ZPS_FORMAT_ASSET_TAG", fleetRef: "ZPS_FORMAT_FLEET_REF",
   registration: "ZPS_FORMAT_VEHICLE_REGISTRATION", storeCode: "ZPS_FORMAT_STORE_CODE", username: "ZPS_FORMAT_USERNAME",
 };
 const LABEL: Record<IdentifierKind, string> = {
-  serviceNumber: "service number", assetTag: "asset tag", fleetRef: "fleet reference", registration: "vehicle registration", storeCode: "store item code", username: "username",
+  serviceNumber: "service number", employeeNumber: "employee number", assetTag: "asset tag", fleetRef: "fleet reference", registration: "vehicle registration", storeCode: "store item code", username: "username",
 };
 /** Usernames are a technical convention, not Service data: production has a default unless one is configured. */
 const PRODUCTION_DEFAULT: Partial<Record<IdentifierKind, string>> = { username: "[a-z][a-z0-9._-]{2,40}" };

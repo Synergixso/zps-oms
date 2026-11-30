@@ -17,6 +17,7 @@ export const PAGE_HELP: Record<string, string> = {
   "/app/tasks": "Things waiting for you, created by the system (reminders, overdue items). They close by themselves when the matter is resolved.",
   "/app/approvals": "Every decision waiting for you, across requests, manpower, assignments, transfers and renewals.",
   "/app/personnel": "The personnel register for your scope: register, correct and verify officer records.",
+  "/app/personnel/registrations": "Officer self-registrations for postings in your scope: confirm identity, rank, posting and position, correct with a reason, approve (account active, no role) or reject; and officers' profile correction requests.",
   "/app/manpower": "Manpower requests: raise a requirement, route it to contributing units and follow it to a roster.",
   "/app/manpower/contributions": "Requests for your unit to contribute officers: select eligible officers and submit before the deadline.",
   "/app/rosters": "Approved and finalised personnel lists built from contributions; print, PDF and Excel.",
