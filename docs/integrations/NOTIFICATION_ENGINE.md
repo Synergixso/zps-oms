@@ -52,8 +52,16 @@ to international digits with the `sms.country_code` setting (Zambia: 260).
 
 ## Content rule
 
-Email and SMS never carry report content, incident details, assignment details, duty areas or dates of movement. They
-name the type of notice, the reference, the reporting date and the designations, and direct the recipient to sign in.
+Templated email and SMS never carry report content, incident details, assignment details, duty areas or dates of
+movement. They name the type of notice, the reference, the reporting date and the designations, and direct the
+recipient to sign in.
+
+**Exception: full-content Daily Incident Reports (DEC-111).** A DIR sent to an office is raised with `content` (the
+authoritative text and its SHA-256), `withhold` (channels refused by the classification policy, recorded as WITHHELD)
+and `trackInApp` (an IN_APP delivery row for the DIR inbox). The event's `source_type` is `dir_message`; for such
+events the dispatcher calls `dirSendCheck` (`domain/dir-delivery.ts`) before sending, which may withhold the delivery,
+mark it permanently failed (text does not match its hash) or give the address read again from the personnel record.
+The SMS provider reference is `<delivery id>.<attempt>`. See `docs/workflows/DAILY_INCIDENT_REPORT.md` section 8.
 The template library is `notification-templates.ts` (Daily Incident Report: 13 templates; deployments: 12; test: 1), viewable on the configuration page.
 
 ## Configuration and security

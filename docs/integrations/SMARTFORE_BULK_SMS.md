@@ -132,10 +132,39 @@ configuration shows the problem and the channel cannot be enabled.
   are kept. A batch the provider has not finished can be cancelled. Every campaign is audited, and campaigns that would
   exceed the daily limit are refused.
 
+## 8a. Full-content Daily Incident Reports (DEC-111)
+
+A DIR sent to an office goes to each recipient by SMS **in full**: the `message` field carries the complete
+authoritative text (`daily_report_messages.body_text`), the same text as the email and the in-application notice.
+
+- **Authentication and sender.** `Authorization: Bearer <key>` from the encrypted store or `ZPS_SMARTFORE_API_KEY`,
+  server-side only. The sender ID must be in the approved list returned by `GET /balance`; otherwise nothing is sent.
+- **Recipient.** The mobile number on the recipient officer's own personnel record, normalised to `260…`, read again
+  just before sending. Optionally only numbers verified by OTP (`dir.sms_require_verified_phone`).
+- **Reference.** `<delivery id>.<attempt>` (at most 60 characters), unique per delivery attempt.
+- **Multipart and cost.** Smartfore bills one credit per part per phone: 160 plain characters in a single message (153
+  per part once split, "up to 306 is 2"), 70 with special characters (67 per part). ZPS-OMS estimates parts
+  conservatively: only ASCII counts as plain, so an accented letter is costed as UCS-2. The text is never truncated:
+  a report longer than `dir.sms_max_parts` (0 = no limit) is withheld from SMS with the reason. The sender confirms the
+  estimated credits before submitting; the provider's `credits_used` is kept in the delivery's provider response.
+- **Status.** `SUBMITTED` after the 202; `PROVIDER_ACCEPTED` ("accepted by the network, no handset receipt") once the
+  send status reports `sent`; never `DELIVERED`.
+- **Failures.** 402 (no credits) and timeouts or 5xx: retried with back-off, email unaffected. 422 (no valid number,
+  unapproved sender): permanent. A failed SMS can be retried from the report page by the sender or the platform owner;
+  only that delivery is queued again.
+- **Duplicates.** One event per office, recipient and send (`event_key`), one SMS delivery per event, claims are
+  exclusive and a successful delivery is never sent again. One residual case remains (DEC-107): if the process stops
+  after Smartfore accepted a message but before ZPS-OMS recorded it, recovery may send that one SMS again, because the
+  provider documents no lookup by reference.
+- **Policy.** Classifications not permitted to use SMS are recorded as WITHHELD with the reason (DIR settings page).
+
 ## 9. Testing
 
 `tests/smartfore.test.ts` covers credentials, configuration, submission and status, error classes, fallback, limits,
-bulk, OTP, templates and hooks against a mocked provider that uses the documented formats. **Real SMS and OTP tests
+bulk, OTP, templates and hooks against a mocked provider that uses the documented formats. `tests/dir-delivery.test.ts`
+covers full-content DIR delivery (same text on every channel, multipart GSM-7 and UCS-2, no truncation, credits
+estimate and confirmation, insufficient credits, invalid number, timeouts, retries without duplicates, channel
+independence, classification policy, send-time checks and integrity, authorisation). **Real SMS and OTP tests
 must wait** until the provider account is verified, the sender ID approved and test credits are available. Use synthetic
 beta accounts and test phone numbers only.
 
@@ -147,6 +176,9 @@ beta accounts and test phone numbers only.
 | Messages stay QUEUED or RETRY_PENDING | SMS channel enabled? Daily or per-minute limit reached? Last error on the page |
 | Status stays SUBMITTED | The send-status job runs every automation interval, at most every `sms.status_poll_minutes`; the provider queues messages for up to a minute |
 | "The provider's OTP service is not enabled" | OTP is available only after the provider has verified the business; it may also have been paused after unusual sending |
+| DIR SMS shown as "Withheld by policy" | The report's classification is not permitted to use SMS, the report exceeds the maximum parts, the number is not verified (when required), or the recipient left the office: the reason is on the report page |
+| DIR SMS "Integrity check failed" | The stored text no longer matches the authoritative message; it is never sent. Investigate the database change |
+| DIR submission asks to confirm SMS credits | Expected: the report would go by SMS. Review the estimate on the report page and confirm |
 
 ## 11. Production activation checklist
 

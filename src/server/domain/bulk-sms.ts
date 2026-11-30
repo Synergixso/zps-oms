@@ -21,16 +21,17 @@ import { screen } from "./command";
 import { channelEnabled } from "./notifications";
 import { ChannelError } from "../integrations/email";
 import { normalisePhone, smartforeBulk, smartforeCancel, smartforeSendStatus, smsConfig } from "../integrations/sms";
+import { smsSegments } from "../lib/sms-segments";
 
 export const BULK_PURPOSES = { ADMIN_NOTICE: "Administrative notice", MEETING: "Meeting or parade notice", TRAINING: "Training administration", SYSTEM_SERVICE: "ZPS-OMS service notice" } as const;
 export const BATCH_SIZE = 1000;
 const PREFIX = "ZPS-OMS: ";
 
 /** SMS parts: 160 plain characters per part, 70 when special characters are used (provider documentation). */
+/** Parts a message uses (153 / 67 characters per part once it is split; see `lib/sms-segments`). */
 export function smsParts(text: string) {
-  const plain = /^[\x20-\x7E\n\r]*$/.test(text);
-  const per = plain ? 160 : 70;
-  return { parts: Math.max(1, Math.ceil(text.length / per)), perPart: per, plain };
+  const s = smsSegments(text);
+  return { parts: s.parts, perPart: s.perPart, plain: s.encoding === "GSM-7" };
 }
 
 export const bulkSchema = z.object({

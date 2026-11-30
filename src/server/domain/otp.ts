@@ -31,7 +31,7 @@ const MAX_WRONG = 5;
 
 async function setting(db: DB, key: string) { return (await one<{ value: string }>(db, "SELECT value FROM app_settings WHERE `key` = ?", key))?.value ?? ""; }
 /** Salted hash of a phone number (the salt is per installation: the secrets key if set, else the database name). */
-function phoneHash(phone: string) {
+export function phoneHash(phone: string) {
   return crypto.createHash("sha256").update(`${process.env.ZPS_SECRETS_KEY ?? process.env.DATABASE_URL ?? "zps-oms"}|otp|${phone}`).digest("hex");
 }
 const hint = (phone: string) => `…${phone.slice(-4)}`;

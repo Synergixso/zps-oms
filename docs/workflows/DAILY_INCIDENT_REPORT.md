@@ -85,12 +85,50 @@ Rules:
 - The system records a snapshot of the officer's Service Number, rank, appointment and immediate supervisory office.
 - Free text is screened against excluded classes of information.
 - Attachments are not available until the Service approves a malware-scanning solution (issue #12).
-- Email and SMS (when enabled, DEC-107) carry only the notice type, reference, date and designations; see
-  `notification-templates.ts` for the 13 DIR templates.
+- **Classification** (DEC-111): the reporting officer classifies each report (Unclassified, Restricted, Confidential;
+  labels pending confirmation by the Service). Existing reports were set to Restricted.
+- **Full-content delivery** (DEC-111): see section 8. Other DIR notices (acknowledged, returned, reminders, received
+  at HQ or by the IG, completed) remain reference-only notices (DEC-107).
 
 ## 7. Not yet decided by the Service
+
+- The official classification labels, and which classifications may be sent outside ZPS-OMS by email or SMS. The
+  default policy (Unclassified: email and SMS; Restricted and Confidential: ZPS-OMS only) is a proposal (DEC-111).
 
 - The official DIR format and any mandatory categories: none were invented.
 - The official submission deadline.
 - Which office receives reports from officers who hold no office, where the unit-head default is not what the Service
   wants: configurable per unit.
+
+## 8. Full-content delivery: DIR inbox, email and SMS (DEC-111)
+
+Each time a report is sent to an office (submission, resubmission, forwarding, escalation), ZPS-OMS composes its text
+**once** (`daily_report_messages`, with a SHA-256) and delivers that same text to every officer holding the receiving
+office, on three independent channels:
+
+| Channel | What the recipient gets | Status shown |
+|---|---|---|
+| DIR inbox | The report in ZPS-OMS, and an in-application notice with the full text | In the recipient's DIR inbox |
+| Email | The full text as plain text | Queued, accepted by the mail server, retrying, failed, withheld |
+| SMS (Smartfore) | The full text, multipart; never shortened, never a "sign in to read it" notice | Submitted, accepted by the network (no handset receipt), retrying, failed, withheld |
+
+The message holds: the reference, classification, priority (when urgent), reporting date, reporting officer (rank,
+name, appointment), unit, who sent it, when (Lusaka time) and in what capacity, the outcome, the incident summary,
+matters requiring attention and supervisory action, supporting references, the forwarding note or reason for
+escalation, and the instruction to acknowledge receipt. Typographic punctuation is replaced by its plain equivalent.
+
+- **Before submitting**, when the report would go by SMS, the officer sees a delivery estimate (recipients and their
+  channels, characters, encoding, SMS parts, credits, last known balance, and the exact message) and confirms it. The
+  submission is refused if the confirmed credits differ from the estimate.
+- **Classification policy.** Channels a classification may not use are recorded as *withheld* with the reason and
+  audited. The platform owner sets the policy on the DIR settings page, with an optional maximum SMS length in parts (a
+  longer report is withheld from SMS, never truncated) and an option to send DIR SMS only to numbers verified by OTP.
+- **Send-time check.** Just before each email or SMS the dispatcher re-checks that the recipient is still active and
+  holds the office, that the policy still permits the channel, that the text still matches its hash, and reads the
+  address again from the recipient's personnel record.
+- **Independence and retry.** Each channel succeeds, retries or fails on its own. On the report page the sender (or the
+  platform owner) can retry one failed email or SMS; the other channels are not sent again.
+- **Status.** Smartfore confirms network acceptance only; the page never shows such an SMS as delivered.
+
+The delivery of each send is shown on the report page ("Delivery by channel") to the reporting officer (all
+recipients), to the officer who forwarded it (their send) and to each recipient (their own deliveries).
