@@ -27,10 +27,17 @@ describe("Africa's Talking delivery-report callback", () => {
 
   it("2. accepted with the right token; an unknown message id changes nothing and reveals nothing", async () => {
     process.env.ZPS_SMS_CALLBACK_TOKEN = "c".repeat(48);
-    process.env.DATABASE_URL ??= testDatabaseUrl(); // the route uses the application pool; point it at the test database
-    const r = await call("c".repeat(48));
-    expect(r.status).toBe(200);
-    expect(await r.text()).toBe("OK");
+    // The route uses the application pool. Point it at the test database even where DATABASE_URL is already set
+    // (CI sets it to a database the test job never creates), and restore it afterwards.
+    const previous = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = testDatabaseUrl();
+    try {
+      const r = await call("c".repeat(48));
+      expect(r.status).toBe(200);
+      expect(await r.text()).toBe("OK");
+    } finally {
+      if (previous === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = previous;
+    }
   });
 });
 
