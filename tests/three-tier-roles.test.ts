@@ -215,7 +215,7 @@ describe("stores reports, automation and HQ technical operations", () => {
     expect(availableReports(await actor(db, "u_kitc_tech")).map((r) => r.code)).toEqual([]);
     const stock = (await runReport(db, keeper, "STORES_STOCK")).rows;
     expect(stock.length).toBeGreaterThan(0);
-    expect(stock.every((r) => String(r.store).startsWith("Kitwe District"))).toBe(true);
+    expect(stock.every((r) => String(r.store).startsWith("Kitwe"))).toBe(true);
     const total = stock.reduce((n, r) => n + Number(r.quantity_on_hand), 0);
     expect(total).toBe(Number((await one<{ q: number }>(db, "SELECT SUM(quantity_on_hand) q FROM store_items WHERE org_unit_id = 'org_cb_kitwe' AND status = 'ACTIVE'"))!.q));
     await expect(runReport(db, await actor(db, "u_mu_sec"), "STORES_STOCK")).rejects.toThrow(/not authorised/);

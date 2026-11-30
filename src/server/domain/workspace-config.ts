@@ -21,13 +21,13 @@ export interface Workspace {
 
 // Reusable navigation sections (hrefs resolve to NAV_ITEMS in src/lib/nav.ts).
 const OVERVIEW = { label: "Overview", items: ["/app", "/app/tasks", "/app/approvals"] };
-const PERSONNEL_OPS = { label: "Personnel and manpower", items: ["/app/personnel", "/app/personnel/registrations", "/app/manpower", "/app/manpower/contributions", "/app/rosters", "/app/assignments", "/app/transfers", "/app/areas", "/app/import"] };
-const CONTRIBUTIONS = { label: "Personnel and contributions", items: ["/app/personnel", "/app/personnel/registrations", "/app/manpower/contributions", "/app/manpower", "/app/rosters", "/app/assignments", "/app/import"] };
+const PERSONNEL_OPS = { label: "Personnel and manpower", items: ["/app/personnel", "/app/personnel/corrections", "/app/manpower", "/app/manpower/contributions", "/app/rosters", "/app/assignments", "/app/transfers", "/app/areas", "/app/import"] };
+const CONTRIBUTIONS = { label: "Personnel and contributions", items: ["/app/personnel", "/app/personnel/corrections", "/app/manpower/contributions", "/app/manpower", "/app/rosters", "/app/assignments", "/app/import"] };
 const ADMIN = { label: "Administration", items: ["/app/requests", "/app/fleet", "/app/fleet/maintenance", "/app/assets", "/app/stores", "/app/stores/requisitions"] };
 const REPORTS = { label: "Reports", items: ["/app/reports"] };
 const ORG = { label: "Organisation", items: ["/app/org", "/app/org/changes", "/app/import"] };
 const OVERSIGHT = { label: "Oversight", items: ["/app/audit", "/app/audit/history", "/app/workflows"] };
-const TECH_LOCAL = { label: "Technical administration", items: ["/app/admin/users", "/app/admin/roles"] };
+const TECH_LOCAL = { label: "Technical administration", items: ["/app/admin/registrations", "/app/admin/users", "/app/admin/roles"] };
 
 const Q = {
   manpower: { href: "/app/manpower/new", label: "New manpower request", any: ["manpower.create"] as Permission[] },
@@ -63,7 +63,7 @@ const BASE_CONFIG: Omit<Workspace, "backOffice">[] = [
   { role: "SUPERADMIN", purpose: "Platform configuration, tenants, organisation structure and access administration. No personnel records or business approvals.",
     kpis: ["tenants", "divisions", "orgUnits", "usersActive", "jobFailures", "orgChangesPending"],
     nav: [OVERVIEW, { label: "Platform", items: ["/app/platform", "/app/platform/notifications", "/app/org/tenants", "/app/workflows"] }, { label: "Organisation", items: ["/app/org", "/app/org/changes", "/app/import"] },
-      { label: "Access", items: ["/app/admin/users", "/app/admin/roles", "/app/admin/reviews", "/app/security"] }, { label: "Public site", items: ["/app/messages"] }],
+      { label: "Access", items: ["/app/admin/registrations", "/app/admin/users", "/app/admin/roles", "/app/admin/reviews", "/app/security"] }, { label: "Public site", items: ["/app/messages"] }],
     quick: [Q.users, Q.tenants, Q.org, Q.health, Q.security] },
   { role: "INSPECTOR_GENERAL", purpose: "National executive summaries of authorised management information, with audit oversight.",
     kpis: ["divisions", "orgUnits", "nationalPersonnel", "nationalAssignments", "openManpower", "pendingDecisions"],
@@ -83,7 +83,7 @@ const BASE_CONFIG: Omit<Workspace, "backOffice">[] = [
     quick: [Q.manpower, Q.personnel, Q.approvals, Q.reports] },
   { role: "HQ_TECH_ADMIN", purpose: "Headquarters technical administration: health, jobs, authentication monitoring and account support.",
     kpis: ["usersActive", "sessions", "locked", "failedLogins24h", "denied24h", "jobFailures"],
-    nav: [OVERVIEW, { label: "Technical operations", items: ["/app/platform", "/app/platform/notifications", "/app/security"] }, { label: "Accounts and access", items: ["/app/admin/users", "/app/admin/roles", "/app/admin/reviews"] }, { label: "Organisation", items: ["/app/org"] }],
+    nav: [OVERVIEW, { label: "Technical operations", items: ["/app/platform", "/app/platform/notifications", "/app/security"] }, { label: "Accounts and access", items: ["/app/admin/registrations", "/app/admin/users", "/app/admin/roles", "/app/admin/reviews"] }, { label: "Organisation", items: ["/app/org"] }],
     quick: [Q.users, Q.security, Q.health] },
   { role: "NATIONAL_INTEL_OFFICER", purpose: "National intelligence liaison administration: administrative references, submissions, routing and acknowledgements. Metadata only.",
     kpis: LIAISON_KPIS,

@@ -70,7 +70,7 @@ test("Tier 4 Police Intelligence Officer: dashboard, navigation, free text refus
   await page.getByLabel("Receiving office").selectOption("org_cb_kitwe");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByText("Submitted. The receiving office has been notified.")).toBeVisible();
-  await expect(page.getByText("Held at (receiving office)").locator("..")).toContainText("Kitwe District Command");
+  await expect(page.getByText("Held at (receiving office)").locator("..")).toContainText("Kitwe Police District");
   await page.goto("/app/liaison/submissions");
   await expect(page.getByRole("link", { name: reference })).toBeVisible();
   await logout(page);
@@ -82,7 +82,7 @@ test("Tier 3 District officer: notified, records receipt, acknowledges and route
   await expect(page.getByRole("heading", { name: "District Police Intelligence Officer Dashboard" })).toBeVisible();
   await expect(nav(page).getByRole("link", { name: "Routing and Acknowledgements" })).toBeVisible();
   await page.goto("/app/notifications");
-  await expect(page.getByText(`${reference} has been routed to Kitwe District Command`).first()).toBeVisible();
+  await expect(page.getByText(`${reference} has been routed to Kitwe Police District`).first()).toBeVisible();
   await page.goto("/app/liaison/acknowledgements");
   await scan(page, "30 district");
   await page.getByRole("link", { name: reference }).click();

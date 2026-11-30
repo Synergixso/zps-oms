@@ -11,13 +11,13 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Code:** `SUPERADMIN` · **Tier:** 1 · **Category:** TECHNICAL
 - **Back office:** ZPS-OMS Superadmin Dashboard
 - **Organisational context:** National Headquarters (platform-wide) — assignable at: service hq
-- **Purpose:** Overall technical platform administration and national tenant configuration. No access to personnel records, sensitive operational information or business approval authority.
+- **Purpose:** Overall technical platform administration and national tenant configuration, and officer account management (registration review, activation and administrator-assisted accounts, DEC-113). No access to the personnel register, sensitive operational information or business approval authority.
 - **Workspace purpose line:** Platform configuration, tenants, organisation structure and access administration. No personnel records or business approvals.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Platform (`/app/platform`, `/app/platform/notifications`, `/app/org/tenants`, `/app/workflows`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Access (`/app/admin/users`, `/app/admin/roles`, `/app/admin/reviews`, `/app/security`) · Public site (`/app/messages`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Platform (`/app/platform`, `/app/platform/notifications`, `/app/org/tenants`, `/app/workflows`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Access (`/app/admin/registrations`, `/app/admin/users`, `/app/admin/roles`, `/app/admin/reviews`, `/app/security`) · Public site (`/app/messages`)
 - **Headline figures:** `tenants`, `divisions`, `orgUnits`, `usersActive`, `jobFailures`, `orgChangesPending`
 - **Quick actions:** Account support, Tenants, Propose structure change, System health, Security events
 - **Working panels:** dashboard kind `PLATFORM`
-- **Permissions (23):** `org.view` (N), `org.propose` (N), `tenant.view` (N), `tenant.manage` (N), `user.view` (N), `user.provision` (N), `user.suspend` (N), `user.deactivate` (N), `grant.assign` (N), `grant.revoke` (N), `delegation.grant` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `security.view` (N), `platform.view` (N), `platform.configure` (N), `platform.operate` (N), `health.view` (N), `workflow.view` (U), `contact.view` (N), `contact.manage` (N)
+- **Permissions (25):** `org.view` (N), `org.propose` (N), `tenant.view` (N), `tenant.manage` (N), `user.view` (N), `user.provision` (N), `user.suspend` (N), `user.deactivate` (N), `grant.assign` (N), `grant.revoke` (N), `delegation.grant` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `account.registration.review` (N), `account.create` (N), `security.view` (N), `platform.view` (N), `platform.configure` (N), `platform.operate` (N), `health.view` (N), `workflow.view` (U), `contact.view` (N), `contact.manage` (N)
 
 ### Role 02 — Inspector General of Police (IG)
 
@@ -39,7 +39,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Office of the DIG Operations, National Headquarters — assignable at: service hq
 - **Purpose:** National Operations administration, coordination and oversight; approves within configured delegations. No platform technical configuration.
 - **Workspace purpose line:** National Operations administration, coordination and oversight; decisions within configured delegations.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/assets`, `/app/stores`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Oversight (`/app/audit`, `/app/audit/history`, `/app/workflows`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/assets`, `/app/stores`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Oversight (`/app/audit`, `/app/audit/history`, `/app/workflows`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `divisions`, `personnel`, `activeAssignments`, `openManpower`, `reviewsDue`, `pendingDecisions`
 - **Quick actions:** Review approvals, Open reports, Transfers, Audit explorer
 - **Working panels:** dashboard kind `NATIONAL_EXECUTIVE`
@@ -52,7 +52,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Operations Headquarters — assignable at: service hq
 - **Purpose:** Senior administration and coordination of Operations Headquarters business processes. Approval authority only through configured delegations.
 - **Workspace purpose line:** Senior coordination of Operations Headquarters business processes.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Configuration (`/app/workflows`, `/app/messages`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Configuration (`/app/workflows`, `/app/messages`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `divisions`, `personnel`, `activeAssignments`, `openManpower`, `contributionsToReview`, `pendingDecisions`
 - **Quick actions:** New manpower request, Review approvals, New administrative request, Open reports
 - **Working panels:** dashboard kind `NATIONAL_COORDINATION`
@@ -65,7 +65,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Operations Headquarters — assignable at: service hq
 - **Purpose:** Day-to-day administrative coordination and processing within Operations Headquarters; recommends or approves only where delegated.
 - **Workspace purpose line:** Day-to-day coordination and processing within Operations Headquarters.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Reports (`/app/reports`) · Organisation (`/app/org`, `/app/org/changes`, `/app/import`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `openManpower`, `contributionsToReview`, `rostersApproved`, `personnel`, `unverified`, `pendingDecisions`
 - **Quick actions:** New manpower request, Register personnel, Review approvals, Open reports
 - **Working panels:** dashboard kind `OPS_STAFF_WORKSPACE`
@@ -76,13 +76,13 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Code:** `HQ_TECH_ADMIN` · **Tier:** 1 · **Category:** TECHNICAL
 - **Back office:** Headquarters Technical Administration Dashboard
 - **Organisational context:** National Headquarters (technical) — assignable at: service hq
-- **Purpose:** Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring and account support. No personnel access, approvals or tenant provisioning.
+- **Purpose:** Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring, account support and officer account management (DEC-113). No access to the personnel register, business approvals or tenant provisioning.
 - **Workspace purpose line:** Headquarters technical administration: health, jobs, authentication monitoring and account support.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Technical operations (`/app/platform`, `/app/platform/notifications`, `/app/security`) · Accounts and access (`/app/admin/users`, `/app/admin/roles`, `/app/admin/reviews`) · Organisation (`/app/org`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Technical operations (`/app/platform`, `/app/platform/notifications`, `/app/security`) · Accounts and access (`/app/admin/registrations`, `/app/admin/users`, `/app/admin/roles`, `/app/admin/reviews`) · Organisation (`/app/org`)
 - **Headline figures:** `usersActive`, `sessions`, `locked`, `failedLogins24h`, `denied24h`, `jobFailures`
 - **Quick actions:** Account support, Security events, System health
 - **Working panels:** dashboard kind `SECURITY`
-- **Permissions (12):** `org.view` (N), `user.view` (N), `user.suspend` (N), `grant.revoke` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `security.view` (N), `platform.view` (N), `platform.operate` (N), `health.view` (N)
+- **Permissions (14):** `org.view` (N), `user.view` (N), `user.suspend` (N), `grant.revoke` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `account.registration.review` (N), `account.create` (N), `security.view` (N), `platform.view` (N), `platform.operate` (N), `health.view` (N)
 
 ### Role 07 — National Police Intelligence Officer
 

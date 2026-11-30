@@ -2,6 +2,7 @@
 import { createPool } from "@/server/db/connection";
 import { migrate, recreateDatabase } from "@/server/db/migrate";
 import { runSeedSteps, syncCatalogue } from "@/server/db/bootstrap";
+import { syncOfficialStructure } from "@/server/db/official-structure";
 import { testDatabaseUrl } from "./env";
 
 export default async function setup() {
@@ -12,6 +13,7 @@ export default async function setup() {
   try {
     await syncCatalogue(pool);
     await runSeedSteps(pool);
+    await syncOfficialStructure(pool);
   } finally {
     await pool.end();
   }

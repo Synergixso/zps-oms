@@ -15,8 +15,8 @@ Approval authority is never a role permission: it needs an active delegation (do
 - **Code:** `SUPERADMIN` · **Tier:** 1 · **Category:** TECHNICAL
 - **Back office:** ZPS-OMS Superadmin Dashboard
 - **Organisational context:** National Headquarters (platform-wide) — assignable at: service hq
-- **Purpose:** Overall technical platform administration and national tenant configuration. No access to personnel records, sensitive operational information or business approval authority.
-- **Permissions (23):** `org.view` (N), `org.propose` (N), `tenant.view` (N), `tenant.manage` (N), `user.view` (N), `user.provision` (N), `user.suspend` (N), `user.deactivate` (N), `grant.assign` (N), `grant.revoke` (N), `delegation.grant` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `security.view` (N), `platform.view` (N), `platform.configure` (N), `platform.operate` (N), `health.view` (N), `workflow.view` (U), `contact.view` (N), `contact.manage` (N)
+- **Purpose:** Overall technical platform administration and national tenant configuration, and officer account management (registration review, activation and administrator-assisted accounts, DEC-113). No access to the personnel register, sensitive operational information or business approval authority.
+- **Permissions (25):** `org.view` (N), `org.propose` (N), `tenant.view` (N), `tenant.manage` (N), `user.view` (N), `user.provision` (N), `user.suspend` (N), `user.deactivate` (N), `grant.assign` (N), `grant.revoke` (N), `delegation.grant` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `account.registration.review` (N), `account.create` (N), `security.view` (N), `platform.view` (N), `platform.configure` (N), `platform.operate` (N), `health.view` (N), `workflow.view` (U), `contact.view` (N), `contact.manage` (N)
 
 ### Role 02 — Inspector General of Police (IG)
 
@@ -55,8 +55,8 @@ Approval authority is never a role permission: it needs an active delegation (do
 - **Code:** `HQ_TECH_ADMIN` · **Tier:** 1 · **Category:** TECHNICAL
 - **Back office:** Headquarters Technical Administration Dashboard
 - **Organisational context:** National Headquarters (technical) — assignable at: service hq
-- **Purpose:** Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring and account support. No personnel access, approvals or tenant provisioning.
-- **Permissions (12):** `org.view` (N), `user.view` (N), `user.suspend` (N), `grant.revoke` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `security.view` (N), `platform.view` (N), `platform.operate` (N), `health.view` (N)
+- **Purpose:** Institutionally scoped technical administration at Headquarters: health, database, jobs, backups, authentication monitoring, account support and officer account management (DEC-113). No access to the personnel register, business approvals or tenant provisioning.
+- **Permissions (14):** `org.view` (N), `user.view` (N), `user.suspend` (N), `grant.revoke` (N), `delegation.revoke` (N), `accessreview.manage` (N), `user.support` (N), `support.handle` (N), `account.registration.review` (N), `account.create` (N), `security.view` (N), `platform.view` (N), `platform.operate` (N), `health.view` (N)
 
 ### Role 07 — National Police Intelligence Officer
 
@@ -74,7 +74,7 @@ Approval authority is never a role permission: it needs an active delegation (do
 - **Back office:** Division and Unit Technical Administration
 - **Organisational context:** Assigned Provincial Division or Unit/Formation only — assignable at: provincial division, formation
 - **Purpose:** Technical accounts and access support within the assigned Division or Formation; refers higher-level issues to HQ Tech. No personnel, assignment or approval authority.
-- **Permissions (5):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `health.view` (S)
+- **Permissions (7):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `account.registration.review` (S), `account.create` (S), `health.view` (S)
 
 ### Role 09 — Formation Commanding Officer
 
@@ -172,7 +172,7 @@ Approval authority is never a role permission: it needs an active delegation (do
 - **Back office:** District Technical Administration
 - **Organisational context:** Assigned District Command only — assignable at: district
 - **Purpose:** Permitted technical functions and account support within the assigned District. No personnel-record or assignment access.
-- **Permissions (5):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `health.view` (S)
+- **Permissions (7):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `account.registration.review` (S), `account.create` (S), `health.view` (S)
 
 ### Role 21 — Officer Commanding — District
 
@@ -220,7 +220,7 @@ Approval authority is never a role permission: it needs an active delegation (do
 - **Back office:** Police Station Technical Administration
 - **Organisational context:** Assigned Police Station only — assignable at: station, post
 - **Purpose:** Permitted technical functions and local account support for the assigned Station. No personnel management or assignment decisions.
-- **Permissions (5):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `health.view` (S)
+- **Permissions (7):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `account.registration.review` (S), `account.create` (S), `health.view` (S)
 
 ### Role 27 — Officer-in-Charge — Police Station GD
 

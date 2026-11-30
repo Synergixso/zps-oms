@@ -13,11 +13,11 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Assigned Provincial Division or Unit/Formation only — assignable at: provincial division, formation
 - **Purpose:** Technical accounts and access support within the assigned Division or Formation; refers higher-level issues to HQ Tech. No personnel, assignment or approval authority.
 - **Workspace purpose line:** Technical account support within your Division or Formation. Higher-level issues go to HQ Tech.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Technical administration (`/app/admin/users`, `/app/admin/roles`) · Organisation (`/app/org`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Technical administration (`/app/admin/registrations`, `/app/admin/users`, `/app/admin/roles`) · Organisation (`/app/org`)
 - **Headline figures:** `usersActive`, `locked`, `failedLogins24h`, `myTasks`
 - **Quick actions:** Account support
 - **Working panels:** dashboard kind `TECH_LOCAL`
-- **Permissions (5):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `health.view` (S)
+- **Permissions (7):** `org.view` (N), `user.view` (S), `user.support` (S), `support.handle` (S), `account.registration.review` (S), `account.create` (S), `health.view` (S)
 
 ### Role 09 — Formation Commanding Officer
 
@@ -26,7 +26,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Provincial Division or Unit/Formation (commanding officer) — assignable at: provincial division, formation
 - **Purpose:** Oversight of the assigned Division or Formation and everything under it. Approves only within configured delegations; no access to unrelated formations or Provinces.
 - **Workspace purpose line:** Command oversight of your Division or Formation and everything under it.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `orgUnits`, `personnel`, `activeAssignments`, `contributionsDue`, `storesAwaitingDecision`, `pendingDecisions`
 - **Quick actions:** Review approvals, Open reports, Stores and stock
 - **Working panels:** dashboard kind `FORMATION_COMMAND`
@@ -39,7 +39,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Provincial Division or Unit/Formation (deputy) — assignable at: provincial division, formation
 - **Purpose:** Supports the commanding officer: monitors performance, reviews outstanding matters and Staff I/II workflows; approves only where separately delegated.
 - **Workspace purpose line:** Support to the commanding officer: performance, outstanding matters and Staff I/II workflows.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/stores`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/stores`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `orgUnits`, `personnel`, `activeAssignments`, `openManpower`, `reviewsDue`, `pendingDecisions`
 - **Quick actions:** Review approvals, Open reports, Transfers
 - **Working panels:** dashboard kind `DIVISION_COMMAND`
@@ -52,7 +52,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Provincial Division or Unit/Formation — assignable at: provincial division, formation
 - **Purpose:** Coordinates Divisional Operations administration: manpower requirements, contributions, rosters, assignments, transfers, tenure and renewals; supervises Staff II. No approval outside delegations.
 - **Workspace purpose line:** Divisional Operations administration: requirements, contributions, rosters, assignments, transfers and renewals.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `openManpower`, `contributionsToReview`, `rostersApproved`, `activeAssignments`, `reviewsDue`, `pendingDecisions`
 - **Quick actions:** New manpower request, Register personnel, New stores requisition, Open reports
 - **Working panels:** dashboard kind `DIVISION_STAFF_OPS`
@@ -65,7 +65,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Provincial Division or Unit/Formation — assignable at: provincial division, formation
 - **Purpose:** Assists Staff I: prepares personnel information, compiles draft lists, verifies submissions, prepares transfer and renewal documentation. No Staff I approval authority.
 - **Workspace purpose line:** Preparation and verification support for Staff I: personnel information, draft lists and documentation.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Reports (`/app/reports`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Reports (`/app/reports`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `personnel`, `unverified`, `contributionsDue`, `activeAssignments`, `transfersOpen`, `myTasks`
 - **Quick actions:** Register personnel, New manpower request, Prepare contribution
 - **Working panels:** dashboard kind `ASSIGNMENT_ADMIN`
@@ -78,7 +78,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Company within a Unit/Formation — assignable at: company
 - **Purpose:** Company administration: personnel register, contributions and submissions for the company and its platoons and sections. No access to other companies.
 - **Workspace purpose line:** Company administration: personnel register, contributions and submissions for your company.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and contributions (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower/contributions`, `/app/manpower`, `/app/rosters`, `/app/assignments`, `/app/import`) · Reports (`/app/reports`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and contributions (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower/contributions`, `/app/manpower`, `/app/rosters`, `/app/assignments`, `/app/import`) · Reports (`/app/reports`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `personnel`, `available`, `activeAssignments`, `contributionsDue`, `pendingDecisions`, `myTasks`
 - **Quick actions:** Prepare contribution, Register personnel
 - **Working panels:** dashboard kind `UNIT_COMMAND`
@@ -91,7 +91,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Section (or department, detachment or platoon where configured) — assignable at: section, platoon, detachment, department
 - **Purpose:** Section administrative records: selects personnel from the registry, prepares and verifies manpower contributions, tracks requests.
 - **Workspace purpose line:** Section administrative records: personnel selection and manpower contributions.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and contributions (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower/contributions`, `/app/manpower`, `/app/rosters`, `/app/assignments`, `/app/import`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and contributions (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower/contributions`, `/app/manpower`, `/app/rosters`, `/app/assignments`, `/app/import`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `personnel`, `available`, `contributionsDue`, `myTasks`, `unread`
 - **Quick actions:** Prepare contribution, Register personnel
 - **Working panels:** dashboard kind `UNIT_COMMAND`
@@ -104,7 +104,7 @@ Status, tests and evidence per role: `docs/development/ROLE_BACKOFFICE_DEVELOPME
 - **Organisational context:** Unit/Formation — assignable at: formation
 - **Purpose:** Formation-level Operations administration: contributions, rosters, assignment documentation and subordinate submissions. No commanding-officer approval authority.
 - **Workspace purpose line:** Formation-level Operations administration and subordinate submissions.
-- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/registrations`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
+- **Navigation:** Overview (`/app`, `/app/tasks`, `/app/approvals`) · Personnel and manpower (`/app/personnel`, `/app/personnel/corrections`, `/app/manpower`, `/app/manpower/contributions`, `/app/rosters`, `/app/assignments`, `/app/transfers`, `/app/areas`, `/app/import`) · Administration (`/app/requests`, `/app/fleet`, `/app/fleet/maintenance`, `/app/assets`, `/app/stores`, `/app/stores/requisitions`) · Reports (`/app/reports`) · Organisation (`/app/org`) · Administrative records (`/app/calendar`, `/app/correspondence`)
 - **Headline figures:** `openManpower`, `contributionsDue`, `personnel`, `activeAssignments`, `pendingDecisions`, `myTasks`
 - **Quick actions:** New manpower request, Register personnel, New administrative request, New stores requisition
 - **Working panels:** dashboard kind `FORMATION_ADMIN`

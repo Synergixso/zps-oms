@@ -24,6 +24,7 @@ import { seedOrganogram } from "./seed-organogram";
 import { seedTechnical } from "./seed-technical";
 import { seedIdentity } from "./seed-identity";
 import { seedTrainingPlacement } from "./seed-training-placement";
+import { syncOfficialStructure } from "./official-structure";
 import { REPORTS } from "../domain/reports";
 import { assignMissingUserRefs } from "../domain/iam";
 
@@ -140,7 +141,9 @@ export async function seedIfEmpty(db: DB): Promise<boolean> {
   const n = await one<{ c: number }>(db, "SELECT COUNT(*) AS c FROM users");
   if (Number(n?.c ?? 0) > 0) return false;
   await syncCatalogue(db);
-  return (await runSeedSteps(db)).length > 0;
+  const seeded = (await runSeedSteps(db)).length > 0;
+  await syncOfficialStructure(db);
+  return seeded;
 }
 
 export async function bootstrap(url: string): Promise<{ applied: string[]; seeded: boolean; seedSteps: string[] }> {
@@ -152,6 +155,8 @@ export async function bootstrap(url: string): Promise<{ applied: string[]; seede
     if (Number(got?.l) !== 1) throw new Error("Timed out waiting for the seed lock.");
     await syncCatalogue(pool);
     const seedSteps = await runSeedSteps(pool);
+    // Official reference structure (DEC-113): every environment, after the seed steps, idempotent.
+    await syncOfficialStructure(pool);
     await lock.query("SELECT RELEASE_LOCK(CONCAT('zps_oms_seed:', DATABASE()))");
     return { applied, seeded: seedSteps.length > 0, seedSteps };
   } finally {
