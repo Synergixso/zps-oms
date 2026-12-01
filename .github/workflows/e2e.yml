@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   playwright:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56 has no browser build for ubuntu-latest (26.04). Move forward when Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     services:
       mariadb:
