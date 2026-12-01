@@ -50,6 +50,33 @@ async function measure(page: Page) {
           culprit = `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${cls ? "." + cls : ""} "${(el.textContent ?? "").trim().slice(0, 40)}"`;
         }
       }
+      // No element box is wider than the viewport: report the text or the positioned/scrolled content that is.
+      if (!culprit) {
+        let worstText = 0;
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const rect of Array.from(range.getClientRects())) {
+            const over = rect.right - vw;
+            if (over > worstText) {
+              worstText = over;
+              const el = n.parentElement!;
+              const cls = typeof el.className === "string" ? el.className.split(/\s+/).slice(0, 4).join(".") : "";
+              culprit = `text in ${el.tagName.toLowerCase()}${cls ? "." + cls : ""} "${(n.textContent ?? "").trim().slice(0, 50)}"`;
+            }
+          }
+        }
+        if (!culprit) {
+          for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
+            const r = el.getBoundingClientRect();
+            if (r.width && r.right - vw > 1) {
+              const cls = typeof el.className === "string" ? el.className.split(/\s+/).slice(0, 4).join(".") : "";
+              culprit = `inside a scroll region or positioned: ${el.tagName.toLowerCase()}${cls ? "." + cls : ""} (${getComputedStyle(el).position})`;
+            }
+          }
+        }
+      }
     }
     return { overflow, culprit };
   });

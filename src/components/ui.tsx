@@ -41,8 +41,8 @@ export function Card({ title, subtitle, action, children, className = "", bodyCl
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0">
-            {title && <h2 className="text-sm font-bold text-ink">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+            {title && <h2 className="text-sm font-bold text-ink [overflow-wrap:anywhere]">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">{subtitle}</p>}
           </div>
           {action}
         </header>
