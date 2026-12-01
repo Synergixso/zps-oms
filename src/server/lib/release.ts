@@ -52,8 +52,9 @@ export interface ReleaseRecord {
 export const RELEASE: ReleaseRecord = {
   version: VERSION,
   stage: "PRODUCTION_CANDIDATE",
-  stageDate: "2026-11-27",
+  stageDate: "2026-12-01",
   stageEvidence: [
+    "docs/audit/FINAL_RELEASE_AUDIT_v0.24.md", "docs/audit/FINAL_REGRESSION_TEST_REPORT_v0.24.md", "docs/audit/FINAL_SECURITY_REVIEW_v0.24.md", "docs/audit/FINAL_DATABASE_AND_MIGRATION_AUDIT_v0.24.md",
     "docs/development/END_TO_END_TEST_RESULTS.md", "docs/final-delivery/CYBERSECURITY_VERIFICATION.md", "docs/final-delivery/PRODUCTION_READINESS_REPORT.md", "docs/final-delivery/COMPLETE_WORKFLOW_TEST_RESULTS.md",
     "docs/evidence/route-audit.md", "docs/evidence/accessibility.md", "docs/evidence/reflow.md", "docs/evidence/print.md", "docs/evidence/load-test.md",
   ],
@@ -63,6 +64,8 @@ export const RELEASE: ReleaseRecord = {
     "Approved identity provider for single sign-on and multi-factor authentication (DEC-039)",
     "Manual accessibility audit with keyboard-only use and a screen reader (NFR-006)",
     "Malware scanning for stored correspondence documents before production use (DEC-068)",
+    "Smartfore account: SMS credits and an approved sender ID, then a live test to a consenting test recipient (DEC-114, #20)",
+    "SMTP account for email delivery, then a live test (DEC-107)",
   ],
   institutional: {
     proposal: { state: "PREPARED", label: "Project proposal and requirements baseline prepared (Master PRD v1.0); formal submission not recorded in this repository" },

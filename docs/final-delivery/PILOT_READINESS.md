@@ -1,5 +1,7 @@
 # Institutional Pilot Readiness Assessment — Kamfinsa Mobile Unit
 
+> **v0.24.0 note (1 Dec 2026).** The pilot blockers below still apply. Added since: the Smartfore account authenticates but holds no credits or approved sender ID (DEC-114). Current status: [FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md](../audit/FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md).
+
 Phase 8 of `docs/MASTER_DEVELOPMENT_PLAN.md` (institutional compliance directive, 28 Nov 2026). Prepared for v0.13.0; updated for v0.14.0 (issue resolution).
 
 Software completion, institutional approval and production readiness are three separate things (directive §28). This assessment says what the software can do now, what blocks a controlled pilot, what can be done in the meantime, and how each item is accepted. It records no Service approval; approvals are recorded only as described in `INSTITUTIONAL_APPROVAL_STATUS.md`.

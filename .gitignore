@@ -13,5 +13,6 @@ next-env.d.ts
 !.env.example
 backups/
 .next-build/
+.next-prod/
 # Private beta credential manifests (DEC-100): never committed.
 beta/credentials/

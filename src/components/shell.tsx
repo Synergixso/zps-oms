@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { NavGroup } from "@/lib/nav";
+import { NO_PAGE_ROUTES } from "@/lib/routes";
 import { Icon } from "./icons";
 
 function isActive(path: string, href: string) {
@@ -149,7 +150,7 @@ export function SideNav({ groups, crest, user, version, environment }: { groups:
 }
 
 const LABELS: Record<string, string> = {
-  app: "Dashboard", approvals: "Approvals", personnel: "Personnel", registrations: "Officer registrations", corrections: "Profile corrections", manpower: "Manpower", contributions: "Contributions", rosters: "Rosters", assignments: "Assignments",
+  app: "Dashboard", approvals: "Approvals", personnel: "Personnel", registrations: "Officer registrations", corrections: "Profile corrections", technical: "Technical appointments", manpower: "Manpower", contributions: "Contributions", rosters: "Rosters", assignments: "Assignments",
   transfers: "Transfers", areas: "Operational areas", requests: "Requests", fleet: "Fleet", maintenance: "Maintenance", assets: "Assets", reconciliation: "Reconciliation",
   reports: "Reports", org: "Organisation", changes: "Structure changes", tenants: "Tenants", admin: "Administration", users: "Users", roles: "Roles", reviews: "Access reviews",
   audit: "Audit", history: "Record history", security: "Security", workflows: "Workflows", platform: "Platform", notifications: "Notifications", tasks: "My tasks",
@@ -178,7 +179,9 @@ export function Breadcrumbs() {
         {crumbs.map((c, i) => (
           <li key={c.href} className="flex items-center gap-1">
             {i > 0 && <span aria-hidden className="text-line-2">/</span>}
-            {i === crumbs.length - 1 ? <span aria-current="page" className="font-semibold text-ink">{c.label}</span> : <Link href={c.href} className="hover:text-zp-blue hover:underline">{c.label}</Link>}
+            {i === crumbs.length - 1 ? <span aria-current="page" className="font-semibold text-ink">{c.label}</span>
+              : NO_PAGE_ROUTES.has(c.href) ? <span>{c.label}</span>
+              : <Link href={c.href} className="hover:text-zp-blue hover:underline">{c.label}</Link>}
           </li>
         ))}
       </ol>

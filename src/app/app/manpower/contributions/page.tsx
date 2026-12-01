@@ -15,7 +15,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
   return (
     <>
       <PageHeader eyebrow="Manpower" title="My unit's contributions" description="Manpower requests that ask your unit (or units below it) to contribute personnel. Select eligible officers from the registry and submit." />
-      <nav className="mb-3 flex gap-1" aria-label="Filter">
+      <nav className="mb-3 flex flex-wrap gap-1" aria-label="Filter">
         {[["OPEN", "Open"], ["ALL", "All"]].map(([k, l]) => <Link key={k} href={`?status=${k}`} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${status === k ? "bg-zp-green text-white" : "border border-line-2 bg-white text-ink"}`}>{l}</Link>)}
       </nav>
       <Card bodyClass="p-0">

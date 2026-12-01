@@ -79,7 +79,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {env.banner && <><strong>{env.label}</strong> — {env.detail}<span className="hidden sm:inline"> </span></>}
           <span className={env.banner ? "hidden sm:inline" : ""}>{ws ? <>{ws.backOffice} · </> : null}Active role: <strong>{role ? ROLE_BY_CODE[role].name : "none"}</strong>{pa ? ` · Scope: ${pa.orgUnitName}` : ""}</span>
         </div>
-        <main id="main" className="mx-auto max-w-[1600px] px-4 py-6 lg:px-8">
+        <main id="main" className="mx-auto max-w-[1600px] break-words px-4 py-6 lg:px-8">
           <Breadcrumbs />
           {children}
         </main>

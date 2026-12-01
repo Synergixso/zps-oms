@@ -23,11 +23,16 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "npx next dev -p 3200",
+    // E2E_PROD=1 runs the full regression against a PRODUCTION build (build first: NEXT_DIST_DIR=.next-prod npm run build),
+    // which removes development-mode compilation delays from the timings; the default is the development server.
+    command: process.env.E2E_PROD === "1" ? "npx next start -p 3200" : "npx next dev -p 3200",
     // A page that does not query the database: global setup creates zps_oms_e2e after the server is up.
     url: "http://localhost:3200/about",
     timeout: 240_000,
     reuseExistingServer: false,
-    env: { DATABASE_URL: e2eDatabaseUrl(), NEXT_DIST_DIR: ".next-e2e", ZPS_AUTOMATION: "off" },
+    // Server output goes to the run log, so a stalled request can be traced to its server-side cause.
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { DATABASE_URL: e2eDatabaseUrl(), NEXT_DIST_DIR: process.env.E2E_PROD === "1" ? ".next-prod" : ".next-e2e", ZPS_AUTOMATION: "off" },
   },
 });

@@ -55,7 +55,7 @@ export default async function NewRequisitionPage({ searchParams }: { searchParam
                 <Hidden name="requestingUnitId" value={unit.id} />
                 <Hidden name="storeUnitId" value={store.id} />
                 <TextField label="Purpose" name="purpose" required maxLength={200} placeholder="e.g. Monthly office stationery" />
-                <div className="overflow-x-auto rounded-md border border-line">
+                <div className="relative overflow-x-auto rounded-md border border-line">
                   <table className="w-full text-sm">
                     <caption className="sr-only">Requisition quantities</caption>
                     <thead className="bg-slate-50 text-left text-xs font-semibold text-ink-2"><tr><th className="px-3 py-2">Item</th><th className="px-3 py-2">Category</th><th className="px-3 py-2">Unit</th><th className="w-32 px-3 py-2">Quantity</th></tr></thead>

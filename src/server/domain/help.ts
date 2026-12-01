@@ -17,6 +17,7 @@ export const PAGE_HELP: Record<string, string> = {
   "/app/tasks": "Things waiting for you, created by the system (reminders, overdue items). They close by themselves when the matter is resolved.",
   "/app/approvals": "Every decision waiting for you, across requests, manpower, assignments, transfers and renewals.",
   "/app/personnel": "The personnel register for your scope: register, correct and verify officer records.",
+  "/app/admin/technical": "Technical appointments (national platform administration): record and end Technical Services appointments. A post is an appointment, never a rank, and grants no access by itself.",
   "/app/personnel/corrections": "Officers' requests to correct a verified detail of their service record: make the change through the personnel register, then record the outcome.",
   "/app/admin/registrations": "Officer account management (Superadmin and System Administrators): registration overview and review queue, verify, correct, approve, activate or reject, create an account on an officer's behalf, and grant the requested role through the access workflow.",
   "/app/manpower": "Manpower requests: raise a requirement, route it to contributing units and follow it to a roster.",

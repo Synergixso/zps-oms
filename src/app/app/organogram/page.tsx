@@ -106,7 +106,7 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
       {o.commandVisible && branch !== "TECH" && <Card title={`Operations Command and administration offices in view (${o.total})`}>
         {o.roots.length
           // Two-dimensional content: on a narrow screen the tree scrolls inside its own focusable region (WCAG 2.2 SC 1.4.10), never the page.
-          ? <div role="region" aria-label="Organogram tree" tabIndex={0} className="overflow-x-auto pb-1"><ul aria-label="Organogram">{o.roots.map((r) => <Office key={r.id} n={r} />)}</ul></div>
+          ? <div role="region" aria-label="Organogram tree" tabIndex={0} className="relative overflow-x-auto pb-1"><ul aria-label="Organogram">{o.roots.map((r) => <Office key={r.id} n={r} />)}</ul></div>
           : <p className="text-sm text-muted">No offices in this branch are within your view.</p>}
       </Card>}
       {o.technical && (
@@ -114,7 +114,7 @@ export default async function OrganogramPage({ searchParams }: { searchParams: P
           <Card title="Technical Services and System Administration (separate from the Operations Command structure)">
             <p className="mb-2 text-sm text-ink-2">Technical reporting authority: <span className="font-semibold">{o.technical.director?.title ?? "Director – Technical Services"}</span>{o.technical.director?.holder ? ` (${o.technical.director.holder})` : " (vacant)"}. Posts are a functional model pending institutional confirmation.</p>
             {o.technical.roots.length
-              ? <div role="region" aria-label="Technical administration tree" tabIndex={0} className="overflow-x-auto pb-1"><ul aria-label="Technical administration">{o.technical.roots.map((p) => <Tech key={p.id} p={p} />)}</ul></div>
+              ? <div role="region" aria-label="Technical administration tree" tabIndex={0} className="relative overflow-x-auto pb-1"><ul aria-label="Technical administration">{o.technical.roots.map((p) => <Tech key={p.id} p={p} />)}</ul></div>
               : <p className="text-sm text-muted">No technical posts within your view.</p>}
           </Card>
         </div>

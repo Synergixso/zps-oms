@@ -41,8 +41,8 @@ export function Card({ title, subtitle, action, children, className = "", bodyCl
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0">
-            {title && <h2 className="text-sm font-bold text-ink">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+            {title && <h2 className="text-sm font-bold text-ink [overflow-wrap:anywhere]">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">{subtitle}</p>}
           </div>
           {action}
         </header>
@@ -101,7 +101,7 @@ export function Table({ head, children, empty, caption }: { head: ReactNode[]; c
   const hasRows = Array.isArray(children) ? children.length > 0 : !!children;
   return (
     // Wide registers scroll inside their card: the region is focusable and named so keyboard users can scroll it.
-    <div className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-zp-blue/40" {...(head.length > 3 ? { tabIndex: 0, role: "region", "aria-label": caption ?? "Table (scrolls sideways)" } : {})}>
+    <div className="relative overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-zp-blue/40" {...(head.length > 3 ? { tabIndex: 0, role: "region", "aria-label": caption ?? "Table (scrolls sideways)" } : {})}>
       {/* Narrow tables wrap on phones; wide registers scroll inside their card. */}
       <table className={`w-full border-collapse text-left text-[13px] ${head.length <= 3 ? "" : head.length === 4 ? "min-w-[520px]" : "min-w-[640px]"}`}>
         {caption && <caption className="sr-only">{caption}</caption>}

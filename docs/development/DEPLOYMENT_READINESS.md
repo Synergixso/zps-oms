@@ -1,5 +1,7 @@
 # Deployment Readiness
 
+> **v0.24.0 note (1 Dec 2026).** For current deployment requirements (hosting model, database TLS, CI, migration certification) see [DEPLOYMENT_GUIDE.md](../DEPLOYMENT_GUIDE.md) and [FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md](../audit/FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md), category B. This document is kept as the v0.9 record.
+
 Recorded 27 November 2026 for v0.9.0. No production server, hosting provider or institutional infrastructure has been selected or authorised; nothing below assumes one. This lists what the application already provides and what a production environment must supply. Operating steps are in `docs/DEPLOYMENT_GUIDE.md`.
 
 ## What the application provides

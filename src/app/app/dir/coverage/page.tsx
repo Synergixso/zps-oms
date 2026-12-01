@@ -6,8 +6,8 @@
 import Link from "next/link";
 import { requireActor } from "@/server/auth/session";
 import { getDb } from "@/server/db/connection";
-import { EXEMPTION_CATEGORY, coverage, coverageOffices, escalatedReports } from "@/server/domain/daily-reports";
-import { recordExemptionAction } from "@/server/actions/daily-reports";
+import { EXEMPTION_CATEGORY, coverage, coverageOffices, escalatedReports, exemptionsRecordedBy } from "@/server/domain/daily-reports";
+import { recordExemptionAction, revokeExemptionAction } from "@/server/actions/daily-reports";
 import { Badge, Card, Notice, PageHeader, Stat, Table, td, fmtDate } from "@/components/ui";
 import { ActionForm, Hidden, Select, Submit, TextField } from "@/components/forms";
 
@@ -25,6 +25,7 @@ export default async function DirCoverage({ searchParams }: { searchParams: Prom
   const office = offices.find((o) => o.positionId === sp.office) ?? offices[0];
   const c = await coverage(db, actor, office.positionId, sp.date);
   const escalated = await escalatedReports(db, actor, office.positionId, c.date);
+  const exemptions = await exemptionsRecordedBy(db, actor, office.positionId).catch(() => []);
   return (
     <>
       <PageHeader eyebrow="Daily reporting" title="Daily reporting coverage" description={`${office.title}${office.national ? " · Service-wide view" : ""} · ${fmtDate(c.date)}`} />
@@ -74,6 +75,19 @@ export default async function DirCoverage({ searchParams }: { searchParams: Prom
           </Table>
         </Card>
       </div>
+      {exemptions.length > 0 && (
+        <Card title="Explanations recorded by this office" subtitle="Current and future exemptions. Revoke one recorded in error; the officer is then counted as expected to report again." className="mt-4">
+          <Table caption="Exemptions recorded by this office" head={["Officer", "From", "To", "Reason", "Explanation", ""]} empty="None.">
+            {exemptions.map((e) => (
+              <tr key={e.id}>
+                <td className={td}>{e.officer}</td><td className={td}>{fmtDate(e.date_from)}</td><td className={td}>{fmtDate(e.date_to)}</td>
+                <td className={td}>{EXEMPTION_CATEGORY[e.category as keyof typeof EXEMPTION_CATEGORY] ?? e.category}</td><td className={`${td} max-w-[280px]`}>{e.explanation}</td>
+                <td className={td}><ActionForm action={revokeExemptionAction}><Hidden name="id" value={e.id} /><Submit variant="secondary" confirm="Revoke this explanation?">Revoke</Submit></ActionForm></td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      )}
       <Card title="Escalated and urgent reports" subtitle="References only; a report opens for offices it has reached" className="mt-4">
         <Table caption="Escalated reports" head={["Reference", "Unit", "Priority", "Status"]} empty="None for this date.">
           {escalated.map((e) => <tr key={e.id}><td className={td}><Link className="font-mono text-zp-blue hover:underline" href={`/app/dir/${e.id}`}>{e.reference}</Link></td><td className={td}>{e.origin_name}</td><td className={td}>{e.priority === "URGENT" ? "Urgent" : "Escalated"}</td><td className={td}>{e.status.toLowerCase()}</td></tr>)}

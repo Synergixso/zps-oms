@@ -31,7 +31,7 @@ export function ImportForm({ kind, columns }: { kind: "PERSONNEL" | "ESTABLISHME
             <strong>{p.valid}</strong> valid row(s), <strong>{p.invalid}</strong> with errors. File fingerprint <code className="text-xs">{p.fingerprint.slice(0, 16)}…</code>
           </p>
           {p.fileErrors.map((e) => <p key={e} role="alert" className="rounded-md border border-err/30 bg-err-bg px-4 py-2 text-sm">{e}</p>)}
-          <div className="overflow-x-auto rounded-md border border-line">
+          <div className="relative overflow-x-auto rounded-md border border-line">
             <table className="w-full border-collapse">
               <caption className="sr-only">Validation result for each row</caption>
               <thead><tr className="bg-slate-50 text-left text-xs uppercase text-muted"><th className={cell}>Line</th><th className={cell}>Row</th><th className={cell}>Result</th></tr></thead>

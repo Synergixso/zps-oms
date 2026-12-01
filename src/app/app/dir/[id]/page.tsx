@@ -124,7 +124,7 @@ export default async function DailyReportDetail({ params, searchParams }: { para
               </Table>
             </div>
             <details className="mt-3 text-[13px]"><summary className="cursor-pointer font-semibold">The exact message every channel will carry</summary>
-              <pre className="mt-2 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded border border-line-2 bg-slate-50 p-3 text-[12px]">{est.text}</pre></details>
+              <pre className="mt-2 max-w-full relative overflow-x-auto whitespace-pre-wrap break-words rounded border border-line-2 bg-slate-50 p-3 text-[12px]">{est.text}</pre></details>
             <ActionForm action={submitDailyReportAction} className="mt-4">
               <Hidden name="id" value={r.id} /><Hidden name="confirmedCredits" value={String(est.sms.credits)} />
               <Submit>{est.sms.credits > 0 ? `Confirm and ${r.status === "RETURNED" ? "resubmit" : "submit"} (about ${est.sms.credits} SMS credit${est.sms.credits === 1 ? "" : "s"})` : r.status === "RETURNED" ? "Resubmit report" : "Submit report"}</Submit>

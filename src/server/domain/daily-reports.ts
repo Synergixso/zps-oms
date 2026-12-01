@@ -551,6 +551,14 @@ export async function recordExemption(db: DB, actor: Actor, input: z.input<typeo
   await audit(db, { actorId: actor.userId, action: "dir.exemption.record", category: "BUSINESS", entityType: "dir_exemption", entityId: id, details: { personnel: d.personnelId, from: d.dateFrom, to: d.dateTo, category: d.category } });
   return id;
 }
+/** Current and future exemptions recorded by an office (for revocation). Only holders of that office with review authority. */
+export async function exemptionsRecordedBy(db: DB, actor: Actor, positionId: string) {
+  if (!(await authorityFor(db, actor, positionId, "REVIEW_REPORT"))) throw forbidden("Only a holder of the office that recorded the exemptions can see them.");
+  return all<{ id: string; personnel_id: string; officer: string; date_from: string; date_to: string; category: string; explanation: string }>(db,
+    `SELECT e.id, e.personnel_id, CONCAT(p.surname, ', ', p.first_names) AS officer, e.date_from, e.date_to, e.category, e.explanation FROM dir_exemptions e
+       JOIN personnel_records p ON p.id = e.personnel_id WHERE e.recorded_position_id = ? AND e.revoked_at IS NULL AND e.date_to >= ? ORDER BY e.date_from, p.surname`, positionId, lusakaNow().date);
+}
+
 export async function revokeExemption(db: DB, actor: Actor, id: string) {
   const e = await one<{ recorded_position_id: string; revoked_at: string | null }>(db, "SELECT recorded_position_id, revoked_at FROM dir_exemptions WHERE id = ?", id);
   if (!e) throw notFound();

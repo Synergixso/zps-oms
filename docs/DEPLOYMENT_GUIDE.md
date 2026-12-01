@@ -52,7 +52,20 @@ Point an uptime monitor at the readiness URL; alert on two consecutive non-200 r
 `npm test` (Vitest, `zps_oms_test`), `npm run test:e2e` (Playwright in Microsoft Edge, `zps_oms_e2e`, port 3200), `npm run audit:routes` and `npm run review:mobile` (against a running server; use a production build on another port for evidence).
 
 ## Continuous integration
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: type check, the full Vitest suite against a MariaDB 10.4 service (the XAMPP engine), `npm audit --omit=dev --audit-level=high`, and a production build. It uses a throw-away CI database password inside the service container only. Playwright, the route audit and the phone review stay local (they need Edge and the XAMPP stack).
+- `.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+  - the type check and lint;
+  - the full Vitest suite against a MariaDB 10.4 service (the XAMPP engine);
+  - **migration certification** (`scripts/verify-migrations.mts`): a fresh install, an idempotent re-run, and an
+    organisational integrity check;
+  - `npm audit --omit=dev --audit-level=high`;
+  - a production build.
+- `.github/workflows/e2e.yml` ("Browser regression", v0.24) runs on pull requests into `main`, weekly and on demand:
+  - the complete Playwright suite against a **production build** (`E2E_PROD=1`, Chromium) and a throw-away database;
+  - the HTTP security probes;
+  - the report and failure traces are uploaded as an artifact.
+- Both workflows use throw-away database passwords inside the service containers only, and hold read-only
+  repository permissions.
+- The route audit and the phone review stay local.
 
 ## Reset the synthetic data
 Stop the server, run `npm run db:reset` (drops and recreates the local `zps_oms_*` database; refuses any other name), then start again to reseed.
@@ -62,6 +75,21 @@ Stop the server, run `npm run db:reset` (drops and recreates the local `zps_oms_
 - **Restore drill** (*Run restore drill*, or automatically every `backup.restore_drill_days`, default 7): the latest verified backup is checksum-checked, restored into a scratch database `<db>_restorecheck`, checked for the core tables, the schema version and an intact audit hash chain, and the scratch database is dropped. The live database is never touched; failures notify technical operators and are logged.
 - **Manual restore** of a real incident: stop the app, then `C:\xampp\mysql\bin\mysql -u root zps_oms_dev < backups\<file>.sql` into an empty database, run `npm run db:migrate`, start the app and check `GET /api/health`.
 - Take a verified backup before any migration on a database whose data matters. A production backup/RPO/RTO design is still required (NFR-004).
+
+## Hosting model (v0.24)
+
+- **Long-running process.** ZPS-OMS must run as a **long-running Node.js 22 process** (`npm start` behind a process
+  manager and a TLS reverse proxy). The automation scheduler runs **inside that process**: reminders, delivery
+  dispatch and status, backups and restore drills. A serverless deployment would not run it, and would need an
+  explicit design decision and an external trigger.
+- **Several instances.** Running more than one instance is safe: the jobs take a MariaDB named lock
+  (`zps_oms_jobs:<db>`), so only one instance runs them at a time.
+- **Time zone.** Keep the server clock on NTP. The application stores times in UTC and computes Lusaka dates itself,
+  with no dependence on the host time zone.
+- **Database.** MariaDB 10.4 is the tested engine, locally and in CI. A newer MariaDB or MySQL 8 in production must
+  pass `scripts/verify-migrations.mts` and the full test suite before go-live.
+- **Database TLS.** When the database is on another host, add the mysql2 TLS option to `DATABASE_URL`, for example
+  `?ssl={"rejectUnauthorized":true}` with the CA as required. `npm run check:config` warns when TLS is missing.
 
 ## Path to an institutional environment (not authorised — for planning)
 1. Technical Services selects hosting, IdP/MFA and database (DEC-005/006/023).

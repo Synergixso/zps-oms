@@ -2,6 +2,22 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.24.0] — 2026-12-01 — Final codebase audit, defect resolution and production-readiness hardening (DEC-114)
+Branch `release/v0.24-production-hardening`. No rebuild, no applied migration changed, no new migration, catalogue unchanged (31 roles, 106 permissions).
+- **D-01 DIR exemptions.** The office that recorded an exemption can now list and revoke it on `/app/dir/coverage` ("Explanations recorded by this office"); the officer returns to outstanding and the revocation is audited.
+- **D-02 Technical appointments.** New page `/app/admin/technical` for national access administrators (`grant.assign`): technical posts, current holders, appoint with an authorising reference, end with a reason (history kept). Candidates hold technical roles only (DEC-094).
+- **D-03 Configuration check.** `check:config` now warns in production about a missing Employee Number format, a missing `ZPS_SECRETS_KEY`, and a remote database without TLS.
+- **D-04 Breadcrumbs (HIGH).** Breadcrumbs no longer link to route folders that have no page (`src/lib/routes.ts`, test-enforced). In a production build those links left a background prefetch open and the page never settled; a click led to a 404.
+- **D-05 Reflow.** The registration dashboard filters no longer overflow at 320 px (WCAG 1.4.10).
+- **D-06 Housekeeping.** An unused registration helper removed; remaining unused exports triaged.
+- **D-07 CI.** New "Browser regression" workflow (`e2e.yml`): the full Playwright suite against a production build plus the security probes, on PRs into main, weekly and on demand. `ci.yml` adds migration certification (`scripts/verify-migrations.mts`: fresh install, idempotent re-run, organisational integrity). Playwright gains a production mode (`E2E_PROD=1`).
+- **D-09 Route audit.** Four pages added since v0.19 are now audited, and the audit refuses to run if a static page is missing from its list.
+- **D-11 Reflow on Linux.** Found by the new CI browser run: filter tabs on transfers, tasks and contributions now wrap, and every scroll container is a positioning context so screen-reader captions and labels no longer widen the page (`/app/platform`, `/app/transfers`, `/app/stores/requisitions/new` at 320 px). Guard test added.
+- **D-10 CI runner.** The browser regression job is pinned to `ubuntu-24.04`: `ubuntu-latest` (26.04) has no Playwright 1.56 Chromium build.
+- **Integration verification.** Live Smartfore check: authentication passed, 0 credits and no approved sender ID, so no live SMS was sent (DEC-114). SMTP not configured.
+- **Documents.** Final audit pack in `docs/audit/` (release audit, defect register, security review, database and migration audit, regression report, integration verification, production readiness assessment); new `docs/KNOWN_ISSUES.md`; README, KNOWN_LIMITATIONS, deployment guide (hosting model, database TLS, CI) and readiness documents updated.
+- **Status.** Production candidate. Institutional approval not recorded. Production deployment not authorised.
+
 ## [0.23.0] — 2026-11-30 — Officer account management, administrator-assisted registration and the official structure (DEC-113)
 - **Authority.** Only the Superadmin and System Administrators review, approve, activate and create officer accounts (new permissions `account.registration.review`, `account.create`; national for Superadmin and HQ Tech, within scope for Division/Unit, District and Station System Administrators). Command and personnel roles no longer approve registrations. Server-side checks on every operation; no self-decision or self-creation.
 - **Lifecycle.** Approved (identity verified, personnel record confirmed) and Activated (account created, no role) are separate; Rejected with reason; Suspended remains the account status.

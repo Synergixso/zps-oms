@@ -1,5 +1,7 @@
 # Security Audit (internal)
 
+> **v0.24.0 note (1 Dec 2026).** The current engineering security review is [FINAL_SECURITY_REVIEW_v0.24.md](../audit/FINAL_SECURITY_REVIEW_v0.24.md). This document is kept as the v0.9 record. An independent penetration test and a DPIA remain outstanding (#13).
+
 Recorded 27 November 2026 for v0.9.0. This is the development team's own review against the directive's §9 requirements, the threat model (`docs/THREAT_MODEL.md`, T1–T21) and the test evidence. It is **not** an independent penetration test, which remains required before production (NFR-005).
 
 ## Requirement-by-requirement

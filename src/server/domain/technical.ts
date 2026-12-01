@@ -121,6 +121,30 @@ export async function appointTechnical(db: DB, actor: Actor, input: z.input<type
   return id;
 }
 
+/**
+ * The technical appointment register for national platform administrators (grant.assign at HQ): every active post with
+ * its current holders, and the accounts that may hold a post (technical administration roles only). Eligibility for a
+ * particular post is checked again by `appointTechnical`.
+ */
+export async function technicalAppointments(db: DB, actor: Actor) {
+  await requirePermission(db, actor, "grant.assign", HQ_ID, { type: "technical_post" });
+  const posts = await all<{ id: string; title: string; unit: string; level: TechLevel; confirmation: string }>(db,
+    `SELECT t.id, t.title, o.name AS unit, t.level, t.confirmation FROM technical_posts t JOIN org_units o ON o.id = t.org_unit_id WHERE t.status = 'ACTIVE'
+      ORDER BY FIELD(t.level,'HQ','DIVISION','FORMATION','DISTRICT','STATION'), o.name, t.title`);
+  const holders = await all<{ holder_id: string; post_id: string; name: string; valid_from: string; authorising_ref: string }>(db,
+    `SELECT h.id AS holder_id, h.post_id, u.display_name AS name, h.valid_from, h.authorising_ref FROM technical_post_holders h JOIN users u ON u.id = h.user_id
+      WHERE h.ended_at IS NULL ORDER BY u.display_name`);
+  const roleRows = await all<{ user_id: string; name: string; role_code: string }>(db,
+    `SELECT u.id AS user_id, u.display_name AS name, r.role_code FROM users u JOIN role_assignments r ON r.user_id = u.id AND r.revoked_at IS NULL
+      WHERE u.status = 'ACTIVE' AND u.is_platform_owner = 0 ORDER BY u.display_name`);
+  const byUser = new Map<string, { userId: string; name: string; roles: string[] }>();
+  for (const r of roleRows) { const c = byUser.get(r.user_id) ?? { userId: r.user_id, name: r.name, roles: [] }; c.roles.push(r.role_code); byUser.set(r.user_id, c); }
+  return {
+    posts: posts.map((p) => ({ ...p, holders: holders.filter((h) => h.post_id === p.id).map((h) => ({ holderId: h.holder_id, name: h.name, validFrom: h.valid_from, authorisingRef: h.authorising_ref })) })),
+    candidates: [...byUser.values()].filter((c) => c.roles.length && c.roles.every(isTechnical)),
+  };
+}
+
 /** Ends a technical appointment (kept as history). */
 export async function endTechnical(db: DB, actor: Actor, holderId: string, reason: string) {
   await requirePermission(db, actor, "grant.assign", HQ_ID, { type: "technical_post" });

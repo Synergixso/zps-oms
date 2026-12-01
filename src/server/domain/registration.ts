@@ -818,4 +818,3 @@ export async function membershipIntegrity(db: DB) {
   return { unitsChecked: units.length, unrootedUnits: unrooted, accountsChecked: accounts.length, accountsWithoutRootedMembership: badAccounts };
 }
 
-export const canManageRegistrations = (actor: Actor) => hasPermission(actor, REVIEW);
