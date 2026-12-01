@@ -161,3 +161,18 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | ACM-07 | §8 | Existing rank records only; discrepancies flagged | ranks table, OFFICIAL_STRUCTURE.md | registration: ranks | Implemented |
 | ACM-08 | §9 | Rank, position and role separate; role never automatic | `checkRequestedRole`, `assignRole` | registration: requested role | Implemented |
 | ACM-09 | §10 | Dashboard: overview, queue, create, account management, audit | `/app/admin/registrations`, Users & access | registration: overview; audit tests | Implemented |
+
+## Final audit and production-readiness hardening (1 Dec 2026, v0.24, DEC-114)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| REL-01 | Directive, audit phases | Full codebase, dependency, migration, security and documentation audit | `docs/audit/FINAL_RELEASE_AUDIT_BASELINE_v0.24.md`, `FINAL_RELEASE_AUDIT_v0.24.md` | Commands recorded in each report | Implemented |
+| REL-02 | Directive, defect resolution | Every in-scope defect fixed test-first with a regression test | D-01–D-09 (`FINAL_DEFECT_REGISTER_v0.24.md`) | `tests/release-hardening.test.ts`, `e2e/reflow.spec.ts`, `e2e/portfolios.spec.ts` | Implemented |
+| REL-03 | Directive, regression | Unit, end-to-end (production build), probes, route audit, load, accessibility and reflow | `E2E_PROD=1` Playwright mode, scripts | `FINAL_REGRESSION_TEST_REPORT_v0.24.md` | Implemented |
+| REL-04 | Directive, database | Fresh install, idempotent re-run, upgrade equivalence, backup and restore drill | `scripts/verify-migrations.mts`, CI step | `FINAL_DATABASE_AND_MIGRATION_AUDIT_v0.24.md` | Implemented |
+| REL-05 | Directive, configuration | `check:config` refuses invalid production configuration, including Employee Number format, secrets key and database TLS | `config-check.ts` | release-hardening D-03 | Implemented |
+| REL-06 | Directive, CI | Browser regression and security probes automated | `.github/workflows/e2e.yml`; migration certification in `ci.yml` | Workflow runs on the release PR | Implemented |
+| REL-07 | Directive, integrations | Live Smartfore smoke test to a consenting test recipient only; keys never printed | Adapter `smartforeBalance` | Live authentication passed; 0 credits and no sender ID, so no message sent (`FINAL_INTEGRATION_VERIFICATION_v0.24.md`) | Partial (provider account) |
+| REL-08 | Directive, readiness | Readiness in separate categories; no "100% production ready" claim; no deployment without authorisation | `FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md`, `release.ts` | `tests/release.test.ts` | Implemented |
+| REL-09 | Directive, D-01/D-02 | Revoke DIR exemptions; record and end technical appointments in the interface | `/app/dir/coverage`, `/app/admin/technical` | release-hardening D-01, D-02; route audit | Implemented |
+| REL-10 | Owner answer, 1 Dec 2026 | Registration keeps the 12 DEC-113 fields | Unchanged form | registration tests | Implemented (DEC-114) |

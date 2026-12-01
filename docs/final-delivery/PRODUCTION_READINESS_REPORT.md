@@ -1,5 +1,7 @@
 # Production Readiness Report
 
+> **Superseded for current status by v0.24.0 (1 Dec 2026).** The current assessment, in five separate categories (engineering, operational, security approval, institutional, deployment), is [FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md](../audit/FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md). This report is kept as the v0.11 record.
+
 Recorded 27 November 2026; updated for v0.11.0 (31-role catalogue, restricted liaison workspaces, command hierarchy and reporting). Evidence: `END_TO_END_TEST_RESULTS.md`, `COMMAND_AND_REPORTING_TEST_RESULTS.md`, `COMPLETE_ZPS_OMS_DEVELOPMENT_STATUS_REPORT.md`, `COMPLETE_WORKFLOW_TEST_RESULTS.md` (v0.9.1), `CYBERSECURITY_VERIFICATION.md`, `BETA_TESTING_REPORT.md`, `docs/evidence/`.
 
 ## Status

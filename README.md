@@ -3,7 +3,7 @@
 > **National Operations Personnel, Manpower and Administration Management Platform**
 > Developed by Synergix Solutions · Designed and developed by SPOM Technical Services Section Team
 
-**Status: v0.9.0 — software stage *Production candidate*; institutional approval: *Awaiting Formal Institutional Approval*; production deployment: not authorised** (`docs/final-delivery/PRODUCTION_READINESS_REPORT.md`, `docs/final-delivery/INSTITUTIONAL_APPROVAL_STATUS.md`). The application is not connected to any Zambia Police Service network or data. Every person, service number, roster and reference in this repository and its development seed data is synthetic.
+**Status: v0.24.0 release candidate (branch `release/v0.24-production-hardening`).** Engineering verification: see `docs/audit/FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md`. Institutional approval: **not recorded**. Production deployment: **not authorised**. The application is not connected to any Zambia Police Service network or data. Every person, service number, roster and reference in this repository and its development seed data is synthetic. Live SMS sending awaits credits and an approved sender ID on the Smartfore account; email awaits an SMTP account.
 
 ---
 

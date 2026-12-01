@@ -1,5 +1,7 @@
 # Institutional Approval Status
 
+> **v0.24.0 status (1 Dec 2026).** Reviewed during the final release audit: unchanged. No institutional review, approval, technical approval or deployment authorisation has been supplied. See [FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md](../audit/FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md), category D.
+
 Recorded 27 November 2026; reviewed for v0.10.0. Source of truth in code: `src/server/lib/release.ts` (shown on the platform console and checked by `tests/release.test.ts`).
 
 Engineering progress and institutional authorisation are separate records. Nothing in this repository is, or implies, a Zambia Police Service approval, signed authority, procurement award or endorsement. The software stage is set from test evidence; every institutional item below stays as it is until genuine evidence is supplied.

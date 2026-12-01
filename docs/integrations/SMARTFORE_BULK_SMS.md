@@ -168,6 +168,19 @@ independence, classification policy, send-time checks and integrity, authorisati
 must wait** until the provider account is verified, the sender ID approved and test credits are available. Use synthetic
 beta accounts and test phone numbers only.
 
+**Live connection test (1 Dec 2026, 01:57 UTC, v0.24).** `GET /balance` through the application's adapter, with
+the owner's live key read from configuration (never printed):
+
+| Check | Result |
+|---|---|
+| TLS and authentication | Passed (HTTP 200, `ok: true`) |
+| Rate-limit headers | 119 of 120 remaining |
+| Balance | **0 credits** |
+| Approved sender IDs | **None** |
+
+No live SMS or OTP was sent. Sending needs credits and an approved sender ID first, and then goes only to a consenting,
+authorised test recipient named by the owner (DEC-114). Details: `docs/audit/FINAL_INTEGRATION_VERIFICATION_v0.24.md`.
+
 ## 10. Troubleshooting
 
 | Symptom | Check |
