@@ -20,7 +20,7 @@ export default async function RolesPage() {
         <p className="text-xs text-muted"><strong>U</strong> = own assigned organisation unit only · <strong>N</strong> = national (only when the assignment is held at Service HQ) · blank = denied.</p>
       </div>
       <Card bodyClass="p-0">
-        <div className="max-h-[70vh] overflow-auto">
+        <div className="relative max-h-[70vh] overflow-auto">
           <table className="w-full border-collapse text-[12px]">
             <thead className="sticky top-0 z-10 bg-white">
               <tr>

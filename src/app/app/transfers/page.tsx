@@ -19,7 +19,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader eyebrow="Assignment administration" title="Transfers between operational areas" description="A transfer never overwrites the previous assignment: on acceptance the old assignment is closed and a new one opened, with full history." />
-      <nav className="mb-3 flex gap-1" aria-label="Transfer status">
+      <nav className="mb-3 flex flex-wrap gap-1" aria-label="Transfer status">
         {tabs.map(([k, l]) => <Link key={k} href={`?status=${k}`} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${status === k ? "bg-zp-green text-white" : "border border-line-2 bg-white text-ink"}`}>{l}</Link>)}
       </nav>
       <Card bodyClass="p-0">

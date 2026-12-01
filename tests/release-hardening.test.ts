@@ -87,3 +87,24 @@ describe("D-04: breadcrumbs never link to a folder that has no page", () => {
     expect([...NO_PAGE_ROUTES].sort()).toEqual(missing.filter((r) => r.startsWith("/app")).sort());
   });
 });
+
+describe("D-11: content inside a sideways-scrolling region never widens the page", () => {
+  it("every scroll container is a positioning context, so absolutely positioned content (screen-reader labels) stays inside it", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (e.name.endsWith(".tsx")) {
+          for (const m of fs.readFileSync(full, "utf8").matchAll(/className="([^"]*\boverflow-(?:x-)?(?:auto|scroll)\b[^"]*)"/g)) {
+            if (!/\b(relative|absolute|fixed|sticky)\b/.test(m[1])) offenders.push(`${path.relative(process.cwd(), full)}: ${m[1]}`);
+          }
+        }
+      }
+    };
+    walk(path.join(process.cwd(), "src"));
+    expect(offenders).toEqual([]);
+  });
+});

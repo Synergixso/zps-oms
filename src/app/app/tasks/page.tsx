@@ -19,7 +19,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <PageHeader eyebrow="Module 13 · Tasks" title="My tasks" description="Administrative tasks created by the automation engine (contribution deadlines, tenure reviews) and by workflows. Tasks close automatically when the underlying matter is resolved." />
-      <nav className="mb-3 flex gap-1" aria-label="Task view">
+      <nav className="mb-3 flex flex-wrap gap-1" aria-label="Task view">
         {[["OPEN", `Open (${counts.open})`], ["OVERDUE", `Overdue (${counts.overdue})`], ["DONE", "Completed"]].map(([k, l]) => <Link key={k} href={`?view=${k}`} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${v === k ? "bg-zp-green text-white" : "border border-line-2 bg-white text-ink"}`}>{l}</Link>)}
       </nav>
       <Card bodyClass="p-0">
