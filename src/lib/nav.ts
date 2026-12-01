@@ -137,6 +137,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/app/admin/registrations", label: "Officer accounts and registrations", icon: "userPlus", any: ["account.registration.review"] },
       { href: "/app/admin/users", label: "Users & access", icon: "users", any: ["user.view"] },
+      { href: "/app/admin/technical", label: "Technical appointments", icon: "monitorNet", any: ["grant.assign"] },
       { href: "/app/admin/roles", label: "Roles & permissions", icon: "key", any: ["user.view", "audit.view", "platform.view"] },
       { href: "/app/admin/reviews", label: "Access reviews", icon: "check", any: ["accessreview.manage"] },
       { href: "/app/audit", label: "Audit explorer", icon: "search", any: ["audit.view"] },

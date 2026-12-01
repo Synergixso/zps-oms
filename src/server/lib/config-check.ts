@@ -11,7 +11,7 @@ import { scannerConfig } from "./malware-scan";
 
 export interface ConfigFinding { level: "ERROR" | "WARN" | "OK"; code: string; message: string }
 
-const KINDS: IdentifierKind[] = ["serviceNumber", "registration", "fleetRef", "assetTag", "storeCode"];
+const KINDS: IdentifierKind[] = ["serviceNumber", "employeeNumber", "registration", "fleetRef", "assetTag", "storeCode"];
 
 export function checkConfig(env: Record<string, string | undefined> = process.env): ConfigFinding[] {
   const out: ConfigFinding[] = [];
@@ -32,6 +32,8 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
       if (prod && u.username === "root") add("ERROR", "DATABASE_USER", "Production must use a dedicated least-privilege database account, not root.");
       if (prod && !u.password) add("ERROR", "DATABASE_PASSWORD", "The production database account has no password.");
       if (prod && /^zps_oms_(dev|test|e2e|ci)$/.test(name)) add("ERROR", "DATABASE_NAME", `Production points at a development database (${name}).`);
+      // A database on another host must be reached over TLS (mysql2 option in the URL, e.g. ?ssl={"rejectUnauthorized":true}).
+      if (prod && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname) && !u.searchParams.has("ssl")) add("WARN", "DATABASE_TLS", "The production database is on another host but DATABASE_URL sets no TLS (add ssl={\"rejectUnauthorized\":true} and the CA as required).");
       if (!prod && !/^zps_oms_/.test(name)) add("WARN", "DATABASE_NAME", "Development databases are expected to be named zps_oms_* (destructive tooling refuses other names).");
     } catch {
       add("ERROR", "DATABASE_URL", "DATABASE_URL is not a valid URL.");
@@ -48,6 +50,7 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
     if (len !== 32) add("ERROR", "SECRETS_KEY", "ZPS_SECRETS_KEY must be exactly 32 bytes (base64 or 64 hex characters); encrypted secrets cannot be read or stored.");
   }
   // Sessions and development conveniences
+  if (prod && !env.ZPS_SECRETS_KEY) add("WARN", "SECRETS_KEY", "ZPS_SECRETS_KEY is not set: provider credentials can only come from environment variables and cannot be stored encrypted from the configuration page.");
   if (prod && env.ZPS_INSECURE_COOKIE === "1") add("ERROR", "INSECURE_COOKIE", "ZPS_INSECURE_COOKIE=1 disables the Secure cookie flag; never set it in production (TLS is required).");
   if (env.ZPS_SHOW_DEMO_ACCOUNTS !== undefined) add("WARN", "DEMO_ACCOUNTS", "ZPS_SHOW_DEMO_ACCOUNTS is obsolete: the synthetic account list was removed from the sign-in page (DEC-106); remove the variable.");
   if (prod && env.NODE_ENV !== "production") add("ERROR", "NODE_ENV", "Production must run a production build (NODE_ENV=production, `npm run build` then `npm start`).");

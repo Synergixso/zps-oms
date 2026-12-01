@@ -39,18 +39,18 @@ export default async function Registrations({ searchParams }: { searchParams: Pr
       </div>
       <Card title="Review queue" className="mt-4">
         <form method="get" className="mb-3 flex flex-wrap items-end gap-2 text-sm">
-          <label className="flex flex-col"><span className="text-[12px] font-semibold">Status</span>
-            <select name="status" defaultValue={status} className="rounded border border-line-2 px-2 py-1">
+          <label className="flex min-w-0 max-w-full flex-col"><span className="text-[12px] font-semibold">Status</span>
+            <select name="status" defaultValue={status} className="w-full max-w-full truncate rounded border border-line-2 px-2 py-1">
               <option value="OPEN">Open (pending or approved)</option>
               {Object.entries(REGISTRATION_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               <option value="ALL">All</option>
             </select></label>
-          <label className="flex flex-col"><span className="text-[12px] font-semibold">Method</span>
-            <select name="origin" defaultValue={sp.origin ?? ""} className="rounded border border-line-2 px-2 py-1">
+          <label className="flex min-w-0 max-w-full flex-col"><span className="text-[12px] font-semibold">Method</span>
+            <select name="origin" defaultValue={sp.origin ?? ""} className="w-full max-w-full truncate rounded border border-line-2 px-2 py-1">
               <option value="">Both</option><option value="SELF">Self-registration</option><option value="ADMIN_ASSISTED">Administrator-created</option>
             </select></label>
-          <label className="flex flex-col"><span className="text-[12px] font-semibold">Service No., Employee No., name or reference</span>
-            <input name="q" defaultValue={sp.q ?? ""} maxLength={40} className="rounded border border-line-2 px-2 py-1" /></label>
+          <label className="flex min-w-0 max-w-full flex-col"><span className="text-[12px] font-semibold">Service No., Employee No., name or reference</span>
+            <input name="q" defaultValue={sp.q ?? ""} maxLength={40} className="w-full max-w-full rounded border border-line-2 px-2 py-1" /></label>
           <button className="rounded border border-line-2 px-3 py-1 font-semibold">Search</button>
         </form>
         <Table caption="Officer registrations" head={["Reference", "Service No.", "Employee No.", "Name and rank", "Position", "Posting", "Register", "Method", "Status", "Submitted"]} empty="No registrations.">
