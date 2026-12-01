@@ -37,6 +37,7 @@ const R = {
   perLsk: await id("SELECT id FROM personnel_records WHERE home_unit_id='org_lsk_central_stn' ORDER BY id LIMIT 1"),
   asgKcm: await id("SELECT id FROM personnel_assignments WHERE area_id='area_kcm' ORDER BY reference LIMIT 1"),
   asgLsk: await id("SELECT id FROM personnel_assignments WHERE area_id='area_lsk_cbd' ORDER BY reference LIMIT 1"),
+  reg: await id("SELECT id FROM officer_registrations ORDER BY created_at LIMIT 1"),
   mprCb: await id("SELECT id FROM manpower_requests WHERE requesting_unit_id='org_cb' AND status='COMPLETED' LIMIT 1"),
   mprHq: await id("SELECT id FROM manpower_requests WHERE requesting_unit_id='org_hq' LIMIT 1"),
   contrib: await id("SELECT c.id FROM manpower_contributions c JOIN manpower_requests m ON m.id=c.request_id WHERE m.requesting_unit_id='org_hq' AND c.contributing_unit_id='org_mu_a' LIMIT 1"),
@@ -78,7 +79,16 @@ const routes = [
   "/app/command", "/app/command/directives", "/app/command/directives/issued", "/app/command/directives/new", `/app/command/directives/${R.dir}`,
   "/app/command/reports", "/app/command/reports/submitted", "/app/command/reports/new", `/app/command/reports/${R.rpt}`, "/app/command/acting", "/app/command/conflicts", "/app/command/structure",
   "/app/import", "/app/training", "/app/training?tab=needs", "/app/training?tab=nominations", "/app/training?tab=catalogue", "/app/operations", "/app/operations/security-services", "/app/coordination", "/app/command/platoon", "/app/command/area", "/app/command/company", "/app/command/company?office=pos_mu_hq5_dc", "/app/org/org_mu_hq5", "/app/organogram", "/app/organogram?branch=ADMIN&nature=ADMIN", "/app/organogram?branch=TECH", "/app/recruits", "/app/command/section", "/app/org/org_mu_os_mindolo", "/app/support",
+  "/app/admin/registrations", "/app/admin/registrations/new", ...(R.reg ? [`/app/admin/registrations/${R.reg}`] : []), "/app/admin/technical", "/app/personnel/corrections",
 ];
+
+// Every page without a dynamic segment must be audited: fail if one was added to src/app/app but not to this list (v0.24, D-09).
+const pageDirs = [];
+const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(`${d}/${e.name}`); else if (e.name === "page.tsx") pageDirs.push(d); } };
+walk("src/app/app");
+const listed = new Set(routes.map((r) => r.split("?")[0]));
+const unaudited = pageDirs.map((d) => d.replace(/^src\/app/, "")).filter((r) => !r.includes("[") && !listed.has(r));
+if (unaudited.length) throw new Error(`Pages missing from the route audit: ${unaudited.join(", ")}`);
 
 const users = await all("SELECT u.id, u.display_name, (SELECT role_code FROM role_assignments a WHERE a.user_id=u.id AND a.revoked_at IS NULL ORDER BY a.id LIMIT 1) AS role FROM users u WHERE u.status='ACTIVE' ORDER BY u.id");
 

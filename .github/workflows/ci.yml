@@ -1,7 +1,7 @@
 # ZPS-OMS continuous integration (GitHub Actions; synthetic data only).
 # Runs on every push and pull request: type check, unit/integration tests against MariaDB 10.4
 # (the XAMPP engine), dependency audit of production packages, and a production build.
-# Browser journeys (Playwright, Edge) and the route audit run locally against XAMPP (docs/development/TEST_RESULTS.md).
+# Browser regression and security probes run in the separate "Browser regression" workflow (e2e.yml).
 name: CI
 
 on:
@@ -58,6 +58,11 @@ jobs:
 
       - name: Unit and integration tests (MariaDB 10.4)
         run: npm test
+
+      - name: Migration certification (fresh install, idempotent re-run, organisational integrity)
+        run: node --experimental-transform-types --no-warnings --import ./scripts/ts-register.mjs scripts/verify-migrations.mts
+        env:
+          DATABASE_URL: mysql://root:ci_root_synthetic@mariadb:3306/zps_oms_migcert
 
       - name: Dependency audit (production packages)
         run: npm audit --omit=dev --audit-level=high
