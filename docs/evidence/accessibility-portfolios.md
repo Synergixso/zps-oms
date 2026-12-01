@@ -1,6 +1,6 @@
 # Accessibility scan — executive portfolio pages (axe-core, WCAG 2.0/2.1/2.2 A and AA)
 
-Generated 2026-12-01T03:18:16.300Z. Synthetic data only.
+Generated 2026-12-01T19:31:37.319Z. Synthetic data only.
 
 **Violations: 0**
 
