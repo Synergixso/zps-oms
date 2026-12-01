@@ -176,3 +176,21 @@ Status key: **Implemented** (code + automated test) · **Implemented (manual)** 
 | REL-08 | Directive, readiness | Readiness in separate categories; no "100% production ready" claim; no deployment without authorisation | `FINAL_PRODUCTION_READINESS_ASSESSMENT_v0.24.md`, `release.ts` | `tests/release.test.ts` | Implemented |
 | REL-09 | Directive, D-01/D-02 | Revoke DIR exemptions; record and end technical appointments in the interface | `/app/dir/coverage`, `/app/admin/technical` | release-hardening D-01, D-02; route audit | Implemented |
 | REL-10 | Owner answer, 1 Dec 2026 | Registration keeps the 12 DEC-113 fields | Unchanged form | registration tests | Implemented (DEC-114) |
+
+## Superadmin Command Centre (1 Dec 2026, v0.25, DEC-115)
+
+| Req ID | Source | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|---|
+| SCC-01 | Directive §3 | Chief Platform Custodian designation without new authority | `CUSTODIAN` (display only); catalogue unchanged | command-centre: designation; separation notice in e2e | Implemented |
+| SCC-02 | §5, §19 | Real KPIs and workspace figures; no invented availability | `overviewKpis`, `workspaceDetails` | command-centre: figures match queries | Implemented |
+| SCC-03 | §7 | Alerts from real conditions, deduplicated, audited lifecycle | `detectConditions`, `refreshPlatformAlerts`, `actOnAlert`, job `platform.alerts` | command-centre: alerts (2); e2e acknowledge | Implemented |
+| SCC-04 | §8 | Component health with honest statuses | `systemHealth` | command-centre: NOT CONFIGURED | Implemented |
+| SCC-05 | §9, §10 | Security and provisioning overviews | `securityOverview`, `provisioningOverview` | command-centre: counts | Implemented |
+| SCC-06 | §11 | Email, SMS, OTP and channel metrics, secrets masked | `integrations` | command-centre: no key in output | Implemented (live sending awaits accounts) |
+| SCC-07 | §12 | Automation monitoring on the existing engine | `automationOverview` | command-centre: run counts | Implemented (per-job pause not implemented) |
+| SCC-08 | §13 | Audit metadata and recorded verification | `auditOverview`, `runAuditVerification` | command-centre; e2e verify | Implemented |
+| SCC-09 | §14 | Measured infrastructure, Not available otherwise | `infrastructure` | command-centre: null availability | Implemented (history needs monitoring, #11) |
+| SCC-10 | §15, §16 | Trends with period filter; module inventory from the catalogue | `activityTrends`, `moduleInventory`, `src/lib/modules.ts` | command-centre | Implemented (custom range not implemented) |
+| SCC-11 | §17 | Per-account layout, validated, no injection | `dashboard_preferences`, `saveDashboardPrefs` | command-centre: per account; e2e layout | Implemented |
+| SCC-12 | §18 | Developer & Design Studio, read-only stewardship | `/app/platform/studio`, `developerStudio`, `QUALITY_EVIDENCE` | e2e studio; axe | Implemented (GitHub feed not configured) |
+| SCC-13 | §20, §24 | Navigation, responsive, accessible | nav, workspace config, shell | e2e axe, 390 px check, reflow spec | Implemented |
