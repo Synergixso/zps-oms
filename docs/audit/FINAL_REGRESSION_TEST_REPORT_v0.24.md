@@ -16,7 +16,7 @@
 | Type check | `npx tsc --noEmit` | **Pass** (0 errors) |
 | Lint | `npm run lint` (`--max-warnings=0`) | **Pass** |
 | Production build | `NEXT_DIST_DIR=.next-prod npm run build` | **Pass** |
-| Unit and integration | `npm test` (Vitest, MariaDB 10.4) | **Pass**: 395 / 395 tests in 50 files (390 at v0.23 + 5 release-hardening) |
+| Unit and integration | `npm test` (Vitest, MariaDB 10.4) | **Pass**: 395 / 395 tests in 50 files (390 at v0.23 + 5 release-hardening) locally; with the D-11 guard, 396 tests in CI (section 2a) |
 | Browser suite (production build) | `E2E_PROD=1 npx playwright test` | **Pass**: 48 / 48 in 19.0 min on the final build, first attempt (no retries configured, none flaky, none skipped); axe: no WCAG A/AA violations; reflow and print evidence regenerated |
 | Security probes | `scripts/security-probe.mjs` on `next start` | **53 / 53 passed** |
 | Route audit | `npm run audit:routes` on `next start`, every active account | **Pass**: 140 routes for each of 74 active accounts, **0 server errors**; `/app/admin/technical` is open only to the two Superadmin accounts and refused to the other 72 |
@@ -25,7 +25,7 @@
 | Backup and restore drill | mysqldump, SHA-256, restore, compare | **Pass**: schema and 131 table row counts identical |
 | Audit chain | `npm run verify:audit` | **Pass**: 0 mismatches (development 50,582 events; release 5,941; restored copy 319) |
 | Configuration guard | `ZPS_ENVIRONMENT=production npm run check:config` | **Refuses** the workstation configuration as production, exit 1: ERROR `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`; WARN on the identifier formats (including `employeeNumber`), `SECRETS_KEY`, `MALWARE_SCANNER`, `BACKUP_DIR`, `MYSQLDUMP`. The D-03 tests pass |
-| Dependency audit | `npm audit --omit=dev` | Not runnable locally (`ENOTFOUND`); runs in CI |
+| Dependency audit | `npm audit --omit=dev --audit-level=high` | Not runnable locally (`ENOTFOUND`); **passed in CI run #26** on the release PR |
 
 ## 2. Failures found during the regression, and their fixes
 
@@ -34,6 +34,15 @@
 | Full browser suite, production build, run 1 | 38 passed, **2 failed**, 8 did not run: `portfolios` Journey 5a and `reflow` Tier 1 ("network did not become idle") | Breadcrumb links to folders without a page left a production prefetch open (D-04) | `src/lib/routes.ts`; breadcrumbs show those folders as text | Same 2 failures on a controlled re-run (deterministic, not flaky) before the fix; both pass after it |
 | Two specs after D-04 | 14 passed, **1 failed**: "Reflow evidence" | `/app/admin/registrations` 25 px overflow at 320 px (D-05) | Filters may shrink and truncate | Passes in the final full run |
 | Backup drill, run 1 | `audit_events` count differed | The dump was taken from a database the running server was still writing to (a point-in-time snapshot), not a restore fault | Drill repeated on an idle database | Identical |
+
+## 2a. Continuous integration on the release PR (#26)
+
+| Workflow | Run | Result |
+|---|---|---|
+| CI (`ci.yml`): type check, lint, tests on MariaDB 10.4, migration certification, `npm audit --omit=dev`, build | #26 | **Passed** (5 min 7 s) |
+| Browser regression (`e2e.yml`) | #1 | Failed at browser installation: `ubuntu-latest` is Ubuntu 26.04, which Playwright 1.56.1 does not support (D-10) |
+| Browser regression (`e2e.yml`), pinned to `ubuntu-24.04` | #2 | 47 passed, **1 failed**: "Reflow evidence". Three pages overflowed at 320 px under Linux Chromium fonts (D-11), which the Windows/Edge run did not show |
+| Browser regression (`e2e.yml`), after the D-11 fix | #3 | CI_E2E_RESULT |
 
 ## 3. Load baseline (production build, 300 requests per level)
 
@@ -52,7 +61,7 @@
 |---|---|
 | D-01 to D-04 | `tests/release-hardening.test.ts` (5 tests) |
 | D-04, D-05 | `e2e/portfolios.spec.ts`, `e2e/reflow.spec.ts` on the production build |
-| D-07 | `.github/workflows/e2e.yml` and the CI migration step, observed on the release PR |
+| D-07, D-10 | `.github/workflows/e2e.yml` and the CI migration step, observed on the release PR (section 2a) |
 | D-09 | `scripts/route-audit.mjs` refuses to run when a page is not in its list |
 
 ## 5. Limits of this regression

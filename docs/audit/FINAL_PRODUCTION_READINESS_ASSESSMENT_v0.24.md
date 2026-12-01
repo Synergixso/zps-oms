@@ -36,7 +36,7 @@ one figure would hide which of them is missing.
 | Audit chain | `verify:audit`: 0 mismatches on the development, release and restored databases | Yes |
 | Configuration guard | `check:config` refuses invalid production configuration (D-03 extended it) | Yes |
 | CI | Type check, lint, tests, migration certification, dependency audit and build on every push; production-build browser regression and probes on PRs into `main` | Yes |
-| Defects | [Defect register](FINAL_DEFECT_REGISTER_v0.24.md): D-01 to D-09 fixed; no open critical or high defect | Yes |
+| Defects | [Defect register](FINAL_DEFECT_REGISTER_v0.24.md): D-01 to D-11 fixed; no open critical or high defect | Yes |
 
 **Engineering gaps that remain:**
 

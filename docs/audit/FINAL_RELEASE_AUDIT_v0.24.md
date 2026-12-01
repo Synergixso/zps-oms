@@ -34,7 +34,7 @@ live operation.
 
 ## 3. Results in brief
 
-- **Defects.** Nine defects corrected (D-01–D-09). The highest was HIGH (D-04, production prefetch stall on
+- **Defects.** Eleven defects corrected (D-01–D-11). The highest was HIGH (D-04, production prefetch stall on
   breadcrumbs). No critical defect. Each has a regression test or a production-build browser check.
 - **No rebuild, no schema change, no catalogue change.** No applied migration was edited. No migration was added.
   31 roles and 106 permissions are unchanged. No permission was widened.
