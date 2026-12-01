@@ -146,6 +146,8 @@ export const NAV: NavGroup[] = [
       { href: "/app/workflows", label: "Workflow definitions", icon: "flow", any: ["workflow.view"] },
       { href: "/app/platform", label: "System health", icon: "server", any: ["platform.view"] },
       { href: "/app/platform/notifications", label: "Email and SMS", icon: "server", any: ["platform.view"] },
+      { href: "/app/platform/alerts", label: "Alerts and incidents", icon: "bell", any: ["platform.view"] },
+      { href: "/app/platform/studio", label: "Developer & Design Studio", icon: "laptop", any: ["platform.view"] },
     ],
   },
 ];

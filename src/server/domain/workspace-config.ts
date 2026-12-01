@@ -62,7 +62,7 @@ const BASE_CONFIG: Omit<Workspace, "backOffice">[] = [
   // ── Tier 1 ──
   { role: "SUPERADMIN", purpose: "Platform configuration, tenants, organisation structure and access administration. No personnel records or business approvals.",
     kpis: ["tenants", "divisions", "orgUnits", "usersActive", "jobFailures", "orgChangesPending"],
-    nav: [OVERVIEW, { label: "Platform", items: ["/app/platform", "/app/platform/notifications", "/app/org/tenants", "/app/workflows"] }, { label: "Organisation", items: ["/app/org", "/app/org/changes", "/app/import"] },
+    nav: [{ label: "Overview", items: ["/app", "/app/platform/alerts", "/app/platform", "/app/tasks"] }, { label: "Platform", items: ["/app/platform/notifications", "/app/org/tenants", "/app/workflows", "/app/platform/studio"] }, { label: "Organisation", items: ["/app/org", "/app/org/changes", "/app/import"] },
       { label: "Access", items: ["/app/admin/registrations", "/app/admin/users", "/app/admin/technical", "/app/admin/roles", "/app/admin/reviews", "/app/security"] }, { label: "Public site", items: ["/app/messages"] }],
     quick: [Q.users, Q.tenants, Q.org, Q.health, Q.security] },
   { role: "INSPECTOR_GENERAL", purpose: "National executive summaries of authorised management information, with audit oversight.",

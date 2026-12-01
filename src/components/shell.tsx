@@ -15,6 +15,7 @@ function isActive(path: string, href: string) {
   if (href === "/app/liaison") return path === "/app/liaison" || path.startsWith("/app/liaison/records");
   if (href === "/app/stores") return path === "/app/stores" || /^\/app\/stores\/(?!requisitions)/.test(path);
   if (href === "/app/org") return path === "/app/org" || /^\/app\/org\/(?!changes|tenants)/.test(path);
+  if (href === "/app/platform") return path === "/app/platform" || /^\/app\/platform\/(?!notifications|alerts|studio)/.test(path);
   return path === href || path.startsWith(href + "/");
 }
 
@@ -150,7 +151,7 @@ export function SideNav({ groups, crest, user, version, environment }: { groups:
 }
 
 const LABELS: Record<string, string> = {
-  app: "Dashboard", approvals: "Approvals", personnel: "Personnel", registrations: "Officer registrations", corrections: "Profile corrections", technical: "Technical appointments", manpower: "Manpower", contributions: "Contributions", rosters: "Rosters", assignments: "Assignments",
+  app: "Dashboard", approvals: "Approvals", personnel: "Personnel", registrations: "Officer registrations", corrections: "Profile corrections", technical: "Technical appointments", alerts: "Alerts and incidents", studio: "Developer & Design Studio", manpower: "Manpower", contributions: "Contributions", rosters: "Rosters", assignments: "Assignments",
   transfers: "Transfers", areas: "Operational areas", requests: "Requests", fleet: "Fleet", maintenance: "Maintenance", assets: "Assets", reconciliation: "Reconciliation",
   reports: "Reports", org: "Organisation", changes: "Structure changes", tenants: "Tenants", admin: "Administration", users: "Users", roles: "Roles", reviews: "Access reviews",
   audit: "Audit", history: "Record history", security: "Security", workflows: "Workflows", platform: "Platform", notifications: "Notifications", tasks: "My tasks",

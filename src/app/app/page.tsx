@@ -20,12 +20,25 @@ import { CommandPanel } from "./command/panel";
 import { officesHeld } from "@/server/domain/command";
 import { PortfolioPanel } from "./portfolio-panel";
 import { TechnicalPanel, WorkspacePanel } from "./office-panels";
+import { CommandCentre } from "./command-centre";
+import { TREND_RANGES, type TrendRange } from "@/server/domain/command-centre";
 
 export const metadata = { title: "Dashboard" };
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const actor = await requireActor();
   const kind = dashboardKind(actor);
+  // The Superadmin works in the Command Centre (v0.25); every other role keeps its own dashboard unchanged.
+  if (kind === "PLATFORM" && primaryRole(actor) === "SUPERADMIN") {
+    const r = (await searchParams).range;
+    return (
+      <>
+        <CommandCentre actor={actor} range={r && r in TREND_RANGES ? (r as TrendRange) : "30d"} />
+        <TechnicalPanel actor={actor} />
+        <WorkspacePanel actor={actor} />
+      </>
+    );
+  }
   if (!kind) {
     // Appointment holders without an application role (DEC-076) see their command and reporting work only.
     const held = await officesHeld(getDb(), actor);
