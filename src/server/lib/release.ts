@@ -76,6 +76,24 @@ export const RELEASE: ReleaseRecord = {
   },
 };
 
+/**
+ * Recorded quality evidence: each check that was actually run, its result, date and run reference (local command or
+ * GitHub Actions run). Shown in the Developer & Design Studio. A check that has not been run for the current version is
+ * shown as NOT RECORDED there, never as a pass. Update this list only from runs that really happened.
+ */
+export interface QualityEvidence { check: string; result: "PASS" | "FAIL"; detail: string; date: string; version: string; reference: string }
+export const QUALITY_EVIDENCE: QualityEvidence[] = [
+  { check: "TypeScript", result: "PASS", detail: "tsc --noEmit, 0 errors", date: "2026-12-01", version: "0.24.0", reference: "CI #28 (f3f51ec)" },
+  { check: "ESLint", result: "PASS", detail: "--max-warnings=0", date: "2026-12-01", version: "0.24.0", reference: "CI #28 (f3f51ec)" },
+  { check: "Unit and integration tests", result: "PASS", detail: "396 / 396 on MariaDB 10.4", date: "2026-12-01", version: "0.24.0", reference: "CI #28 (f3f51ec)" },
+  { check: "Migration certification", result: "PASS", detail: "32 migrations; re-run 0; 0 unrooted", date: "2026-12-01", version: "0.24.0", reference: "CI #28 (f3f51ec)" },
+  { check: "Dependency audit", result: "PASS", detail: "npm audit --omit=dev: 0 vulnerabilities", date: "2026-12-01", version: "0.24.0", reference: "CI #28 (f3f51ec)" },
+  { check: "Playwright regression (production build)", result: "PASS", detail: "48 / 48, Linux Chromium", date: "2026-12-01", version: "0.24.0", reference: "Browser regression #4 (f3f51ec)" },
+  { check: "Security probes", result: "PASS", detail: "53 / 53 on the production build", date: "2026-12-01", version: "0.24.0", reference: "Browser regression #4 (f3f51ec)" },
+  { check: "Accessibility and reflow", result: "PASS", detail: "axe WCAG 2.2 A/AA; 440 reflow checks, 0 overflow", date: "2026-12-01", version: "0.24.0", reference: "Local E2E_PROD run; CI #4" },
+  { check: "Production build", result: "PASS", detail: "next build", date: "2026-12-01", version: "0.24.0", reference: "CI #28 (f3f51ec)" },
+];
+
 /** Problems with a release record; empty when consistent. */
 export function validateRelease(r: ReleaseRecord): string[] {
   const out: string[] = [];

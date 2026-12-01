@@ -526,6 +526,15 @@ export const JOBS: JobDef[] = [
     },
   },
   {
+    name: "platform.alerts",
+    title: "Platform alert detection",
+    description: "Brings the Superadmin alert register in line with the technical conditions that hold now (backups, jobs, errors, providers, audit-chain checks). Deduplicated; never resolves an alert.",
+    run: async (db) => {
+      const r = await (await import("../domain/command-centre")).refreshPlatformAlerts(db);
+      return { processed: r.opened + r.reopened + r.cleared, message: `${r.opened} opened, ${r.reopened} reopened, ${r.cleared} cleared` };
+    },
+  },
+  {
     name: "system.housekeeping",
     title: "Session and log housekeeping",
     description: "Removes expired sessions and sign-in attempt records older than 90 days.",
