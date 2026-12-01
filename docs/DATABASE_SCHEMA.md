@@ -51,3 +51,14 @@ Indexes: request origin+status, assignment user, vehicle org, asset org, notific
 - Migrations are applied at start-up by `openDatabase()`; each records a row in `schema_migrations`. The seed runs only on first creation of the database.
 - **Rollback (prototype):** stop the server, delete `data/zps-oms-synthetic.db*` (synthetic data only) — `npm run db:reset` — and restart to recreate v1. Future migrations must ship a paired down-script and be tested against a copy (`TESTING_STRATEGY.md` §migrations).
 - **PostgreSQL port:** `TEXT` ids → `text`/`uuid`; `INTEGER` booleans → `boolean`; JSON text → `jsonb`; `AUTOINCREMENT` → identity; triggers → `CREATE FUNCTION … RAISE EXCEPTION` + `REVOKE UPDATE, DELETE ON audit_events`; `julianday()` → date arithmetic; add row-level security keyed on org scope as defence in depth.
+
+## Migration 033 — Superadmin Command Centre (v0.25, DEC-115)
+
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `platform_alerts` | One technical alert per condition key: severity, title, description, source, component, recommended action, status (NEW … CLOSED), `condition_active`, occurrences, first/last seen, assignee, resolution | `uq_alert_key`, `uq_alert_ref`; FKs to `users` (assignee, resolver); index on status, severity, last seen |
+| `platform_alert_events` | Append-only lifecycle history: from, to, actor, note, time | FKs to `platform_alerts` and `users` |
+| `audit_verifications` | Each requested audit-chain verification: who, when, duration, events checked, result, first break | FK to `users`; index on time |
+| `dashboard_preferences` | One account's own Command Centre layout (validated JSON, no markup) | PK and FK `user_id` |
+
+All four are additive. No existing table or applied migration changed.

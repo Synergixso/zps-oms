@@ -11,6 +11,7 @@ import { Icon } from "@/components/icons";
 import { BarChart, DonutChart } from "@/components/charts";
 import type { IconName } from "@/lib/nav";
 import type { Permission } from "@/server/domain/catalogue";
+import { MODULES } from "@/lib/modules";
 
 const TONE: Record<Kpi["tone"], string> = {
   blue: "from-[#1f5fb0] to-[#2a78d6]",
@@ -26,7 +27,7 @@ const CARD_BG: Record<Kpi["tone"], string> = {
   blue: "bg-[#eef4fc]", green: "bg-[#ecf7f0]", violet: "bg-[#f2effd]", indigo: "bg-[#edf1fb]", orange: "bg-[#fdf2ea]", teal: "bg-[#eaf7f5]", red: "bg-[#fdeeee]", slate: "bg-[#f1f4f7]",
 };
 
-function KpiTile({ k }: { k: Kpi }) {
+export function KpiTile({ k }: { k: Kpi }) {
   const inner = (
     <div className={`flex h-full items-start gap-3 rounded-xl border border-line ${CARD_BG[k.tone]} p-3.5 shadow-[0_1px_2px_rgba(20,40,63,0.06)] transition hover:-translate-y-0.5 hover:shadow-md`}>
       <span className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${TONE[k.tone]} text-white shadow-sm min-[420px]:flex`}>
@@ -42,7 +43,7 @@ function KpiTile({ k }: { k: Kpi }) {
   return k.href ? <Link href={k.href} className="block rounded-xl">{inner}</Link> : inner;
 }
 
-function Panel({ title, icon, action, children, className = "" }: { title: string; icon: IconName; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Panel({ title, icon, action, children, className = "" }: { title: string; icon: IconName; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={`min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(20,40,63,0.06)] ${className}`}>
       <header className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#0d2a5e] to-[#173f8a] px-4 py-2.5 text-white">
@@ -73,31 +74,12 @@ const QUICK: Array<{ label: string; href: string; icon: IconName; any: Permissio
   { label: "Management reports", href: "/app/reports", icon: "chart", any: ["report.view"] },
 ];
 
-/** The 17 modules of the Master Execution Prompt; 16 and 17 are later-phase and labelled as such. */
+/** Icons for workspace quick actions that the generic list does not cover. */
 const QUICK_ICON: Record<string, IconName> = {
   "/app/stores": "database", "/app/stores/requisitions/new": "clipboardCheck", "/app/stores/requisitions?status=APPROVED": "send", "/app/admin/users": "users",
   "/app/platform": "server", "/app/org/tenants": "network", "/app/fleet": "truck", "/app/fleet/maintenance": "wrench", "/app/reports": "chart", "/app/approvals": "stamp",
 };
 
-const MODULES: Array<{ no: number; name: string; icon: IconName; href?: string; any: Permission[]; planned?: boolean }> = [
-  { no: 1, name: "Organisation & Multi-Tenant Management", icon: "bank", href: "/app/org", any: ["org.view"] },
-  { no: 2, name: "User, Roles & Access Management", icon: "users", href: "/app/admin/users", any: ["user.view"] },
-  { no: 3, name: "Personnel Registry & Records", icon: "userCircle", href: "/app/personnel", any: ["personnel.view"] },
-  { no: 4, name: "Manpower Requests & Contributions", icon: "fileEdit", href: "/app/manpower", any: ["manpower.view"] },
-  { no: 5, name: "Roster Builder & Lists", icon: "list", href: "/app/rosters", any: ["roster.view"] },
-  { no: 6, name: "Operational Areas", icon: "pin", href: "/app/areas", any: ["area.view"] },
-  { no: 7, name: "Field Assignment & Disposition", icon: "layers", href: "/app/assignments", any: ["assignment.view"] },
-  { no: 8, name: "Transfers, Tenure & Renewal", icon: "arrow", href: "/app/transfers", any: ["assignment.view"] },
-  { no: 9, name: "Approval & Workflow Engine", icon: "flow", href: "/app/approvals", any: ["manpower.view", "assignment.view", "request.view", "workflow.view"] },
-  { no: 10, name: "Fleet & Transport Administration", icon: "truck", href: "/app/fleet", any: ["fleet.view"] },
-  { no: 11, name: "General Asset Accountability", icon: "box", href: "/app/assets", any: ["asset.view"] },
-  { no: 12, name: "Dashboards & Reporting", icon: "chart", href: "/app/reports", any: ["report.view"] },
-  { no: 13, name: "Notifications & Tasks", icon: "bell", href: "/app/notifications", any: [] },
-  { no: 14, name: "Audit & Compliance", icon: "shieldCheck", href: "/app/audit", any: ["audit.view"] },
-  { no: 15, name: "Platform Administration", icon: "server", href: "/app/platform", any: ["platform.view"] },
-  { no: 16, name: "Administrative Scheduling", icon: "calendar", href: "/app/calendar", any: ["schedule.view"] },
-  { no: 17, name: "Correspondence Management", icon: "mail", href: "/app/correspondence", any: ["correspondence.view", "correspondence.register"] },
-];
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lusaka" });
 const KIND_ICON: Record<string, IconName> = { manpower: "users", roster: "list", assignment: "layers", transfer: "arrow", system: "server", security: "shield", general: "bell" };

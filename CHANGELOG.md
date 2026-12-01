@@ -2,6 +2,16 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [0.25.0] — 2026-12-01 — Superadmin Command Centre, Chief Platform Custodian, Developer & Design Studio (DEC-115)
+Branch `feature/v0.25-superadmin-command-centre`. Migration 033 (additive). Catalogue unchanged (31 roles, 106 permissions).
+- **Command Centre** (`/app`, Superadmin only): eight real KPIs (availability shown Not available: no monitoring source), configurable quick actions, and twelve panels — alerts and incidents, system health (ONLINE / DEGRADED / OFFLINE / NOT CONFIGURED / NOT VERIFIED from recorded checks), security operations with a 30-day sign-in chart, account provisioning, email / SMS / OTP, automation, audit and compliance (counts only), measured infrastructure, activity trends (24 h, 7, 30, 90 days), system usage, module inventory (derived from the catalogue), workspace and release status. Separation-of-duties notice. Other role dashboards unchanged.
+- **Chief Platform Custodian** designation for the platform owner: descriptive only, no permission or rank.
+- **Platform alerts** (`/app/platform/alerts`): derived from real technical conditions by the new `platform.alerts` job in the existing engine; deduplicated with occurrences; audited lifecycle (acknowledge, assign to a technical administrator, investigate, resolve with a note, close once the condition has cleared, reopen); acknowledging never resolves; a recurrence reopens.
+- **Verify audit chain** on request, recorded with the requesting administrator (`audit_verifications`).
+- **Developer & Design Studio** (`/app/platform/studio`): version, commit, recorded quality evidence (never shows a missing run as a pass), release status, design tokens (read-only), documentation links, and the account's own Command Centre layout (order, visibility, quick actions, density).
+- **Fixes.** The sidebar no longer highlights System health on nested platform pages; the module list is a shared catalogue (`src/lib/modules.ts`).
+- **Records.** `docs/superadmin/SUPERADMIN_COMMAND_CENTRE.md` and the gap analysis; tests `command-centre` (10) and `e2e/command-centre.spec.ts` (4).
+
 ## [0.24.0] — 2026-12-01 — Final codebase audit, defect resolution and production-readiness hardening (DEC-114)
 Branch `release/v0.24-production-hardening`. No rebuild, no applied migration changed, no new migration, catalogue unchanged (31 roles, 106 permissions).
 - **D-01 DIR exemptions.** The office that recorded an exemption can now list and revoke it on `/app/dir/coverage` ("Explanations recorded by this office"); the officer returns to outstanding and the revocation is audited.

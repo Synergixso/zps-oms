@@ -73,6 +73,8 @@ export const PAGE_HELP: Record<string, string> = {
   "/app/security": "Security events, sessions, authentication history and lockouts.",
   "/app/workflows": "Versioned approval chains and workflow definitions.",
   "/app/platform": "System health, automation jobs, backups and restore drills.",
+  "/app/platform/alerts": "Technical platform alerts derived from real conditions (backups, automation, errors, providers, audit-chain checks). Acknowledge, assign, investigate, resolve with a note and close once the condition has cleared; every step is audited and acknowledging never resolves the condition.",
+  "/app/platform/studio": "Developer & Design Studio: version, commit, recorded quality evidence, release status, design tokens and your own Command Centre layout. Source changes go only through the repository and reviewed pull requests.",
   "/app/communications/bulk": "Controlled administrative bulk SMS to officers in your scope: compose, preview the recipients and credit estimate, confirm, and follow each batch's provider status.",
   "/app/dir": "Your Daily Incident Report: submit today's report (with incidents, or no reportable incident), see where it goes, and follow its progress up to the office of the Inspector General.",
   "/app/dir/inbox": "Daily Incident Reports received by your offices: acknowledge, comment, return for correction, forward or escalate, or record the decision that completes the cycle.",
