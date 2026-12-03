@@ -1,8 +1,9 @@
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/lib/nav";
 import { HeroEyebrow, PhotoHero } from "@/components/photo-hero";
+import { publicPageMetadata } from "@/server/lib/seo-metadata";
 
-export const metadata = { title: "Features" };
+export const generateMetadata = () => publicPageMetadata("/features");
 
 /*
  * Features page — implemented to the owner-approved "ZPS-OMS Modules" A4 portrait design,

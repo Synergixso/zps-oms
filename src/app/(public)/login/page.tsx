@@ -6,8 +6,9 @@ import { LoginForm } from "@/components/login-form";
 import { Crest } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/lib/nav";
+import { unindexedPageMetadata } from "@/server/lib/seo-metadata";
 
-export const metadata = { title: "System Login" };
+export const metadata = unindexedPageMetadata("System Login", "Sign in to ZPS-OMS with your Service Number. For verified Zambia Police Service officers only.");
 export const dynamic = "force-dynamic";
 
 const REASONS: Record<string, [string, string]> = {

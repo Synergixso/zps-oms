@@ -2,6 +2,16 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [Unreleased] — Public website search engine optimisation (DEC-116)
+Branch `feature/v0.26-public-seo`. No migration, catalogue unchanged (31 roles, 106 permissions).
+- **Public pages only.** `/`, `/about`, `/features`, `/technical-team`, `/how-it-works`, `/contact`, `/terms` and `/data-policy` have their own titles (template "%s · ZPS-OMS"), descriptions taken from each page's text, canonical URLs, Open Graph and Twitter card metadata, and `index, follow` robots.
+- **Social card.** `/social-card.png` (1200x630 PNG, built at build time, referenced by each page's Open Graph and Twitter metadata) with the unaltered crest file and the green/white/blue band.
+- **Structured data.** Home-page JSON-LD (GovernmentOrganization + WebSite) using only facts on the site, escaped, with the request CSP nonce.
+- **robots.txt and sitemap.xml.** Public pages allowed and listed; `/app`, `/api`, `/setup`, `/register/status` and `/maintenance` disallowed and never listed.
+- **Never indexed.** Every route other than the public pages sends `X-Robots-Tag: noindex, nofollow` (proxy for pages, `next.config.ts` for the API) and a noindex robots meta tag (root-layout default). `/login` and `/register` are noindex.
+- **Configuration.** The canonical origin is `ZPS_PUBLIC_BASE_URL`, else the `notify.app_base_url` setting; with neither, nothing is indexable (fail closed). Never taken from the request.
+- **Tests.** `tests/seo.test.ts` (12) and `e2e/seo.spec.ts` (4, production build).
+
 ## [0.25.0] — 2026-12-01 — Superadmin Command Centre, Chief Platform Custodian, Developer & Design Studio (DEC-115)
 Branch `feature/v0.25-superadmin-command-centre`. Migration 033 (additive). Catalogue unchanged (31 roles, 106 permissions).
 - **Command Centre** (`/app`, Superadmin only): eight real KPIs (availability shown Not available: no monitoring source), configurable quick actions, and twelve panels — alerts and incidents, system health (ONLINE / DEGRADED / OFFLINE / NOT CONFIGURED / NOT VERIFIED from recorded checks), security operations with a 30-day sign-in chart, account provisioning, email / SMS / OTP, automation, audit and compliance (counts only), measured infrastructure, activity trends (24 h, 7, 30, 90 days), system usage, module inventory (derived from the catalogue), workspace and release status. Separation-of-duties notice. Other role dashboards unchanged.

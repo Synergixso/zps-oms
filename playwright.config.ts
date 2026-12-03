@@ -33,6 +33,8 @@ export default defineConfig({
     // Server output goes to the run log, so a stalled request can be traced to its server-side cause.
     stdout: "pipe",
     stderr: "pipe",
-    env: { DATABASE_URL: e2eDatabaseUrl(), NEXT_DIST_DIR: process.env.E2E_PROD === "1" ? ".next-prod" : ".next-e2e", ZPS_AUTOMATION: "off" },
+    env: { DATABASE_URL: e2eDatabaseUrl(), NEXT_DIST_DIR: process.env.E2E_PROD === "1" ? ".next-prod" : ".next-e2e", ZPS_AUTOMATION: "off",
+      // Configured public origin for canonical URLs, robots.txt and the sitemap (DEC-116, e2e/seo.spec.ts).
+      ZPS_PUBLIC_BASE_URL: "http://localhost:3200" },
   },
 });

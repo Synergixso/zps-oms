@@ -1,7 +1,8 @@
 /** ZPS-OMS Terms of Use (DEC-113): the conditions the system enforces. The Service's approved wording replaces this text. */
 import Link from "next/link";
+import { publicPageMetadata } from "@/server/lib/seo-metadata";
 
-export const metadata = { title: "Terms of Use" };
+export const generateMetadata = () => publicPageMetadata("/terms");
 
 export default function TermsOfUse() {
   return (

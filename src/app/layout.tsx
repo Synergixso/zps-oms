@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { NOINDEX, siteUrl } from "@/server/lib/seo-metadata";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "ZPS-OMS", template: "%s · ZPS-OMS" },
-  description: "Zambia Police Service Operations Management System — Operations personnel, manpower and administration management.",
-  robots: { index: false, follow: false },
-};
+/**
+ * Defaults for every route. Robots is noindex here (fail closed, DEC-116): only the listed public pages opt in
+ * (src/server/lib/seo-metadata.ts). The canonical origin comes from configuration, never from the request.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await siteUrl();
+  return {
+    ...(site ? { metadataBase: site } : {}),
+    applicationName: "ZPS-OMS",
+    title: { default: "ZPS-OMS", template: "%s · ZPS-OMS" },
+    description: "Zambia Police Service Operations Management System — Operations personnel, manpower and administration management.",
+    robots: NOINDEX,
+    formatDetection: { telephone: false, email: false, address: false },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Every page renders per request so Next.js can stamp its scripts with the request's CSP nonce
