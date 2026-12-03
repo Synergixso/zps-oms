@@ -2,6 +2,10 @@
 
 All notable changes to ZPS-OMS. Dates are Africa/Lusaka.
 
+## [Unreleased] — Website and web-app icons
+- The public website and the web app now have icons: the approved crest, unaltered and centred on white, for browser tabs (32 px and `/favicon.ico`), bookmarks and installed apps (192 and 512 px), and phone home screens (180 px). A web app manifest names the app "ZPS-OMS" and opens it at `/app` (sign-in still required).
+- `src/server/lib/app-icon.tsx`, `src/app/icon.tsx`, `src/app/apple-icon.tsx`, `src/app/favicon.ico/route.ts`, `src/app/manifest.ts`; browser test `e2e/app-icons.spec.ts`.
+
 ## [0.25.0] — 2026-12-01 — Superadmin Command Centre, Chief Platform Custodian, Developer & Design Studio (DEC-115)
 Branch `feature/v0.25-superadmin-command-centre`. Migration 033 (additive). Catalogue unchanged (31 roles, 106 permissions).
 - **Command Centre** (`/app`, Superadmin only): eight real KPIs (availability shown Not available: no monitoring source), configurable quick actions, and twelve panels — alerts and incidents, system health (ONLINE / DEGRADED / OFFLINE / NOT CONFIGURED / NOT VERIFIED from recorded checks), security operations with a 30-day sign-in chart, account provisioning, email / SMS / OTP, automation, audit and compliance (counts only), measured infrastructure, activity trends (24 h, 7, 30, 90 days), system usage, module inventory (derived from the catalogue), workspace and release status. Separation-of-duties notice. Other role dashboards unchanged.
