@@ -1,7 +1,8 @@
 /** ZPS-OMS Data Policy (DEC-113): how registration and account data are handled. The Service's approved policy replaces this text. */
 import Link from "next/link";
+import { publicPageMetadata } from "@/server/lib/seo-metadata";
 
-export const metadata = { title: "Data Policy" };
+export const generateMetadata = () => publicPageMetadata("/data-policy");
 
 export default function DataPolicy() {
   return (

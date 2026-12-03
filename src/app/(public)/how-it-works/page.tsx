@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/lib/nav";
 import { HeroEyebrow, PhotoHero } from "@/components/photo-hero";
+import { publicPageMetadata } from "@/server/lib/seo-metadata";
 
-export const metadata = { title: "How It Works" };
+export const generateMetadata = () => publicPageMetadata("/how-it-works");
 
 /*
  * How It Works page — implemented to the owner-approved A4 portrait design,

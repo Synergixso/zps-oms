@@ -14,8 +14,9 @@ import { RegistrationForm } from "@/components/registration-form";
 import { Crest } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/lib/nav";
+import { unindexedPageMetadata } from "@/server/lib/seo-metadata";
 
-export const metadata = { title: "Create ZPS-OMS Account" };
+export const metadata = unindexedPageMetadata("Create ZPS-OMS Account", "Request a ZPS-OMS account. Registrations are verified against Service records before activation.");
 export const dynamic = "force-dynamic";
 
 const FEATURES: Array<[IconName, string, string]> = [

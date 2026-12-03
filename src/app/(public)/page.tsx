@@ -3,8 +3,11 @@ import { Icon } from "@/components/icons";
 import { HeroEyebrow, PhotoHero } from "@/components/photo-hero";
 import type { IconName } from "@/lib/nav";
 import { FORMATIONS, PROVINCES } from "@/server/db/seed";
+import { publicPageMetadata, siteUrl } from "@/server/lib/seo-metadata";
+import { homeJsonLd } from "@/server/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
-export const metadata = { title: "Home" };
+export const generateMetadata = () => publicPageMetadata("/");
 
 /*
  * Landing page — implemented to the owner-approved A4 portrait landing-page design
@@ -39,7 +42,8 @@ const TRUST: Array<[IconName, string]> = [
   ["network", "Centralised"],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const site = await siteUrl();
   const stats: Array<[IconName, string, string]> = [
     ["map", String(PROVINCES.length), "Provincial Divisions"],
     ["users", String(FORMATIONS.length), "Divisional Formations"],
@@ -49,6 +53,7 @@ export default function Home() {
 
   return (
     <div className="print-a4">
+      {site && <JsonLd data={homeJsonLd(site)} />}
       {/* ───────────────────────── Hero ───────────────────────── */}
       <PhotoHero labelledBy="hero-title">
         <HeroEyebrow>National Operations Platform</HeroEyebrow>
