@@ -8,7 +8,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { getDb } from "@/server/db/connection";
 import { publicSiteUrl } from "@/server/domain/site";
-import { SITE_FULL_NAME, SITE_LOCALE, SITE_NAME, publicPage } from "@/server/lib/seo";
+import { SITE_FULL_NAME, SITE_LOCALE, SITE_NAME, SOCIAL_CARD, publicPage } from "@/server/lib/seo";
 
 /** Once per request. getDb() throws when DATABASE_URL is missing; that is treated as "not configured". */
 export const siteUrl = cache(async (): Promise<URL | null> => {
@@ -32,17 +32,19 @@ export async function publicPageMetadata(path: string): Promise<Metadata> {
   return {
     title,
     description: page.description,
-    alternates: { canonical: path },
+    ...(site ? { alternates: { canonical: path } } : {}),
     robots: site ? { index: true, follow: true } : NOINDEX,
     openGraph: {
       type: "website",
       siteName: `${SITE_NAME} — ${SITE_FULL_NAME}`,
       locale: SITE_LOCALE,
-      url: path,
+      ...(site ? { url: path } : {}),
       title: socialTitle,
       description: page.description,
+      // Without a configured origin there is no absolute URL for the card (and the page is noindex).
+      ...(site ? { images: [{ url: SOCIAL_CARD.path, width: SOCIAL_CARD.width, height: SOCIAL_CARD.height, alt: SOCIAL_CARD.alt, type: "image/png" }] } : {}),
     },
-    twitter: { card: "summary_large_image", title: socialTitle, description: page.description },
+    twitter: { card: "summary_large_image", title: socialTitle, description: page.description, ...(site ? { images: [{ url: SOCIAL_CARD.path, alt: SOCIAL_CARD.alt }] } : {}) },
   };
 }
 

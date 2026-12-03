@@ -7,9 +7,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-
-export const OG_SIZE = { width: 1200, height: 630 };
-export const OG_ALT = "Zambia Police Service crest with the title ZPS-OMS, Zambia Police Service Operations Management System";
+import { SOCIAL_CARD } from "@/server/lib/seo";
 
 export async function renderOgCard(): Promise<ImageResponse> {
   const crest = await readFile(join(process.cwd(), "public/brand/zambia-police-service-crest.png"));
@@ -35,6 +33,6 @@ export async function renderOgCard(): Promise<ImageResponse> {
         </div>
       </div>
     ),
-    OG_SIZE,
+    { width: SOCIAL_CARD.width, height: SOCIAL_CARD.height },
   );
 }

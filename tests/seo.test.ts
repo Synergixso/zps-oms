@@ -8,7 +8,7 @@ import { NextRequest } from "next/server";
 import { run } from "@/server/db/connection";
 import { publicSiteUrl } from "@/server/domain/site";
 import {
-  PRIVATE_PREFIXES, PUBLIC_PAGES, X_ROBOTS_NOINDEX, absoluteUrl, homeJsonLd, isIndexablePath, isPrivatePath, pickSiteUrl, robotsFor, serializeJsonLd, sitemapFor,
+  PRIVATE_PREFIXES, PUBLIC_PAGES, SOCIAL_CARD, X_ROBOTS_NOINDEX, absoluteUrl, homeJsonLd, isIndexablePath, isPrivatePath, pickSiteUrl, robotsFor, serializeJsonLd, sitemapFor,
 } from "@/server/lib/seo";
 import { proxy } from "@/proxy";
 import nextConfig from "../next.config";
@@ -72,6 +72,8 @@ describe("robots.txt and sitemap", () => {
     expect(r.rules[0].disallow).toEqual([...PRIVATE_PREFIXES]);
     for (const p of ["/app", "/api", "/setup", "/register/status"]) expect(r.rules[0].disallow).toContain(p);
     expect(r.sitemap).toBe("https://zps-oms.example/sitemap.xml");
+    // The social card stays fetchable for link previews.
+    expect(isPrivatePath(SOCIAL_CARD.path)).toBe(false);
   });
 
   it("disallows everything when no origin is configured", () => {

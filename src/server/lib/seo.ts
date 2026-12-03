@@ -23,6 +23,13 @@ export const SITE_NAME = "ZPS-OMS";
 export const SITE_FULL_NAME = "Zambia Police Service Operations Management System";
 export const SITE_LOCALE = "en_GB";
 export const X_ROBOTS_NOINDEX = "noindex, nofollow";
+/** Social sharing card (src/app/(public)/social-card.png/route.ts, src/server/lib/og-card.tsx). */
+export const SOCIAL_CARD = {
+  path: "/social-card.png",
+  width: 1200,
+  height: 630,
+  alt: "Zambia Police Service crest with the title ZPS-OMS, Zambia Police Service Operations Management System",
+} as const;
 
 /** The only pages search engines may index. */
 export const PUBLIC_PAGES: readonly PublicPage[] = [
